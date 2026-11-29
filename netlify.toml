@@ -204,3 +204,10 @@
   to = "/#portfolio"
   status = 301
   force = true
+
+# Archived (unused) files stay in the repo but are never served publicly.
+[[redirects]]
+  from = "/archive/*"
+  to = "/404.html"
+  status = 404
+  force = true
