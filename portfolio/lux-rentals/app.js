@@ -309,24 +309,4 @@ function openNewRentalModal(prefillSlug) {
   });
 }
 
-/* ---------- Back-to-portfolio link (matches sibling-project convention) ---------- */
-function injectBackLink() {
-  const style = document.createElement('style');
-  style.textContent = `
-    .fynix-back-link{position:fixed;bottom:18px;left:18px;z-index:9000;background:var(--bg-elevated,#14151a);color:var(--text,#fff);
-      border:1px solid var(--border,rgba(255,255,255,.12));display:flex;align-items:center;gap:8px;padding:10px 14px;
-      border-radius:100px;font-family:'Inter Tight',sans-serif;font-size:.78rem;font-weight:600;text-decoration:none;
-      box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:.9;transition:opacity .15s ease,transform .15s ease;}
-    .fynix-back-link:hover{opacity:1;transform:translateY(-2px);}
-    @media (max-width:900px){.fynix-back-link .fynix-back-label{display:none}.fynix-back-link{padding:10px;bottom:16px;left:16px;}}
-  `;
-  document.head.appendChild(style);
-  const link = document.createElement('a');
-  link.href = '../../index.html';
-  link.className = 'fynix-back-link';
-  link.setAttribute('aria-label', 'Back to Portfolio');
-  link.innerHTML = '<span aria-hidden="true">←</span><span class="fynix-back-label">Back to Portfolio</span>';
-  document.body.appendChild(link);
-}
 
-document.addEventListener('DOMContentLoaded', injectBackLink);
