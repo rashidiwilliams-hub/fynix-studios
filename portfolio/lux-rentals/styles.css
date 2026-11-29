@@ -869,3 +869,12 @@ body::after {
 /* Logo wordmark in the sidebar */
 .brand .brand-logo { display: block; width: 210px; height: auto; }
 .brand-sub { margin-top: 6px; padding-left: 4px; }
+
+/* Small-phone overflow fixes */
+.stat-grid > *, .stat-card { min-width: 0; }
+@media (max-width: 400px) {
+  .stat-value { font-size: 1.6rem; }
+  .stat-grid .stat-card { padding-left: 14px; padding-right: 14px; }
+  .topbar-actions { flex-wrap: wrap; min-width: 0; }
+}
+.two-col > * { min-width: 0; }

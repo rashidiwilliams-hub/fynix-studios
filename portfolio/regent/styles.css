@@ -443,3 +443,10 @@ button { font-family: inherit; cursor: pointer; background: none; border: none; 
   .header-actions { gap: 0.9rem; }
   .region-toggle { display: none; }
 }
+
+/* Keep the closed mobile nav drawer from creating horizontal scroll */
+html, body { overflow-x: clip; }
+.pdp > * { min-width: 0; }
+.sell-demo-grid > * { min-width: 0; }
+.pdp-buy-row .btn { min-width: 0; padding-left: 1rem; padding-right: 1rem; white-space: nowrap; }
+@media (max-width: 400px) { .pdp-buy-row { gap: 0.5rem; } }

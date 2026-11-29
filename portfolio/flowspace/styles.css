@@ -1422,3 +1422,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 /* Logo mark beside the wordmark */
 .brand-logo { height: 30px; width: auto; flex-shrink: 0; }
 .sidebar-brand { gap: 9px; }
+
+/* Small-phone overflow fix: collapse the user chip to its avatar */
+@media (max-width: 400px) {
+  .topbar-user-text { display: none; }
+  .topbar-actions { gap: 4px; }
+}
+/* Let grid children shrink below their content width */
+.analytics-grid > * { min-width: 0; }

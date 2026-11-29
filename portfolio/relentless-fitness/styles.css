@@ -462,3 +462,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .utility-left { gap: 10px; }
   .utility-left span:nth-child(3) { display: none; }
 }
+
+/* Small-phone header: keep the menu button on screen */
+@media (max-width: 400px) {
+  .page-shell-inner { gap: 12px; }
+  .logo { font-size: 19px; }
+  .header-actions { gap: 8px; }
+  .header-actions .btn-join { display: none; }
+}

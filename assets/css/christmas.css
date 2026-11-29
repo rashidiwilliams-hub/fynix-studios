@@ -15,7 +15,7 @@
 .xmas-grid li { padding: 26px; border: 1px solid var(--fx-line); border-radius: var(--fx-radius); background: var(--fx-card); }
 .xmas-grid strong { display: block; margin-bottom: 10px; font-size: 20px; font-weight: 600; color: var(--tp-heading-primary); }
 .xmas-grid span { display: block; font-size: 15px; line-height: 1.55; color: var(--tp-text-2); }
-.xmas-art { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.xmas-art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .xmas-art img { display: block; width: 100%; height: auto; border-radius: 20px; }
 .xmas-terms { margin: 22px 0 0; font-size: 14px; line-height: 1.6; color: var(--tp-text-2); max-width: 760px; }
 .xmas-faq { padding: 0 0 100px; }
@@ -27,5 +27,5 @@
 .xmas-faq-list details[open] summary::after { content: "\2212"; }
 .xmas-faq-list summary:focus-visible { outline: 2px solid var(--fx-accent); outline-offset: -2px; }
 .xmas-faq-list details p { margin: 0; padding: 0 24px 22px; max-width: 720px; font-size: 16px; line-height: 1.65; color: var(--tp-text-2); }
-@media (max-width: 991px) { .xmas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 991px) { .xmas-grid, .xmas-art { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 575px) { .xmas-grid { grid-template-columns: minmax(0, 1fr); } .xmas-art { grid-template-columns: minmax(0, 1fr); } .xmas-faq-list summary { padding: 16px; font-size: 16px; } .xmas-faq-list details p { padding: 0 16px 18px; } }

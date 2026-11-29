@@ -665,3 +665,8 @@ ul { list-style: none; }
   .pdp { grid-template-columns: 1fr; gap: 2rem; padding: 1.2rem 1.4rem 3rem; }
   .breadcrumb { padding: 1.2rem 1.4rem 0; }
 }
+
+/* Small-phone overflow fix: let the newsletter block shrink */
+@media (max-width: 640px) {
+  .newsletter-text, .newsletter-form { min-width: 0; }
+}
