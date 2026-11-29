@@ -2179,12 +2179,6 @@ body:not(.theme-dark) .tp-footer-omi:hover .omi-logo { filter: invert(1); }
 }
 
 /* Menu: five main links, services grouped underneath */
-.tp-nav-overlay-links { margin-bottom: 28px; }
-.tp-nav-overlay-services { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 10px 22px; margin-bottom: 48px; max-width: 760px; }
-.tp-nav-overlay-services span { width: 100%; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tp-text-2); }
-.tp-nav-overlay-services a { font-size: 17px; font-weight: 500; color: var(--tp-heading-primary); }
-.tp-nav-overlay-services a:hover, .tp-nav-overlay-services a:focus-visible { color: #ff5a26; }
-@media (max-height: 480px) { .tp-nav-overlay-services { margin-bottom: 16px; gap: 6px 16px; } .tp-nav-overlay-services a { font-size: 14px; } }
 
 /* Seasonal items hide themselves via data-expires (see main.js) */
 [data-expires][hidden] { display: none !important; }
@@ -2516,3 +2510,16 @@ body:not(.theme-dark) .fx-statbar { background: none; }
 /* Service hero: starting price beside the primary CTA */
 .service-hero-price { font-size: 16px; color: rgba(243, 241, 236, 0.78); }
 .service-hero-price strong { color: #f3f1ec; font-weight: 700; white-space: nowrap; }
+
+/* Phones: pure black page. The fixed-attachment grain + blend mode renders as a grey wash on mobile browsers. */
+html:has(body.theme-dark) { background-color: #000; }
+@media (max-width: 767px), (hover: none) {
+  body.tp-themed { background-image: none; background-blend-mode: normal; }
+}
+
+/* One list: all menu links share one style; shrink to fit short screens */
+.tp-nav-overlay-links { gap: 10px; margin-bottom: 36px; }
+.tp-nav-overlay-links a { font-size: min(clamp(26px, 6vw, 56px), 4.6vh); line-height: 1.1; }
+
+.tp-package-more { font-size: 14px; font-weight: 600; text-align: center; color: var(--tp-text-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(174, 170, 162, 0.5); }
+.tp-package-more:hover, .tp-package-more:focus-visible { color: #ff5a26; text-decoration-color: #ff5a26; }
