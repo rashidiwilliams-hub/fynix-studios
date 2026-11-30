@@ -2552,41 +2552,13 @@ body:not(.theme-dark) #our-packages { --pk-panel: rgba(0, 0, 0, 0.04); --pk-shad
 @media (max-width: 575px) { #our-packages .tp-package-card { padding: 18px; } }
 @media (prefers-reduced-motion: reduce) { #our-packages .tp-package-card:hover { transform: none; } }
 
-/* ================= HOW IT WORKS: scroll-drawn timeline ================= */
-.hiw-wrap { position: relative; margin-bottom: 32px; }
+/* ================= HOW IT WORKS: static blueprint cards ================= */
+.hiw-wrap { margin-bottom: 32px; }
 .hiw-wrap .tp-hiw-list { margin: 0; }
-.hiw-line { position: absolute; background: var(--fx-line-strong); border-radius: 2px; pointer-events: none; }
-.hiw-line i { position: absolute; inset: 0; background: var(--fx-accent); border-radius: inherit; transform-origin: 0 0; transform: scale(1); }
-.hiw-node { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--fx-line-strong); background: var(--tp-common-white); z-index: 2; transition: background 280ms ease, border-color 280ms ease, box-shadow 280ms ease; }
-
-/* Desktop: line runs above the three cards, nodes sit on it at each card's left edge */
 @media (min-width: 992px) {
-  .hiw-wrap { padding-top: 40px; }
-  .hiw-line { top: 11px; left: 0; right: 0; height: 2px; }
-  .hiw-node { top: -36px; left: 0; }
   .tp-hiw-list { gap: 24px; }
   .tp-hiw-list li:not(:last-child)::after { content: "+"; top: auto; bottom: 6px; right: 8px; transform: none; font-size: 18px; }
 }
-/* Mobile: vertical line down the left, nodes beside each card */
-@media (max-width: 991px) {
-  .hiw-wrap { padding-left: 32px; }
-  .hiw-line { top: 0; bottom: 0; left: 6px; width: 2px; }
-  .hiw-node { top: 30px; left: -32px; }
-}
-
-/* Animated state: only when the script runs and motion is allowed */
-.hiw-js .hiw-line i { transform: scale(0); }
-.hiw-js .tp-hiw-list li { opacity: 0.35; transform: translateY(12px); transition: opacity 500ms ease, transform 500ms ease; }
-.hiw-js .tp-hiw-list li.is-on { opacity: 1; transform: none; }
-.hiw-js .tp-hiw-list li.is-on .hiw-node { background: var(--fx-accent); border-color: var(--fx-accent); box-shadow: 0 0 0 5px rgba(255, 90, 38, 0.18); }
-.hiw-js .tp-hiw-list li:nth-child(2) { transition-delay: 60ms; }
-.hiw-js .tp-hiw-list li:nth-child(3) { transition-delay: 120ms; }
-
-.hiw-js .tp-hiw-fig .hiw-draw { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; transition: stroke-dashoffset 1.4s cubic-bezier(0.22, 0.61, 0.36, 1), fill-opacity 600ms ease 900ms; }
-.hiw-js .tp-hiw-fig .hiw-draw.acc { transition-delay: 250ms, 1100ms; }
-.hiw-js .tp-hiw-fig .hiw-fade { opacity: 0; transition: opacity 600ms ease 800ms; }
-.hiw-js li.is-on .tp-hiw-fig .hiw-draw { stroke-dashoffset: 0; fill-opacity: 1; }
-.hiw-js li.is-on .tp-hiw-fig .hiw-fade { opacity: 1; }
 
 /* ===== How it works: blueprint sheets matched to the package artwork (blue field, pale-blue linework, orange accents) ===== */
 .tp-hiw-list li, .tp-hiw-list li + li {
@@ -2692,3 +2664,175 @@ body:not(.theme-dark) #our-packages { --pk-panel: rgba(0, 0, 0, 0.04); --pk-shad
 .service-hero-note { text-wrap: balance; }
 /* Hero note on one line where the column is wide enough; wraps (balanced) on narrower screens */
 @media (min-width: 1200px) { .service-hero-note { max-width: none; white-space: nowrap; } }
+
+/* How it works cards: wide static blueprint figure on top, number beside the text */
+.tp-hiw-list li, .tp-hiw-list li + li { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "tag tag" "fig fig" "num text"; gap: 12px 18px; min-height: 0; padding: 28px 28px 26px; align-items: start; }
+.tp-hiw-list .tp-hiw-tag { margin: 0; }
+.tp-hiw-fig, .tp-hiw-list li .tp-hiw-fig { grid-area: fig; width: 100%; height: auto; margin: 4px 0 6px; }
+.tp-hiw-list .tp-hiw-num { grid-area: num; align-self: start; font-size: clamp(48px, 4.4vw, 64px); }
+.tp-hiw-list li > div { grid-area: text; margin: 0; padding: 0; border-top: 0; }
+.tp-hiw-fig text { fill: rgba(191, 224, 255, 0.72); stroke: none; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 0.12em; }
+.tp-hiw-fig text.lbl-acc { fill: #ff8a57; }
+@media (min-width: 992px) and (max-width: 1199px) { .tp-hiw-fig, .tp-hiw-list li .tp-hiw-fig { width: 100%; } .tp-hiw-list .tp-hiw-num { font-size: 44px; } }
+@media (max-width: 991px) { .tp-hiw-fig, .tp-hiw-list li .tp-hiw-fig { width: 100%; max-width: 520px; } }
+
+/* How it works: "01 Brief" on one line, description underneath */
+.tp-hiw-list li, .tp-hiw-list li + li { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "tag tag" "fig fig" "num title" "desc desc"; gap: 10px 14px; }
+.tp-hiw-list li > div { display: contents; }
+.tp-hiw-list li h3 { grid-area: title; align-self: center; margin: 0; }
+.tp-hiw-list li p { grid-area: desc; margin: 0; }
+.tp-hiw-list .tp-hiw-num { align-self: center; font-size: clamp(40px, 3.6vw, 52px); }
+
+/* ================= FINAL RESPONSIVE REFINEMENT (mobile; desktop unchanged) ================= */
+.m-only { display: none; }
+@media (max-width: 767px) {
+  .m-only { display: block; }
+  .d-only { display: none !important; }
+
+  /* Section rhythm and headings */
+  .tp-packages-ptb { padding-top: 40px; }
+  .tp-portfolio-col-2-ptb { padding: 40px 0 32px; }
+  .tp-blog-heading.tp-services-heading { margin-bottom: 20px; }
+  .tp-breadcrumb-title { font-size: clamp(28px, 8.2vw, 32px); line-height: 1.12; letter-spacing: -0.02em; }
+  .tp-breadcrumb-subtitle { font-size: 12px; line-height: 1.2; }
+  .tp-portfolio-col-2-heading { margin-top: 12px; }
+  .tp-portfolio-col-2-heading p { font-size: 15px; line-height: 1.5; margin: 0; }
+  .container, .container-1760, .container-1800, .container-1480 { padding-left: 16px; padding-right: 16px; }
+
+  /* Client work */
+  .fx-h2, .fx-card-head .fx-h2 { font-size: 27px; line-height: 1.12; }
+  .fx-card-head { margin-bottom: 16px; padding-bottom: 16px; }
+  .fx-card-head .fx-kicker { font-size: 15px; line-height: 1.5; margin-top: 10px; }
+  .tp-featured-title { font-size: 24px; line-height: 1.15; margin-bottom: 12px; }
+  .tp-featured-tag { margin-bottom: 8px; }
+  .tp-featured-chips { margin-bottom: 16px; gap: 6px; }
+  .tp-featured-chips li { font-size: 12px; padding: 5px 11px; }
+
+  /* Package cards */
+  #our-packages .tp-package-card { padding: 14px; }
+  #our-packages .tp-package-card .tp-portfolio-6-item-content { padding-top: 14px; }
+  #our-packages .tp-package-card .tp-portfolio-6-item-title { font-size: 22px; line-height: 1.18; }
+  #our-packages .tp-package-card .tp-portfolio-6-item-content-hide span { font-size: 11px; line-height: 1.2; margin-bottom: 4px; }
+  .tp-package-body { padding-top: 8px; }
+  .tp-package-body p { font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
+  .tp-package-body ul { margin-bottom: 12px; }
+  .tp-package-body li { font-size: 13.5px; line-height: 1.4; margin-bottom: 5px; }
+  #our-packages .tp-package-card .tp-package-foot { margin-top: 12px; padding-top: 14px; gap: 10px; }
+  #our-packages .tp-package-from strong { font-size: 28px; }
+  #our-packages .tp-package-wa { padding: 12px 16px; font-size: 14px; }
+
+  /* Christmas package */
+  .tp-package-feature { padding: 14px; margin-bottom: 20px; }
+  .tp-package-feature-thumb { gap: 8px; }
+  .tp-package-feature-body { padding-top: 16px; gap: 12px; }
+  .tp-package-feature-title { font-size: 26px; line-height: 1.15; }
+  .tp-package-feature-short { font-size: 15px; line-height: 1.45; margin: 0; }
+  .tp-package-feature-body li { font-size: 13.5px; line-height: 1.4; margin-bottom: 4px; }
+  .tp-package-feature-body .tp-package-price { font-size: 16px; }
+  .tp-package-feature-body .tp-package-price strong { font-size: 28px; }
+  .tp-package-terms { font-size: 12px; line-height: 1.45; }
+
+  /* Portfolio: two-column grid of real screenshots */
+  #portfolio .tp-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  #portfolio .tp-portfolio-6-item-thumb { border-radius: 10px; }
+  #portfolio .tp-portfolio-6-item-content { margin-top: 8px; }
+  #portfolio .tp-portfolio-6-item-title { font-size: 15px; line-height: 1.2; }
+  #portfolio .tp-portfolio-6-item-content span { font-size: 11px; line-height: 1.25; }
+
+  /* How it works */
+  .hiw-wrap { margin-bottom: 16px; }
+  .tp-hiw-list { gap: 12px; }
+  .tp-hiw-list li, .tp-hiw-list li + li { padding: 16px 16px 16px; gap: 8px 12px; }
+  .tp-hiw-fig, .tp-hiw-list li .tp-hiw-fig { max-width: none; margin: 0; }
+  .tp-hiw-list li h3 { font-size: 22px; line-height: 1.15; }
+  .tp-hiw-list li p { font-size: 14.5px; line-height: 1.45; }
+  .tp-hiw-list .tp-hiw-num { font-size: 40px; }
+  .tp-hiw-link { font-size: 15px; }
+
+  /* Founder */
+  .tp-about-name { font-size: clamp(40px, 12vw, 48px); line-height: 1.02; }
+  .tp-about-text p { font-size: 15px; line-height: 1.5; }
+}
+
+@media (max-width: 767px) {
+  /* Credibility strip */
+  .fx-cred { padding: 28px 0 4px; }
+  .fx-cred-lead { font-size: 12px; margin-bottom: 14px; line-height: 1.3; }
+  .fx-cred-grid { gap: 16px 16px; }
+  .fx-cred-grid li { padding-top: 12px; }
+  .fx-cred-grid strong { font-size: 22px; }
+  .fx-cred-grid span { font-size: 13px; line-height: 1.35; margin-top: 4px; }
+  .fx-cred-note { margin-top: 12px; font-size: 12px; }
+
+  /* Founder */
+  .tp-about-grid { gap: 24px; }
+  .tp-about-stats { padding-top: 16px; gap: 16px; }
+  .tp-about-stats strong { font-size: 38px; }
+  .tp-about-stats span { font-size: 13px; margin-top: 6px; }
+  .tp-about-eyebrow { font-size: 11px; }
+
+  /* Contact and footer */
+  .tp-footer-cta { padding: 28px 18px 26px; }
+  .tp-footer-cta-title { font-size: clamp(26px, 7.6vw, 30px); line-height: 1.12; }
+  .tp-footer-cta-text { font-size: 15px; line-height: 1.5; margin-top: 8px; }
+  .tp-footer-cta .tp-btn-cta, .tp-footer-cta .fx-pill { margin-top: 14px; }
+  .tp-footer-main { padding: 20px 18px 0; }
+  .tp-footer-main-top { gap: 20px; padding-bottom: 16px; }
+  .tp-footer-brand-tagline { font-size: 14px; line-height: 1.45; }
+  .tp-footer-links { gap: 16px 16px; }
+  .tp-footer-links-col { gap: 2px; }
+  .tp-footer-links-col a, .tp-footer-links-static { font-size: 14px; line-height: 1.3; display: inline-block; padding: 6px 0; }
+  .tp-footer-links-title { margin-bottom: 2px; font-size: 12px; }
+  .tp-footer-bottom { padding: 12px 0; }
+  .tp-footer-bottom p, .tp-footer-status { font-size: 13px; }
+  .tp-footer-wordmark { line-height: 1; }
+}
+
+@media (max-width: 767px) {
+  /* Client work: showcase first, compact stats in one row */
+  .tp-portfolio-6-item.is-featured .fx-shots { order: -1; }
+  .fx-statbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .fx-statbar li { display: block; padding: 8px 0 0; border-top: 1px solid var(--fx-line-strong); border-bottom: 0; }
+  .fx-statbar .fx-ic { display: none; }
+  .fx-statbar strong { display: block; font-size: 20px; line-height: 1.1; }
+  .fx-statbar small { display: block; font-size: 12px; line-height: 1.3; margin-top: 2px; }
+
+  /* Footer: services links in two columns, long links wrap instead of overflowing */
+  .tp-footer-links-col:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .tp-footer-links-col:first-child .tp-footer-links-title { grid-column: 1 / -1; }
+  .tp-footer-links-col a, .tp-footer-links-static { overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) { .fx-statbar li > div { display: block; min-width: 0; } }
+@media (max-width: 767px) { .tp-portfolio-col-2-heading p { padding-left: 0; } .tp-portfolio-col-2-heading p::before { display: none; } }
+@media (max-width: 767px) { .omi-credit { font-size: 10px; line-height: 1.3; gap: 6px; } .omi-credit .omi-logo { height: 28px; } }
+
+/* ===== Service pages: compact mobile ===== */
+@media (max-width: 767px) {
+  .service-hero { padding: 104px 0 28px; }
+  .service-eyebrow { font-size: 12px; line-height: 1.3; margin-bottom: 10px; }
+  .service-title, .service-hero .service-title { font-size: 34px; line-height: 1.06; }
+  .service-intro { font-size: 15px; line-height: 1.5; }
+  .service-hero-note { font-size: 13px; line-height: 1.45; }
+  .service-hero-actions { gap: 10px 16px; }
+
+  .service-features { padding-bottom: 40px; }
+  .service-section-label { font-size: 12px; line-height: 1.3; margin-bottom: 16px; }
+  .service-feature-text { font-size: 17px; line-height: 1.3; }
+  .service-feature-row, .service-feature-item { padding-top: 12px; padding-bottom: 12px; }
+
+  .service-work { padding: 36px 0 40px; }
+  .service-cta { padding-bottom: 48px; }
+  .service-cta-title { font-size: 26px; line-height: 1.15; margin-bottom: 12px; }
+  .tp-funnel-intro { font-size: 15px; line-height: 1.5; }
+  .tp-funnel-box { padding: 20px 16px; }
+  .service-more { padding: 36px 0; }
+  .service-more-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+  .service-more-nav a { font-size: 17px; line-height: 1.3; display: flex; align-items: center; min-height: 44px; }
+
+  /* Work cards: a swipeable row of real screenshots instead of a tall stack */
+  .service-work-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .service-work-grid::-webkit-scrollbar { display: none; }
+  .service-work-card { flex: 0 0 78%; scroll-snap-align: start; }
+}
+@media (max-width: 767px) { .tp-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tp-footer-links-col { min-width: 0; } }
+@media (max-width: 767px) { .tp-featured-links a:not(.fx-pill) { display: inline-flex; align-items: center; min-height: 44px; } }

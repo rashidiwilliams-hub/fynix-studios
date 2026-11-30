@@ -124,3 +124,30 @@ body:not(.theme-dark) .omi-filter.is-active { color: #fff; }
 /* Item labels: client commission, creative concept or collaborative project (all current items are collaborative concepts) */
 .omi-tile { position: relative; }
 .omi-badge { position: absolute; z-index: 2; top: 12px; left: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(8, 10, 20, 0.78); color: #f3f1ec; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; }
+
+/* ===== Final responsive refinement: compact mobile ===== */
+@media (max-width: 767px) {
+  .omi-hero-grid { gap: 20px; }
+  .omi-hero-lockup { margin: 6px 0 16px; gap: 14px; }
+  .omi-hero-lockup .omi-fynix { width: 104px; }
+  .omi-hero-lockup .omi-logo-lg { height: 72px; }
+  .omi-hero .omi-x { font-size: 24px; }
+  .omi-social { margin-top: 14px; }
+  .omi-how { padding: 24px 0 36px; }
+  .omi-how-grid { gap: 10px; }
+  .omi-how-grid > div, .omi-how-grid > div + div { padding: 16px; }
+  .omi-how-num { font-size: 40px; padding-bottom: 12px; }
+  .omi-how-grid h2 { font-size: 20px; margin-bottom: 6px; }
+  .omi-how-grid p { font-size: 14.5px; line-height: 1.45; }
+  .omi-gallery { padding-bottom: 40px; }
+  .omi-gallery-head { gap: 12px; margin-bottom: 18px; }
+  .omi-filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; max-width: calc(100% + 32px); }
+  .omi-filters::-webkit-scrollbar { display: none; }
+  .omi-filter { flex: 0 0 auto; min-height: 44px; padding: 0 16px; }
+  .omi-grid { gap: 12px 10px; }
+  .omi-tile { grid-column: span 6; }
+  .omi-tile figcaption { margin-top: 6px; font-size: 12px; flex-direction: column; gap: 0; }
+  .omi-tile img, .omi-ph { border-radius: 12px; }
+  .omi-badge { top: 8px; left: 8px; padding: 3px 8px; font-size: 10px; }
+  .omi-cta { padding: 36px 0 48px; }
+}

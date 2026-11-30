@@ -116,3 +116,34 @@ body .pk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 899px) { .pk-sticky-inner { justify-content: flex-start; } }
 /* Package nav scrolls with the page; only the site header stays sticky */
 .pk-sticky { position: static; top: auto; backdrop-filter: none; background: transparent; }
+
+/* ===== Final responsive refinement: compact mobile ===== */
+@media (max-width: 767px) {
+  body .pk-hero { padding: 104px 0 20px; }
+  .pk-hero .service-title { font-size: 34px; line-height: 1.06; }
+  .pk-hero .service-intro { font-size: 15px; line-height: 1.5; margin-top: 12px; }
+  .pk-jump { gap: 8px; margin-top: 20px; }
+  .pk-jump a { padding: 12px 14px; gap: 3px; border-radius: 12px; }
+  .pk-jump span { font-size: 14px; line-height: 1.2; }
+  .pk-jump strong { font-size: 13px; }
+  body .pk-row { padding-bottom: 14px; }
+  body .pk-row:first-of-type { padding-top: 24px; }
+  body .pk-row-grid { padding: 14px; gap: 14px; }
+  body .pk-media { aspect-ratio: 4 / 3; }
+  body .pk-copy .service-section-label { font-size: 11px; margin-bottom: 4px; }
+  body .pk-name { font-size: 24px; line-height: 1.15; margin-bottom: 8px; }
+  body .pk-copy .pk-desc { font-size: 15px; line-height: 1.5; margin-bottom: 12px; }
+  body .pk-sub { margin-bottom: 8px; font-size: 11px; }
+  body .pk-list { gap: 6px; margin-bottom: 12px; }
+  body .pk-list li { font-size: 14px; line-height: 1.4; padding-left: 22px; }
+  body .pk-best { font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+  .pk-foot { padding-top: 14px; gap: 10px; }
+  .pk-foot .pk-price strong { font-size: 28px; }
+  .pk-foot .fx-pill { font-size: 14px; }
+  .pk-closing { padding: 8px 0 32px; }
+  body .pk-closing-card { padding: 20px 16px; }
+  body .pk-closing-card h2 { font-size: 24px; line-height: 1.15; margin-bottom: 8px; }
+  .pk-closing-card p { font-size: 15px; line-height: 1.5; }
+  .pk-xmas { padding: 16px; gap: 8px 14px; }
+  .pk-xmas strong { font-size: 15px; line-height: 1.35; flex-basis: 100%; }
+}

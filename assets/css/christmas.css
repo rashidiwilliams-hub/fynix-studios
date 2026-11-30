@@ -29,3 +29,24 @@
 .xmas-faq-list details p { margin: 0; padding: 0 24px 22px; max-width: 720px; font-size: 16px; line-height: 1.65; color: var(--tp-text-2); }
 @media (max-width: 991px) { .xmas-grid, .xmas-art { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 575px) { .xmas-grid { grid-template-columns: minmax(0, 1fr); } .xmas-art { grid-template-columns: minmax(0, 1fr); } .xmas-faq-list summary { padding: 16px; font-size: 16px; } .xmas-faq-list details p { padding: 0 16px 18px; } }
+
+/* ===== Final responsive refinement: compact mobile ===== */
+@media (max-width: 767px) {
+  .xmas-sub { font-size: 20px; line-height: 1.25; margin-bottom: 12px; }
+  .xmas-price { margin-top: 18px; gap: 4px 12px; }
+  .xmas-price strong { font-size: 40px; }
+  .xmas-price span { font-size: 14px; }
+  .xmas-included { padding-bottom: 36px; }
+  .xmas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0 20px; }
+  .xmas-grid li { padding: 14px; }
+  .xmas-grid strong { font-size: 16px; line-height: 1.2; margin-bottom: 6px; }
+  .xmas-grid span { font-size: 13px; line-height: 1.4; }
+  .xmas-art { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .xmas-art img { border-radius: 12px; }
+  .xmas-terms { font-size: 12.5px; line-height: 1.5; margin-top: 14px; }
+  .xmas-faq { padding-bottom: 48px; }
+  .xmas-faq-list { margin-top: 16px; }
+  .xmas-faq-list summary { font-size: 15px; line-height: 1.3; padding: 14px; }
+  .xmas-faq-list details p { font-size: 14px; line-height: 1.5; padding: 0 14px 14px; }
+}
+@media (max-width: 575px) { .xmas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xmas-art { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

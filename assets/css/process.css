@@ -133,3 +133,41 @@ ul.bp-times-list > li:nth-child(n) { border: 1.5px solid var(--bp-stroke); backg
 @media (max-width: 1199px) { .bp-times-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .bp-times-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 479px) { .bp-times-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Final responsive refinement: compact mobile ===== */
+@media (max-width: 767px) {
+  .bp-hero { padding: 104px 0 24px; }
+  .bp-hero-grid { gap: 20px; }
+  .bp-title { font-size: 36px; line-height: 1.04; margin-bottom: 14px; }
+  .bp-eyebrow, .bp-label { font-size: 11px; margin-bottom: 10px; }
+  .bp-intro { font-size: 15px; line-height: 1.5; }
+  .bp-titleblock > div { padding: 8px 12px; }
+  .bp-titleblock strong { font-size: 13px; }
+  .bp-index { padding: 12px 0 36px; }
+  .bp-index-list a { padding: 10px 14px; gap: 2px 12px; }
+  .bp-index-list strong { font-size: 16px; }
+  .bp-index-list em { font-size: 13px; line-height: 1.35; }
+  .bp-times { padding-bottom: 36px; }
+  .bp-times-list { gap: 8px; }
+  .bp-times-list li { padding: 14px 14px; }
+  .bp-times-list strong { font-size: 15px; margin-bottom: 4px; }
+  .bp-times-list span { font-size: 12px; }
+  .bp-times-note { font-size: 13px; line-height: 1.5; }
+  .bp-sheets { padding-bottom: 40px; }
+  .bp-sheet-body { gap: 16px; padding: 20px 16px 22px; }
+  .bp-num { font-size: 48px; margin-bottom: 4px; }
+  .bp-copy h2 { font-size: 26px; line-height: 1.12; margin-bottom: 8px; }
+  .bp-lead { font-size: 17px; line-height: 1.35; margin-bottom: 8px; }
+  .bp-text { font-size: 14.5px; line-height: 1.5; margin-bottom: 16px; }
+  .bp-dl > div { padding: 9px 0; gap: 2px; }
+  .bp-dl dt { font-size: 11px; padding-top: 0; }
+  .bp-dl dd { font-size: 14px; line-height: 1.45; }
+  .bp-fig figcaption { margin-top: 8px; font-size: 10px; }
+  .bp-link { height: 32px; }
+  .bp-h2 { font-size: 26px; line-height: 1.12; margin-bottom: 16px; }
+  .bp-docs, .bp-faq { padding-bottom: 40px; }
+  .bp-checklist li { font-size: 15px; line-height: 1.4; padding: 11px 0 11px 32px; }
+  .bp-checklist li::before { top: 13px; width: 16px; height: 16px; }
+  .bp-faq-list summary { font-size: 15px; line-height: 1.3; padding: 14px 14px; }
+  .bp-faq-list details p { font-size: 14px; line-height: 1.55; padding: 0 14px 14px; }
+}
