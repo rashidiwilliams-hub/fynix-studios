@@ -6,26 +6,108 @@
 <title>Dashboard — Lux Rentals</title>
 <meta name="description" content="Dashboard view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=30">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
 
 <div class="app-shell">
-  <aside class="sidebar"><div id="sidebarMount"></div></aside>
-
   <div class="main-col">
     <header class="topbar" id="topbarMount"></header>
 
     <main>
-      <div class="stat-grid" id="dashStats"></div>
+      <div class="intro-row">
+        <span class="intro-date" id="todayLabel"></span>
+        <div class="seg-search">
+          <div class="seg" id="viewSeg" role="group" aria-label="Fleet view">
+            <button type="button" class="on" data-view="grid" id="viewGrid"></button>
+            <button type="button" data-view="list" id="viewList"></button>
+          </div>
+          <label class="seg-input" id="fleetSearchBox"><input id="fleetSearch" type="text" placeholder="Search by name, category or plate…" aria-label="Search the fleet"></label>
+        </div>
+      </div>
 
-      <div class="toolbar">
-        <div class="search-box" id="fleetSearchBox"><input id="fleetSearch" type="text" placeholder="Search by name, category or plate…"></div>
+      <div class="dash">
+        <div class="dash-main">
+          <section class="hero-zone" aria-label="Fleet summary">
+            <div class="hero-kpis">
+              <div class="kpi-row">
+                <div><div class="kpi-label">Quarter Revenue · 2026 Q3</div><div class="kpi-figure" id="kpiRevenue"></div></div>
+                <div><div class="kpi-label">Fleet Utilisation</div><div class="kpi-figure" id="kpiUtil"></div></div>
+              </div>
+              <div class="tint-row">
+                <div class="tint-card mint">
+                  <div class="tint-head" id="mintHead"></div>
+                  <div class="tint-foot"><span class="tint-figure" id="mintFigure"></span><span class="tint-pct" id="mintPct"></span></div>
+                  <div class="progress-track"><div class="progress-fill" id="mintBar"></div></div>
+                </div>
+                <div class="tint-card sky">
+                  <div class="tint-head" id="skyHead"></div>
+                  <div class="tint-foot"><span class="tint-figure" id="skyFigure"></span><span class="tint-pct" id="skyPct"></span></div>
+                  <div class="progress-track"><div class="progress-fill" id="skyBar"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-art">
+              <img class="hero-car" id="heroCar" src="assets/images/hero-car.png" alt="Featured Lux Rentals vehicle">
+              <span class="hero-chip" id="heroChip"></span>
+            </div>
+          </section>
+
+          <section class="dash-bottom">
+            <article class="dash-card" aria-label="Revenue by month">
+              <div class="rev-brand" id="revBrand"></div>
+              <div class="rev-bars" id="revBars"></div>
+              <div class="rev-axis" id="revAxis"></div>
+              <h3 class="rev-title">Every vehicle, one calm workspace.</h3>
+              <p class="rev-text">Track rentals, renters and returns from first booking to the last mile, all in one place.</p>
+            </article>
+
+            <article class="dash-card" aria-label="Fleet statistic">
+              <h3>Fleet Statistic</h3>
+              <div class="stat-top">
+                <div class="np"><span class="np-icon" id="npIcon"></span><div><small>Net Profit</small><b id="netProfit"></b></div></div>
+                <div class="guest-tile"><small>Renters</small><div class="progress-track"><div class="progress-fill" id="renterBar"></div></div><div class="guest-row"><span id="renterCount"></span><span class="guest-plus">+</span></div></div>
+              </div>
+              <div class="chart-box">
+                <div>
+                  <h4>Bookings per day</h4>
+                  <svg viewBox="0 0 220 96" preserveAspectRatio="none" id="bookLine" aria-hidden="true"></svg>
+                  <div class="chart-axis" id="bookAxis"></div>
+                </div>
+                <div class="chart-side">
+                  <div class="rate-tile"><small>Avg. rate <span id="rateInfo"></span></small><b id="rateVal"></b></div>
+                  <div class="stay"><small>Avg. rental</small><b id="stayVal"></b></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="dash-card" aria-label="Recent renters">
+              <div class="dc-head"><h3>Recent Renters</h3><a class="round-btn" id="rentersLink" href="customer-profiles.html" aria-label="All customers"></a></div>
+              <div id="renterList"></div>
+            </article>
+          </section>
+        </div>
+
+        <aside class="board" aria-label="Fleet board">
+          <div class="board-head">
+            <h3>Fleet Board</h3>
+            <select class="board-select" id="boardSort" aria-label="Filter board">
+              <option value="All">Recently listed</option>
+              <option value="Available">Available now</option>
+              <option value="Rented">On the road</option>
+              <option value="Maintenance">In the workshop</option>
+            </select>
+          </div>
+          <div class="board-list" id="boardList"></div>
+        </aside>
+      </div>
+
+      <div class="fleet-head">
+        <h2>Fleet</h2>
         <div class="chip-group" id="statusChips">
           <button class="chip active" data-status="All">All</button>
           <button class="chip" data-status="Available">Available</button>
@@ -40,53 +122,119 @@
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  renderChrome('dashboard', 'Every vehicle in the Lux Rentals fleet, live status and daily rate.');
+  renderChrome('dashboard');
 
-  document.getElementById('fleetSearchBox').innerHTML = `${ICONS.search}<input id="fleetSearch" type="text" placeholder="Search by name, category or plate…">`;
+  const $ = (id) => document.getElementById(id);
+  $('todayLabel').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('viewGrid').innerHTML = ICONS.grid + ' Grid';
+  $('viewList').innerHTML = ICONS.list + ' List';
+  $('fleetSearchBox').insertAdjacentHTML('afterbegin', ICONS.search);
+  $('rentersLink').innerHTML = ICONS.menu.replace('width="18" height="18"', 'width="15" height="15"');
+  $('npIcon').innerHTML = ICONS.card;
+  $('revBrand').innerHTML = ICONS.logomark.replace('width="26" height="26"', 'width="20" height="20"') + ' Lux Rentals';
 
+  /* ---- numbers ---- */
+  const total = FLEET.length;
   const available = FLEET.filter(v => v.status === 'Available').length;
   const rented = FLEET.filter(v => v.status === 'Rented').length;
   const maint = FLEET.filter(v => v.status === 'Maintenance').length;
-  const totalQuarterRevenue = FLEET.reduce((sum, v) => sum + (v.revenue.quarterRevenue || 0), 0);
+  const pct = (n) => Math.round((n / total) * 100);
+  const quarterRevenue = FLEET.reduce((s, v) => s + (v.revenue.quarterRevenue || 0), 0);
+  const maintCost = FLEET.reduce((s, v) => s + (v.revenue.maintenanceCost || 0), 0);
+  const defaults = FLEET.reduce((s, v) => s + (v.revenue.defaultPayments || 0), 0);
+  const net = quarterRevenue - maintCost - defaults;
+  const avgRate = FLEET.reduce((s, v) => s + v.dailyRate, 0) / total;
+  const avgDays = FLEET.reduce((s, v) => s + v.revenue.duration, 0) / total;
+  const short = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(n));
 
-  const order = { Available: 0, Rented: 1, Maintenance: 2 };
-  const bays = FLEET.slice().sort((x, y) => order[x.status] - order[y.status]).map(v =>
-    `<a class="bay bay-${v.status.toLowerCase()}" href="rental-overview.html?id=${v.slug}" title="${v.name} · ${v.status}">${v.plate.replace('LUX-', '')}</a>`).join('');
-  const revenue = moneyShort(totalQuarterRevenue).replace(/^GYD\s*/, '');
-  document.getElementById('dashStats').outerHTML = `
-    <section class="ledger" aria-label="Fleet summary">
-      <div>
-        <span class="ledger-label">Quarter revenue &middot; 2026 Q3</span>
-        <div class="ledger-figure"><small>GYD</small>${revenue}</div>
-        <p class="ledger-note">Across ${FLEET.length} vehicles in the fleet</p>
-      </div>
-      <div>
-        <div class="ledger-fleet-head"><span class="ledger-label" style="margin:0">Fleet today</span><strong>${FLEET.length} vehicles</strong></div>
-        <div class="ledger-bays">${bays}</div>
-        <ul class="ledger-legend">
-          <li style="--bay:var(--success)"><i></i><b>${available}</b> Available</li>
-          <li style="--bay:var(--brass)"><i></i><b>${rented}</b> On the road</li>
-          <li style="--bay:var(--danger)"><i></i><b>${maint}</b> In the workshop</li>
-        </ul>
-      </div>
-      <div>
-        <span class="ledger-label">Utilisation</span>
-        <div class="ledger-figure">${Math.round((rented / FLEET.length) * 100)}<small style="margin:0 0 0 4px">%</small></div>
-        <p class="ledger-note">of the fleet is out on rental</p>
-      </div>
-    </section>`;
+  $('kpiRevenue').innerHTML = `<small>GYD</small>${Math.round(quarterRevenue).toLocaleString('en-US')}`;
+  $('kpiUtil').textContent = ((rented / total) * 100).toFixed(1) + '%';
 
-  function statusBadgeClass(status) { return 'badge badge-' + slugifyBadge(status); }
+  $('mintHead').innerHTML = ICONS.car.replace('width="18" height="18"', 'width="15" height="15"') + ' Available now';
+  $('mintFigure').textContent = available;
+  $('mintPct').textContent = pct(available) + '%';
+  $('mintBar').style.width = pct(available) + '%';
+  $('skyHead').innerHTML = ICONS.fleet.replace('width="18" height="18"', 'width="15" height="15"') + ' On the road';
+  $('skyFigure').textContent = rented;
+  $('skyPct').textContent = pct(rented) + '%';
+  $('skyBar').style.width = pct(rented) + '%';
+  $('heroChip').innerHTML = `<i></i>${maint} in the workshop`;
 
+  /* ---- hero image (drop a transparent PNG at assets/images/hero-car.png) ---- */
+  const hero = $('heroCar');
+  const heroFallback = () => {
+    if (hero.classList.contains('fallback')) return;
+    hero.classList.add('fallback');
+    hero.src = FLEET[0].images[0];
+    hero.alt = FLEET[0].alt;
+  };
+  hero.addEventListener('error', heroFallback);
+  if (hero.complete && hero.naturalWidth === 0) heroFallback();
+
+  /* ---- revenue bars: six months, last three are the live quarter ---- */
+  const monthly = [0.7, 0.8, 0.85, 0.9, 1.15, 0.95].map(w => w * quarterRevenue / 3);
+  const months = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+  const maxM = Math.max(...monthly);
+  $('revBars').innerHTML = monthly.map((v, i) => {
+    const cls = i === 4 ? ' hl' : (i === 5 ? ' out' : '');
+    return `<div class="rev-bar${cls}"><em>GYD ${short(v)}</em><i style="height:${Math.max(18, (v / maxM) * 100 * 0.78)}%"></i></div>`;
+  }).join('');
+  $('revAxis').innerHTML = months.map(m => `<span>${m}</span>`).join('');
+
+  /* ---- fleet statistic ---- */
+  $('netProfit').textContent = 'GYD ' + short(net);
+  const activeCustomers = CUSTOMERS.filter(c => c.status === 'VIP' || c.status === 'Active').length;
+  $('renterCount').textContent = CUSTOMERS.length;
+  $('renterBar').style.width = Math.round((activeCustomers / CUSTOMERS.length) * 100) + '%';
+  $('rateInfo').innerHTML = ICONS.info;
+  $('rateVal').textContent = 'GYD ' + Math.round(avgRate);
+  $('stayVal').textContent = avgDays.toFixed(1) + ' days';
+
+  const days = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon'];
+  const bookings = [4, 6, 5, 8, 9];
+  const maxB = Math.max(...bookings) + 1;
+  const pts = bookings.map((v, i) => [10 + i * (200 / (bookings.length - 1)), 90 - (v / maxB) * 80]);
+  $('bookLine').innerHTML = `
+    <g stroke="#e4e9e4" stroke-width="1"><line x1="0" x2="220" y1="20" y2="20"/><line x1="0" x2="220" y1="50" y2="50"/><line x1="0" x2="220" y1="80" y2="80"/></g>
+    <polyline fill="none" stroke="#e2b53a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => p.join(',')).join(' ')}"/>
+    ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#e2b53a"/>`).join('')}`;
+  $('bookAxis').innerHTML = days.map(d => `<span>${d}</span>`).join('');
+
+  /* ---- recent renters ---- */
+  $('renterList').innerHTML = CUSTOMERS.slice(0, 4).map((c, i) => `
+    <div class="renter${i === 3 ? ' dim' : ''}">
+      <img class="avatar-img" src="${c.avatar}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:initials('${c.name}')}))">
+      <div class="renter-mid"><b>${c.name}</b><span>${c.rentalHistory[0] ? c.rentalHistory[0].vehicle + ' &middot; ' + c.rentalHistory[0].status : c.status}</span></div>
+      <span class="renter-count">${c.totalRentals}</span>
+    </div>`).join('');
+
+  /* ---- fleet board (right rail) ---- */
+  function renderBoard() {
+    const f = $('boardSort').value;
+    const list = FLEET.filter(v => f === 'All' || v.status === f).slice(0, 2);
+    $('boardList').innerHTML = list.length ? list.map(v => `
+      <a class="board-item" href="rental-overview.html?id=${v.slug}" data-slug="${v.slug}">
+        <div class="board-photo"><img src="${v.images[0]}" alt="${v.alt}" loading="lazy"><span class="badge badge-${slugifyBadge(v.status)}">${v.status}</span></div>
+        <div class="board-price"><b>GYD ${Math.round(v.dailyRate).toLocaleString('en-US')}<span>/day</span></b><i>&#8942;</i></div>
+        <div class="board-name">${v.name}</div>
+        <div class="board-sub">${v.category} &middot; ${v.plate}</div>
+        <div class="board-meta"><span>${ICONS.calendar} ${v.year}</span><span>${ICONS.gauge} ${numFmt(v.mileage)} mi</span><span>${ICONS.tag} ${v.plate}</span></div>
+      </a>`).join('') : '<div class="empty-state"><p>No vehicles in this view.</p></div>';
+    $('boardList').querySelectorAll('.board-item').forEach(a => a.addEventListener('click', () => localStorage.setItem(LS_LAST_VEHICLE, a.dataset.slug)));
+  }
+  $('boardSort').addEventListener('change', renderBoard);
+  renderBoard();
+
+  /* ---- fleet grid ---- */
   function vehicleCardHTML(v) {
     return `
-      <a class="vehicle-card" href="rental-overview.html?id=${v.slug}" data-name="${v.name.toLowerCase()}" data-category="${v.category.toLowerCase()}" data-plate="${v.plate.toLowerCase()}" data-status="${v.status}">
+      <a class="vehicle-card" href="rental-overview.html?id=${v.slug}" data-slug="${v.slug}" title="${v.name} · ${v.status}">
         <div class="vehicle-photo">
           <img src="${v.images[0]}" alt="${v.alt}" loading="lazy">
-          <span class="${statusBadgeClass(v.status)}">${v.status}</span>
+          <span class="badge badge-${slugifyBadge(v.status)}">${v.status}</span>
         </div>
         <div class="vehicle-body">
           <div class="vehicle-top">
@@ -99,31 +247,36 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="vehicle-link">View details &rarr;</span>
           </div>
         </div>
-      </a>
-    `;
+      </a>`;
   }
 
   function renderGrid() {
-    const q = (document.getElementById('fleetSearch').value || '').toLowerCase();
-    const activeChip = document.querySelector('.chip.active').getAttribute('data-status');
-    const grid = document.getElementById('fleetGrid');
+    const q = ($('fleetSearch').value || '').toLowerCase();
+    const activeChip = document.querySelector('#statusChips .chip.active').getAttribute('data-status');
+    const grid = $('fleetGrid');
     const filtered = FLEET.filter(v => {
-      const matchesStatus = activeChip === 'All' || v.status === activeChip;
-      const matchesQuery = !q || v.name.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || v.plate.toLowerCase().includes(q);
-      return matchesStatus && matchesQuery;
+      const okStatus = activeChip === 'All' || v.status === activeChip;
+      const okQuery = !q || v.name.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || v.plate.toLowerCase().includes(q);
+      return okStatus && okQuery;
     });
     grid.innerHTML = filtered.length ? filtered.map(vehicleCardHTML).join('') : `<div class="empty-state" style="grid-column:1/-1">${ICONS.car}<p>No vehicles match your search.</p></div>`;
     grid.querySelectorAll('.vehicle-card').forEach(card => {
-      card.addEventListener('click', () => localStorage.setItem(LS_LAST_VEHICLE, card.getAttribute('href').split('id=')[1]));
+      card.addEventListener('click', () => localStorage.setItem(LS_LAST_VEHICLE, card.dataset.slug));
     });
   }
 
-  document.getElementById('fleetSearch').addEventListener('input', renderGrid);
+  $('fleetSearch').addEventListener('input', renderGrid);
   document.querySelectorAll('#statusChips .chip').forEach(chip => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
       renderGrid();
+    });
+  });
+  document.querySelectorAll('#viewSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b === btn));
+      $('fleetGrid').classList.toggle('is-list', btn.dataset.view === 'list');
     });
   });
 

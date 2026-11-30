@@ -6,18 +6,15 @@
 <title>Rental Overview — Lux Rentals</title>
 <meta name="description" content="Rental overview view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=30">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
 
 <div class="app-shell">
-  <aside class="sidebar"><div id="sidebarMount"></div></aside>
-
   <div class="main-col">
     <header class="topbar" id="topbarMount"></header>
 
@@ -35,7 +32,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-label" id="iconReturn">Rental Return Date</div>
-          <div class="stat-value" id="statReturn" style="font-size:1.15rem">—</div>
+          <div class="stat-value" id="statReturn" style="font-size:1.3rem">—</div>
           <div class="stat-sub" id="statPlate"></div>
         </div>
         <div class="stat-card map-card">
@@ -43,6 +40,8 @@
           <div class="map-label" id="mapLabel">Georgetown Depot</div>
         </div>
       </div>
+
+      <div class="veh-row" id="vehRow" role="group" aria-label="Choose a vehicle"></div>
 
       <div class="split-two">
         <div class="card">
@@ -107,7 +106,7 @@
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 function renderVehicle(vehicle) {
   document.title = `${vehicle.name} — Rental Overview — Lux Rentals`;
@@ -188,17 +187,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const slug = getParam('id');
   let vehicle = getVehicle(slug) || FLEET[0];
 
-  document.querySelector('.topbar-actions').insertAdjacentHTML('afterbegin', '<select id="vehiclePicker" class="topbar-select"></select>');
-  const picker = document.getElementById('vehiclePicker');
-  picker.innerHTML = FLEET.map(v => `<option value="${v.slug}" ${v.slug === vehicle.slug ? 'selected' : ''}>${v.name} (${v.plate})</option>`).join('');
-  picker.addEventListener('change', () => {
-    const next = getVehicle(picker.value);
+  const row = document.getElementById('vehRow');
+  row.innerHTML = FLEET.map(v => `
+    <button class="veh-chip" type="button" data-slug="${v.slug}" aria-pressed="false">
+      <div class="veh-chip-info"><b>${v.plate}</b><span>${v.name}</span><span>${v.category} &middot; ${v.status}</span></div>
+      <img src="${v.images[0]}" alt="" loading="lazy">
+    </button>`).join('');
+  function markActive(slug) {
+    row.querySelectorAll('.veh-chip').forEach(c => {
+      const on = c.dataset.slug === slug;
+      c.classList.toggle('active', on);
+      c.setAttribute('aria-pressed', on);
+      if (on && c.scrollIntoView) { const left = c.offsetLeft - row.clientWidth / 2 + c.clientWidth / 2; row.scrollTo({ left, behavior: 'smooth' }); }
+    });
+  }
+  const picker = { get value() { const c = row.querySelector('.veh-chip.active'); return c ? c.dataset.slug : vehicle.slug; } };
+  row.addEventListener('click', (e) => {
+    const chip = e.target.closest('.veh-chip');
+    if (!chip) return;
+    const next = getVehicle(chip.dataset.slug);
     if (next) {
       history.replaceState(null, '', `rental-overview.html?id=${next.slug}`);
+      markActive(next.slug);
       renderVehicle(next);
     }
   });
 
+  markActive(vehicle.slug);
   renderVehicle(vehicle);
 
   document.getElementById('newRentalBtn').addEventListener('click', () => openNewRentalModal(picker.value));

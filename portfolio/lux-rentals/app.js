@@ -9,24 +9,9 @@ const LS_SETTINGS = 'luxrentals_settings';
 
 const STUDIO_CONTACT = { phone: '+592 713 5786', email: 'hello@luxrentals.com' };
 
-/* ---------- Theme ---------- */
-function applyTheme(mode) {
-  document.documentElement.setAttribute('data-theme', mode);
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.innerHTML = mode === 'dark' ? ICONS.moon : ICONS.sun;
-}
-function initTheme() {
-  const saved = localStorage.getItem(LS_THEME) || 'dark';
-  applyTheme(saved);
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) {
-    btn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(LS_THEME, next);
-      applyTheme(next);
-    });
-  }
-}
+/* ---------- Theme (light only; kept as no-ops for older callers) ---------- */
+function applyTheme() {}
+function initTheme() {}
 
 /* ---------- Formatting helpers ---------- */
 function money(n) {
@@ -67,6 +52,15 @@ const ICONS = {
   mail: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 6l9 7 9-7"/></svg>',
   pin: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.3 7-11.5a7 7 0 1 0-14 0C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.4" r="2.4" fill="currentColor" stroke="none"/></svg>',
   search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  chevron: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  grid: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  list: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  filter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  card: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg>',
+  calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg>',
+  gauge: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 13 4-4"/></svg>',
+  tag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>',
+  logomark: '<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M4 21.5 7 13.6A3 3 0 0 1 9.8 11.7h12.4a3 3 0 0 1 2.8 1.9l3 7.9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 21.5h26v4.2a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 25.7v-4.2Z" fill="currentColor"/><circle cx="9.5" cy="22" r="2.2" fill="#fff"/><circle cx="22.5" cy="22" r="2.2" fill="#fff"/></svg>',
   info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.1"/></svg>'
 };
 
@@ -105,106 +99,93 @@ const INFO_PANELS = {
 };
 
 function renderChrome(activeKey, subtitle) {
-  const sidebarMount = document.getElementById('sidebarMount');
   const topbarMount = document.getElementById('topbarMount');
-  if (!sidebarMount) return;
+  if (!topbarMount) return;
 
   const navHTML = NAV_ITEMS.map(item => {
     const href = item.hrefFn ? item.hrefFn() : item.href;
     const active = item.key === activeKey ? ' active' : '';
-    return `<a class="side-link${active}" href="${href}">${item.icon}<span>${item.label}</span></a>`;
+    return `<a class="pill-link${active}" href="${href}" title="${item.label}" aria-label="${item.label}"${active ? ' aria-current="page"' : ''}>${item.icon}<span>${item.label}</span></a>`;
   }).join('');
 
-  sidebarMount.innerHTML = `
-    <div class="brand">
-      <div>
-        <img class="brand-logo" src="assets/images/logo-web.png?v=1" alt="Lux Rentals" width="720" height="106">
-        <div class="brand-sub">Fleet Ops Console</div>
+  topbarMount.innerHTML = `
+    <a class="brand" href="index.html" aria-label="Lux Rentals home">
+      <span class="brand-mark">${ICONS.logomark}</span>
+      <span class="brand-word">Lux Rentals</span>
+    </a>
+    <nav class="pill-nav" aria-label="Primary">${navHTML}</nav>
+    <div class="topbar-actions">
+      <a class="icon-btn" href="damage-reports.html" aria-label="Damage reports">${ICONS.damage}</a>
+      <div class="topbar-anchor">
+        <button class="icon-btn" id="notifBtn" aria-label="Notifications">${ICONS.bell}<span class="dot"></span></button>
+        <div class="popover" id="notifPopover" hidden>
+          <div class="popover-head">Notifications</div>
+          <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>Blaze Sport Sedan return is due in 2 days.</p><span>2h ago</span></div></div>
+          <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>New damage report filed on Glacier Overland SUV.</p><span>1d ago</span></div></div>
+          <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>Halcyon Sport Coupe maintenance is in progress.</p><span>2d ago</span></div></div>
+          <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>Priya Nair cleared her Ember Coupe rental.</p><span>3d ago</span></div></div>
+        </div>
       </div>
-    </div>
-    <div class="top-links">
-      <button data-info="about">About</button>
-      <button data-info="policy">Rental Policy</button>
-      <button data-info="legal">Legal Information</button>
-    </div>
-    <div class="account-card">
-      <div class="account-avatar">${ICONS.user}</div>
-      <div class="account-info">
-        <div class="account-name">Ops Console</div>
-        <div class="account-role">Signed in &middot; Fleet Manager</div>
-        <div class="account-line">${ICONS.phone}<span>${STUDIO_CONTACT.phone}</span></div>
-        <div class="account-line">${ICONS.mail}<span>${STUDIO_CONTACT.email}</span></div>
+      <div class="topbar-anchor">
+        <button class="user-chip" id="userBtn" aria-label="Account menu" aria-haspopup="true">
+          <span class="user-avatar">OC</span>
+          <span class="user-meta"><b>Ops Console</b><span>${STUDIO_CONTACT.email}</span></span>
+          ${ICONS.chevron}
+        </button>
+        <div class="popover" id="userPopover" hidden>
+          <button class="menu-item" data-info="about">About Lux Rentals</button>
+          <button class="menu-item" data-info="policy">Rental Policy</button>
+          <button class="menu-item" data-info="legal">Legal Information</button>
+          <div class="menu-sep"></div>
+          <a class="menu-item" href="settings.html">Settings</a>
+          <button class="menu-item danger" id="logoutBtn">Log Out</button>
+        </div>
       </div>
-    </div>
-    <nav class="side-nav">
-      <div class="side-nav-label">Operations</div>
-      ${navHTML}
-    </nav>
-    <div class="sidebar-footer">
-      <button class="logout-btn" id="logoutBtn">${ICONS.logout}<span>Log Out</span></button>
     </div>
   `;
 
-  const scrim = document.createElement('div');
-  scrim.className = 'sidebar-scrim';
-  scrim.id = 'sidebarScrim';
-  document.body.appendChild(scrim);
-
-  if (topbarMount) {
-    const current = NAV_ITEMS.find(n => n.key === activeKey);
-    topbarMount.innerHTML = `
-      <button class="icon-btn hamburger-btn" id="hamburgerBtn" aria-label="Open menu">${ICONS.menu}</button>
-      <div class="topbar-title">
+  // page title row (skipped on the dashboard, which has its own intro)
+  const current = NAV_ITEMS.find(n => n.key === activeKey);
+  const main = document.querySelector('main');
+  if (main && activeKey !== 'dashboard') {
+    main.insertAdjacentHTML('afterbegin', `
+      <div class="page-intro">
         <h1>${current ? current.label : 'Lux Rentals'}</h1>
         <p id="topbarSubtitle">${subtitle || 'Fleet operations, in real time.'}</p>
-      </div>
-      <div class="topbar-actions">
-        <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle theme"></button>
-        <div class="topbar-anchor">
-          <button class="icon-btn" id="notifBtn" aria-label="Notifications">${ICONS.bell}<span class="dot"></span></button>
-          <div class="popover" id="notifPopover" hidden>
-            <div class="popover-head">Notifications</div>
-            <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>Sterling GT Coupe return is due in 2 days.</p><span>2h ago</span></div></div>
-            <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>New damage report filed on Obsidian Convertible.</p><span>1d ago</span></div></div>
-            <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>Halcyon Sport Sedan maintenance is in progress.</p><span>2d ago</span></div></div>
-            <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>Priya Nair cleared her Voss SUV Elite rental.</p><span>3d ago</span></div></div>
-          </div>
-        </div>
-      </div>
-    `;
+      </div>`);
   }
 
-  // wire hamburger / scrim
-  const hb = document.getElementById('hamburgerBtn');
-  const sidebar = document.querySelector('.sidebar');
-  const sidebarScrim = document.getElementById('sidebarScrim');
-  function closeSidebar() { sidebar.classList.remove('open'); sidebarScrim.classList.remove('show'); }
-  if (hb) hb.addEventListener('click', () => { sidebar.classList.add('open'); sidebarScrim.classList.add('show'); });
-  if (sidebarScrim) sidebarScrim.addEventListener('click', closeSidebar);
-
-  // wire notifications popover
-  const notifBtn = document.getElementById('notifBtn');
-  const notifPop = document.getElementById('notifPopover');
-  if (notifBtn && notifPop) {
-    notifBtn.addEventListener('click', (e) => {
+  // popovers
+  const pairs = [['notifBtn', 'notifPopover'], ['userBtn', 'userPopover']];
+  pairs.forEach(([btnId, popId]) => {
+    const btn = document.getElementById(btnId);
+    const pop = document.getElementById(popId);
+    btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      notifPop.hidden = !notifPop.hidden;
+      pairs.forEach(([, other]) => { if (other !== popId) document.getElementById(other).hidden = true; });
+      pop.hidden = !pop.hidden;
     });
-    document.addEventListener('click', (e) => {
-      if (!notifPop.hidden && !notifPop.contains(e.target) && e.target !== notifBtn) notifPop.hidden = true;
+  });
+  document.addEventListener('click', (e) => {
+    pairs.forEach(([btnId, popId]) => {
+      const pop = document.getElementById(popId);
+      if (!pop.hidden && !pop.contains(e.target)) pop.hidden = true;
     });
-  }
-
-  // wire info panel buttons
-  document.querySelectorAll('[data-info]').forEach(btn => {
-    btn.addEventListener('click', () => openInfoModal(btn.getAttribute('data-info')));
   });
 
-  // wire logout (demo-only, non-destructive)
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) logoutBtn.addEventListener('click', () => showToast('Signed out (demo) — session unchanged.'));
+  // info modals
+  document.querySelectorAll('[data-info]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('userPopover').hidden = true;
+      openInfoModal(btn.getAttribute('data-info'));
+    });
+  });
 
-  initTheme();
+  // logout (demo-only, non-destructive)
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    document.getElementById('userPopover').hidden = true;
+    showToast('Signed out (demo) — session unchanged.');
+  });
 }
 
 /* ---------- Generic modal system ---------- */

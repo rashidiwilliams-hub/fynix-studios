@@ -6,26 +6,15 @@
 <title>Financials — Lux Rentals</title>
 <meta name="description" content="Financials view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
-<style>
-  .bar-list { display: flex; flex-direction: column; gap: 12px; }
-  .bar-row { display: grid; grid-template-columns: 160px 1fr 90px; align-items: center; gap: 12px; }
-  .bar-row .lbl { font-size: .82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar-track { height: 10px; border-radius: 100px; background: var(--bg-input); overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-  .bar-row .amt { font-size: .8rem; text-align: right; color: var(--text-muted); font-family: var(--font-display); font-weight: 600; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=30">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
 
 <div class="app-shell">
-  <aside class="sidebar"><div id="sidebarMount"></div></aside>
-
   <div class="main-col">
     <header class="topbar" id="topbarMount"></header>
 
@@ -83,7 +72,7 @@
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('financials', 'Studio-wide revenue rollup across the entire fleet, 2026 Q3.');
