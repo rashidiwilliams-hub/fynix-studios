@@ -81,6 +81,11 @@
     return o;
   }
 
+  // Lets page-specific scripts (e.g. christmas.js) send custom events through
+  // this single GA4 installation. Honours debug mode, localhost and Do Not Track
+  // because this file returns early above in those cases (fxTrack is then undefined).
+  window.fxTrack = function (name, params) { send(name, base(params || {})); };
+
   // ---- Section and package-card timing ------------------------------------
   function clean(t) { return (t || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
 
@@ -185,6 +190,9 @@
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href]');
     if (!a) return;
+    // Links marked data-cta are tracked by their own page script (christmas.js)
+    // with richer event names; skip the generic events so nothing is counted twice.
+    if (a.hasAttribute('data-cta')) return;
     var href = a.getAttribute('href') || '';
     var text = clean(a.textContent) || clean(a.getAttribute('aria-label'));
     var pkg = packageContext(a);

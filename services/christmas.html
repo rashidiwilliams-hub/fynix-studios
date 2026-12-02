@@ -1,27 +1,81 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-deadline="2026-12-31T23:59:59-04:00">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Christmas Business Package 2026 — GYD 90,000 | Fynix × Omi</title>
-    <meta name="description" content="The Fynix × Omi Christmas Business Package: 30 branded social media posts, a digital catalogue, a custom 3-page website and a 2027 calendar for GYD 90,000. Offer valid through December 31, 2026." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Christmas Business Package 2026 | Fynix Studios</title>
+    <meta name="description" content="Get a professional website, 30 branded social media posts, digital catalogue and 2027 calendar for GYD 90,000. Start with a 50% deposit." />
     <link rel="canonical" href="https://fynixstudios.com/services/christmas.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Fynix Studios" />
-    <meta property="og:title" content="Christmas Business Package 2026 — GYD 90,000 | Fynix × Omi" />
-    <meta property="og:description" content="The Fynix × Omi Christmas Business Package: 30 branded social media posts, a digital catalogue, a custom 3-page website and a 2027 calendar for GYD 90,000. Offer valid through December 31, 2026." />
+    <meta property="og:title" content="Christmas Business Package 2026 | Fynix Studios" />
+    <meta property="og:description" content="Get a professional website, 30 branded social media posts, digital catalogue and 2027 calendar for GYD 90,000. Start with a 50% deposit." />
     <meta property="og:url" content="https://fynixstudios.com/services/christmas.html" />
-    <meta property="og:image" content="https://fynixstudios.com/assets/images/og-image.jpg" />
+    <meta property="og:image" content="https://fynixstudios.com/assets/images/christmas/christmas-og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Christmas Business Package 2026 from Fynix Studios and Omi Design Studio: 4 services, one price, GYD 90,000" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Christmas Business Package 2026 — GYD 90,000 | Fynix × Omi" />
-    <meta name="twitter:description" content="The Fynix × Omi Christmas Business Package: 30 branded social media posts, a digital catalogue, a custom 3-page website and a 2027 calendar for GYD 90,000. Offer valid through December 31, 2026." />
-    <meta name="twitter:image" content="https://fynixstudios.com/assets/images/og-image.jpg" />
+    <meta name="twitter:title" content="Christmas Business Package 2026 | Fynix Studios" />
+    <meta name="twitter:description" content="Get a professional website, 30 branded social media posts, digital catalogue and 2027 calendar for GYD 90,000. Start with a 50% deposit." />
+    <meta name="twitter:image" content="https://fynixstudios.com/assets/images/christmas/christmas-og.jpg" />
     <link rel="shortcut icon" href="../assets/images/favicon.png" />
+
+    <link rel="preload" href="../assets/font/HelveticaNeueRoman.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/font/HelveticaNeueBlack.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../assets/css/style.css?v=222" />
-    <link rel="stylesheet" href="../assets/css/christmas.css?v=20261130" />
+    <link rel="stylesheet" href="../assets/css/christmas.css?v=20261202h" />
+
+    <script>
+      /* Offer state: one flag decides what the whole page shows (active XOR expired).
+         The deadline lives on <html data-deadline> and is in Guyana time (UTC-4). */
+      (function () {
+        var d = document.documentElement;
+        var t = Date.parse(d.getAttribute('data-deadline'));
+        d.setAttribute('data-offer', !isNaN(t) && Date.now() > t ? 'expired' : 'active');
+      })();
+      /* Image slots: if a file is missing, use its fallback, else show a labelled placeholder. */
+      window.fxPh = function (img) {
+        var fig = img.closest('.ph');
+        var fb = img.getAttribute('data-fallback');
+        if (fb && !img.__fb) {
+          img.__fb = 1;
+          img.removeAttribute('srcset');
+          img.removeAttribute('sizes');
+          img.src = fb;
+          return;
+        }
+        if (fig) {
+          fig.classList.add('is-missing');
+          fig.setAttribute('role', 'img');
+          fig.setAttribute('aria-label', img.alt);
+        }
+        img.remove();
+      };
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Christmas Business Package 2026",
+        "description": "A professional custom three-page website, 30 branded social media posts, a digital catalogue of up to 20 items and a branded 2027 calendar for one price.",
+        "areaServed": "Guyana",
+        "provider": [
+          { "@type": "Organization", "name": "Fynix Studios", "url": "https://fynixstudios.com" },
+          { "@type": "Organization", "name": "Omi Design Studio" }
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "90000",
+          "priceCurrency": "GYD",
+          "priceValidUntil": "2026-12-31",
+          "availability": "https://schema.org/InStock",
+          "url": "https://fynixstudios.com/services/christmas.html"
+        }
+      }
+    </script>
   </head>
+
   <body class="theme-dark tp-themed xmas-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <canvas class="tp-cursor-trail" id="cursor-trail" aria-hidden="true"></canvas>
@@ -81,7 +135,7 @@
           />
         </a>
         <div class="tp-service-header-right">
-          <a class="tp-btn-cta" href="https://wa.me/5927135786" target="_blank" rel="noopener">Let's talk</a>
+          <a class="tp-btn-cta" data-cta="header" href="https://wa.me/5927135786" target="_blank" rel="noopener">Let's talk</a>
           <button type="button" class="tp-menu-btn" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-overlay">
             <span class="tp-menu-btn-line"></span>
             <span class="tp-menu-btn-line"></span>
@@ -90,64 +144,354 @@
       </div>
     </header>
 
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 0 0 4.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.14c-.24.68-1.4 1.32-1.93 1.4-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.94-4.36-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .55.01.18.01.42-.07.65.5.24.58.81 2 .88 2.14.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.16-.29.36-.42.48-.14.13-.29.28-.13.55.17.28.75 1.24 1.6 2.01 1.1 1 2.03 1.31 2.31 1.46.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.63-.14.26.09 1.65.78 1.93.92.28.14.47.21.54.33.07.12.07.68-.17 1.36Z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-flake" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    </svg>
+
     <main id="main">
-      <section class="service-hero xmas-hero">
-        <div class="container container-1760 service-hero-grid">
-          <div class="service-hero-copy">
-          <span class="service-eyebrow">Fynix Studios &times; Omi Design Studio</span>
-          <h1 class="service-title">4 Services. One Price.</h1>
-          <p class="xmas-sub">Sell more this Christmas. Start 2027 stronger.</p>
-          <p class="service-intro">Give your business a professional online presence, branded social media content and a digital catalogue that makes it easier for customers to discover your products and services.</p>
-          <div data-expires="2026-12-31T23:59:59-04:00">
-            <div class="xmas-price"><strong>GYD 90,000</strong><span>Get started with a GYD 45,000 deposit.</span></div>
-            <div class="service-hero-actions">
-              <a class="fx-pill" href="https://wa.me/5927135786?text=Hi%20Fynix%20Studios%2C%20I%27d%20like%20to%20book%20the%20Christmas%20Package." target="_blank" rel="noopener"><span>Book Your Christmas Package</span><i aria-hidden="true">&rarr;</i></a>
+      <!-- 02 · HERO -->
+      <section class="service-hero xmas-hero hero offer-active" id="top" aria-labelledby="hero-title">
+        <div class="container container-1760 wrap hero-grid">
+          <div class="hero-top">
+            <p class="eyebrow"><svg aria-hidden="true"><use href="#i-flake" /></svg>Christmas Business Package 2026</p>
+            <h1 id="hero-title">Give Your Business the Christmas Upgrade It Deserves.</h1>
+            <p class="hero-sub">Attract more customers this Christmas and enter 2027 with a professional website, branded content, digital catalogue and custom calendar.</p>
+          </div>
+
+          <figure class="hero-media">
+            <img
+              src="../assets/images/christmas/christmas-4-720.webp"
+              srcset="../assets/images/christmas/christmas-4-480.webp 480w, ../assets/images/christmas/christmas-4-720.webp 720w, ../assets/images/christmas/christmas-4-1000.webp 1000w"
+              sizes="(min-width: 1024px) 600px, (min-width: 768px) 46vw, 330px"
+              width="1000"
+              height="1000"
+              fetchpriority="high"
+              decoding="async"
+              alt="The complete Christmas Business Package for a sample fashion brand: a website on desktop and mobile, a branded social post and a January 2027 calendar"
+            />
+            <figcaption>Sample concept for a fictional brand</figcaption>
+          </figure>
+
+          <div class="hero-bottom">
+            <p class="tagline">4 Services. One Price.</p>
+            <p class="price"><strong>GYD 90,000</strong> <span>Get started with GYD 45,000.</span></p>
+            <div class="hero-cta" data-hide-sticky>
+              <a class="btn btn--gold" data-cta="hero" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa" /></svg>Get Your Christmas Package</a>
+              <a class="btn btn--ghost" data-cta="hero-secondary" href="#included">See What&rsquo;s Included</a>
             </div>
-            <p class="service-hero-note">Offer valid through December 31, 2026.</p>
+            <p class="deadline">Available until December 31, 2026.</p>
           </div>
-          <div class="xmas-ended" data-shows-after="2026-12-31T23:59:59-04:00" hidden>
-            <p>This Christmas offer has ended. <a href="../index.html#our-packages">See our standard packages</a>.</p>
-          </div>
-          </div>
-          <figure class="service-hero-media"><img width="1200" height="1200" decoding="async" src="../assets/images/packages/christmas-hero.jpg?v=3" alt="Regent Christmas Package mockup: a branded website, social post, digital catalogue and 2027 calendar" /></figure>
         </div>
       </section>
 
-      <section class="xmas-included" data-expires="2026-12-31T23:59:59-04:00">
-        <div class="container container-1760">
-          <span class="service-section-label">What's included</span>
-          <ul class="xmas-grid">
-            <li><strong>30 branded social media posts</strong><span>A month of ready-to-post content in your brand colours, designed with Omi Design Studio.</span></li>
-            <li><strong>Digital catalogue</strong><span>Up to 20 items, WhatsApp-ready, so customers can browse and enquire in one tap.</span></li>
-            <li><strong>Custom 3-page website</strong><span>A professional website with WhatsApp integration to bring enquiries straight to you.</span></li>
-            <li><strong>Branded 2027 calendar</strong><span>A print-ready PDF calendar in your brand, a gift your customers keep all year.</span></li>
+      <!-- Expired state (never shown together with the active offer) -->
+      <section class="service-hero xmas-hero expired offer-expired" aria-labelledby="expired-title">
+        <div class="container container-1760 wrap">
+          <p class="eyebrow"><svg aria-hidden="true"><use href="#i-flake" /></svg>Christmas Business Package 2026</p>
+          <h2 id="expired-title">This Christmas offer has ended.</h2>
+          <p>The Christmas Business Package was available until December 31, 2026. Our standard packages are still open for new projects.</p>
+          <div class="expired-cta">
+            <a class="btn btn--gold" data-cta="expired-packages" href="packages.html" data-keep-utm>See our packages</a>
+            <a class="btn btn--ghost" data-cta="expired-contact" href="https://wa.me/5927135786?text=Hi%20Fynix%20Studios%2C%20I'd%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener">Talk to our team</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · VALUE PROPOSITION -->
+      <section class="sec sec--ivory offer-active" id="value" aria-labelledby="value-title">
+        <div class="container container-1760 wrap">
+          <div class="value-head">
+            <h2 id="value-title">More Than a Christmas Promotion.</h2>
+            <p>Give your business the tools to attract customers today and maintain a professional presence throughout 2027.</p>
+          </div>
+          <ol class="outcomes">
+            <li><span class="num">01</span><strong>Attract</strong><span>Be seen by more customers.</span></li>
+            <li><span class="num">02</span><strong>Showcase</strong><span>Make what you offer easy to browse.</span></li>
+            <li><span class="num">03</span><strong>Convert</strong><span>Turn interest into enquiries.</span></li>
+            <li><span class="num">04</span><strong>Retain</strong><span>Stay visible all through 2027.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 04 · WHAT'S INCLUDED -->
+      <section class="sec sec--dark offer-active" id="included" aria-labelledby="included-title">
+        <div class="container container-1760 wrap">
+          <div class="sec-head">
+            <p class="kicker">What&rsquo;s included</p>
+            <h2 id="included-title">Everything Your Business Needs to Stand Out.</h2>
+          </div>
+
+          <article class="feat" id="feat-attract">
+            <div class="feat-media">
+              <div class="post-grid">
+                <img src="../assets/images/christmas/post-restaurant-800.webp" srcset="../assets/images/christmas/post-restaurant-400.webp 400w, ../assets/images/christmas/post-restaurant-800.webp 800w" sizes="(min-width: 1024px) 280px, (min-width: 768px) 22vw, 44vw" width="800" height="800" loading="lazy" decoding="async" alt="Sample restaurant social post announcing new dishes and drinks with prices" />
+                <img src="../assets/images/christmas/post-juice-800.webp" srcset="../assets/images/christmas/post-juice-400.webp 400w, ../assets/images/christmas/post-juice-800.webp 800w" sizes="(min-width: 1024px) 280px, (min-width: 768px) 22vw, 44vw" width="800" height="800" loading="lazy" decoding="async" alt="Sample branded juice product ad showing four bottle flavours" />
+                <img src="../assets/images/christmas/post-granola-800.webp" srcset="../assets/images/christmas/post-granola-400.webp 400w, ../assets/images/christmas/post-granola-800.webp 800w" sizes="(min-width: 1024px) 280px, (min-width: 768px) 22vw, 44vw" width="800" height="800" loading="lazy" decoding="async" alt="Sample granola product social post with ingredient photography" />
+                <img src="../assets/images/christmas/post-fitness-800.webp" srcset="../assets/images/christmas/post-fitness-400.webp 400w, ../assets/images/christmas/post-fitness-800.webp 800w" sizes="(min-width: 1024px) 280px, (min-width: 768px) 22vw, 44vw" width="800" height="800" loading="lazy" decoding="async" alt="Sample fitness brand social post with bold headline and yellow tape" />
+              </div>
+            </div>
+            <div class="feat-body">
+              <p class="feat-tag">Attract</p>
+              <h3>Get Your Business Noticed.</h3>
+              <p class="feat-name">30 Branded Social Media Posts</p>
+              <p>Keep your business visible with professionally designed social media content that showcases your products, services and promotions.</p>
+              <ul class="chips"><li>30 designs</li><li>In your brand colours</li><li>Designed with Omi Design Studio</li></ul>
+            </div>
+          </article>
+
+          <article class="feat" id="feat-showcase">
+            <div class="feat-media">
+              <img class="feat-img" src="../assets/images/christmas/showcase-nomad-800.webp" srcset="../assets/images/christmas/showcase-nomad-480.webp 480w, ../assets/images/christmas/showcase-nomad-800.webp 800w, ../assets/images/christmas/showcase-nomad-1000.webp 1000w" sizes="(min-width: 1024px) 640px, (min-width: 768px) 46vw, 92vw" width="1000" height="1000" loading="lazy" decoding="async" alt="Product catalogue page for a sample fashion store: a bold seasonal banner, shop-by-category tiles with photography and clear ways to browse" />
+            </div>
+            <div class="feat-body">
+              <p class="feat-tag">Showcase</p>
+              <h3>Make Shopping Easier.</h3>
+              <p class="feat-name">Digital Catalogue</p>
+              <p>Give customers a professional digital catalogue they can browse, download and share, making it easier to discover what your business offers.</p>
+              <ul class="chips"><li>Up to 20 items</li><li>WhatsApp-ready</li></ul>
+            </div>
+          </article>
+
+          <article class="feat" id="feat-convert">
+            <div class="feat-media">
+              <img class="feat-img" src="../assets/images/christmas/web-nomad-800.webp" srcset="../assets/images/christmas/web-nomad-480.webp 480w, ../assets/images/christmas/web-nomad-800.webp 800w, ../assets/images/christmas/web-nomad-1100.webp 1100w" sizes="(min-width: 1024px) 560px, (min-width: 768px) 46vw, 92vw" width="1100" height="1100" loading="lazy" decoding="async" alt="Sample fashion website shown on desktop and on mobile, with a bold hero, collections and a clear way to get in touch" />
+            </div>
+            <div class="feat-body">
+              <p class="feat-tag">Convert</p>
+              <h3>Turn Interest Into Enquiries.</h3>
+              <p class="feat-name">Custom Three-Page Website</p>
+              <p>Give your business a professional online destination where customers can explore your offerings, learn about your brand and contact you directly.</p>
+              <ul class="chips"><li>3 custom pages</li><li>WhatsApp integration</li><li>Desktop and mobile</li></ul>
+            </div>
+          </article>
+
+          <article class="feat" id="feat-retain">
+            <div class="feat-media">
+              <img class="feat-img" src="../assets/images/christmas/calendar-sungrove-800.webp" srcset="../assets/images/christmas/calendar-sungrove-480.webp 480w, ../assets/images/christmas/calendar-sungrove-800.webp 800w, ../assets/images/christmas/calendar-sungrove-1100.webp 1100w" sizes="(min-width: 1024px) 560px, (min-width: 768px) 46vw, 92vw" width="1100" height="1100" loading="lazy" decoding="async" alt="Sample branded January 2027 wall calendar for a general store, with business photography and clear dates" />
+            </div>
+            <div class="feat-body">
+              <p class="feat-tag">Retain</p>
+              <h3>Stay Visible All Year Long.</h3>
+              <p class="feat-name">Branded 2027 Calendar</p>
+              <p>Keep your business in front of customers long after Christmas with a professionally designed calendar that promotes your brand throughout 2027.</p>
+              <ul class="chips"><li>Print-ready PDF</li><li>Printing not included</li></ul>
+            </div>
+          </article>
+
+          <p class="fine">Examples are concept designs for sample brands, created to show the quality of work. They are not client projects.</p>
+        </div>
+      </section>
+
+      <!-- 05 · INDUSTRY DEMONSTRATIONS -->
+      <section class="sec sec--ivory offer-active" id="industry" aria-labelledby="industry-title">
+        <div class="container container-1760 wrap">
+          <div class="sec-head">
+            <p class="kicker kicker--ink">See it in your industry</p>
+            <h2 id="industry-title">Imagine What We Could Do for Your Business.</h2>
+            <p class="lede">Every package is tailored to your business, your products and your brand.</p>
+          </div>
+        </div>
+
+        <div class="container container-1760 wrap wrap--bleed">
+          <p class="swipe-hint" aria-hidden="true">Swipe to explore <svg><use href="#i-arrow" /></svg></p>
+          <ul class="ind" tabindex="0" role="region" aria-label="Industry package examples, scroll sideways to see more">
+            <li class="ind-card">
+              <figure class="ph" style="--ar: 1 / 1" data-asset="christmas-industry-fashion">
+                <img src="../assets/images/christmas/christmas-industry-fashion.jpg" data-fallback="../assets/images/christmas/christmas-4-720.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="Fashion and retail package concept: a branded website on desktop and mobile, social post and 2027 calendar for a sample fashion brand" onerror="fxPh(this)" />
+                <figcaption class="ph-info" aria-hidden="true"><b>Placeholder</b><span>christmas-industry-fashion.jpg</span><span>1200 &times; 1200 px &middot; 1:1</span><em>Fashion and retail: website, social post, catalogue and calendar together</em></figcaption>
+              </figure>
+              <div class="ind-body"><h3>Fashion &amp; Retail</h3><p>Website, social posts, catalogue and calendar.</p><span class="tag">Concept</span></div>
+            </li>
+            <li class="ind-card">
+              <figure class="ph" style="--ar: 1 / 1" data-asset="christmas-industry-restaurant">
+                <img src="../assets/images/christmas/christmas-industry-restaurant.jpg" data-fallback="../assets/images/christmas/post-restaurant-800.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="Restaurant and food package concept featuring a branded menu-style social post with dishes, drinks and prices" onerror="fxPh(this)" />
+                <figcaption class="ph-info" aria-hidden="true"><b>Placeholder</b><span>christmas-industry-restaurant.jpg</span><span>1200 &times; 1200 px &middot; 1:1</span><em>Restaurant and food: website, social post, menu catalogue and calendar together</em></figcaption>
+              </figure>
+              <div class="ind-body"><h3>Restaurants &amp; Food</h3><p>Menus, promotions and a site that takes enquiries.</p><span class="tag">Concept</span></div>
+            </li>
+            <li class="ind-card">
+              <figure class="ph" style="--ar: 1 / 1" data-asset="christmas-industry-beauty">
+                <img src="../assets/images/christmas/christmas-industry-beauty.jpg" data-fallback="../assets/images/christmas/skincare-site-800.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="Beauty and wellness package concept featuring a skincare brand website with best sellers and product categories" onerror="fxPh(this)" />
+                <figcaption class="ph-info" aria-hidden="true"><b>Placeholder</b><span>christmas-industry-beauty.jpg</span><span>1200 &times; 1200 px &middot; 1:1</span><em>Beauty and wellness: website, social post, service or product catalogue and calendar together</em></figcaption>
+              </figure>
+              <div class="ind-body"><h3>Beauty &amp; Wellness</h3><p>Products, services and bookings in one clean look.</p><span class="tag">Concept</span></div>
+            </li>
+            <li class="ind-card">
+              <figure class="ph" style="--ar: 1 / 1" data-asset="christmas-industry-retail">
+                <img src="../assets/images/christmas/christmas-industry-retail.jpg" data-fallback="../assets/images/christmas/post-juice-800.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="General retail package concept featuring a branded product ad for a sample juice brand" onerror="fxPh(this)" />
+                <figcaption class="ph-info" aria-hidden="true"><b>Placeholder</b><span>christmas-industry-retail.jpg</span><span>1200 &times; 1200 px &middot; 1:1</span><em>General retail: website, product social post, catalogue and calendar together</em></figcaption>
+              </figure>
+              <div class="ind-body"><h3>General Retail</h3><p>Show your products everywhere customers look.</p><span class="tag">Concept</span></div>
+            </li>
+            <li class="ind-card">
+              <figure class="ph" style="--ar: 1 / 1" data-asset="christmas-industry-professional">
+                <img src="../assets/images/christmas/christmas-industry-professional.jpg" data-fallback="../assets/images/christmas/pro-flowspace-800.webp" width="1200" height="1200" loading="lazy" decoding="async" alt="Professional services package concept featuring a clean business dashboard for a sample consultancy, with tasks, a calendar and team activity" onerror="fxPh(this)" />
+                <figcaption class="ph-info" aria-hidden="true"><b>Placeholder</b><span>christmas-industry-professional.jpg</span><span>1200 &times; 1200 px &middot; 1:1</span><em>Professional services: website, social post, services catalogue and calendar together</em></figcaption>
+              </figure>
+              <div class="ind-body"><h3>Professional Services</h3><p>Look as credible online as you are in person.</p><span class="tag">Concept</span></div>
+            </li>
+            <li class="ind-card ind-cta">
+              <div class="ind-cta-inner">
+                <p class="ind-cta-kicker">Your business is next</p>
+                <p class="ind-cta-lead">Picture your business in this lineup.</p>
+                <p>Tell us what you sell or do on WhatsApp and we&rsquo;ll talk you through how the package would work for you.</p>
+                <ul class="ind-cta-list">
+                  <li><svg aria-hidden="true"><use href="#i-check" /></svg>Custom three-page website</li>
+                  <li><svg aria-hidden="true"><use href="#i-check" /></svg>30 branded social media posts</li>
+                  <li><svg aria-hidden="true"><use href="#i-check" /></svg>Digital catalogue, up to 20 items</li>
+                  <li><svg aria-hidden="true"><use href="#i-check" /></svg>Branded 2027 calendar</li>
+                </ul>
+                <p class="ind-cta-price"><strong>GYD 90,000</strong><span>Start with a GYD 45,000 deposit</span></p>
+                <a class="btn btn--dark" data-cta="industry" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa" /></svg>Get Your Christmas Package</a>
+                <p class="ind-cta-note">Available until December 31, 2026.</p>
+              </div>
+            </li>
           </ul>
-          <div class="xmas-art">
-            <img src="../assets/images/packages/christmas-3.jpg?v=1" alt="Blueprint illustration of a 30-post social feed with WhatsApp-ready content" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-sample-1.jpg?v=1" alt="Sample restaurant social post announcing new dishes and drinks with prices" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-1.jpg?v=4" alt="Blueprint illustration of branded social posts, a digital catalogue and a WhatsApp chat" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-sample-2.jpg?v=1" alt="Sample branded juice product ad with four bottle flavours" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-2.jpg?v=4" alt="Blueprint illustration of a mobile-first three-page website with a WhatsApp contact button" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-sample-4.jpg?v=2" alt="Sample fashion store website shown on desktop and mobile" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-44.jpg?v=1" alt="Blueprint illustration of a branded 2027 calendar and a three-page website" width="1200" height="1200" loading="lazy" decoding="async" />
-            <img src="../assets/images/packages/christmas-sample-3.jpg?v=1" alt="Sample branded 2027 wall calendar for a general store" width="1200" height="1200" loading="lazy" decoding="async" />
-          </div>
-          <p class="xmas-terms">Offer valid through December 31, 2026. Printing, domain registration and payment gateway integration not included. Terms and conditions apply.</p>
+        </div>
+        <div class="container container-1760 wrap">
+          <p class="fine fine--ink">Industry examples are concept designs for sample brands, not real clients or customers.</p>
         </div>
       </section>
 
-      <section class="xmas-faq" data-expires="2026-12-31T23:59:59-04:00">
-        <div class="container container-1760">
-          <span class="service-section-label">Christmas FAQ</span>
-          <div class="xmas-faq-list">
-            <details><summary>How much is the deposit?</summary><p>The deposit is GYD 45,000 to secure your Christmas Package and begin production.</p></details>
-            <details><summary>What does the website include?</summary><p>A custom three-page website with WhatsApp integration.</p></details>
-            <details><summary>Does it work for service businesses?</summary><p>Yes. We confirm how the digital catalogue is adapted to your services when you book.</p></details>
-            <details><summary>Is printing included?</summary><p>No. Printing is not included. Your 2027 calendar is supplied as a print-ready PDF.</p></details>
-            <details><summary>Can I accept card payments on the website?</summary><p>Payment gateway integration is not included in this package and is quoted separately.</p></details>
-            <details><summary>When will it be delivered?</summary><p>Delivery is agreed at booking, based on our capacity and when we have your assets.</p></details>
-            <details><summary>When does the offer end?</summary><p>The offer is valid through December 31, 2026.</p></details>
+      <!-- 06 · PACKAGE VALUE AND PRICING -->
+      <section class="sec sec--dark offer-active" id="pricing" aria-labelledby="pricing-title" data-hide-sticky data-compare-verified="false">
+        <div class="container container-1760 wrap pricing">
+          <div class="pricing-copy">
+            <p class="kicker">The package</p>
+            <h2 id="pricing-title">Four Services. Exceptional Value.</h2>
+            <ul class="pricing-list" id="price-list">
+              <li data-standalone=""><svg aria-hidden="true"><use href="#i-check" /></svg><div><strong>30 branded social media posts</strong><span>Designed in your brand colours.</span></div><s class="was" hidden></s></li>
+              <li data-standalone=""><svg aria-hidden="true"><use href="#i-check" /></svg><div><strong>Digital catalogue</strong><span>Up to 20 items, WhatsApp-ready.</span></div><s class="was" hidden></s></li>
+              <li data-standalone=""><svg aria-hidden="true"><use href="#i-check" /></svg><div><strong>Custom three-page website</strong><span>With WhatsApp integration.</span></div><s class="was" hidden></s></li>
+              <li data-standalone=""><svg aria-hidden="true"><use href="#i-check" /></svg><div><strong>Branded 2027 calendar</strong><span>Supplied as a print-ready PDF.</span></div><s class="was" hidden></s></li>
+            </ul>
+            <p class="compare" id="price-compare" hidden></p>
           </div>
+
+          <div class="price-card">
+            <p class="tagline">4 Services. One Price.</p>
+            <p class="price-big">GYD 90,000</p>
+            <p class="deposit"><strong>50% deposit: GYD 45,000</strong> secures your package and starts production.</p>
+            <a class="btn btn--gold btn--block" data-cta="pricing" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa" /></svg>Secure Your Christmas Package</a>
+            <p class="price-note">Offer valid through December 31, 2026. Printing, domain registration and payment gateway integration not included. Terms and conditions apply.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 · TRUST AND CREDIBILITY -->
+      <section class="sec sec--ivory offer-active" id="trust" aria-labelledby="trust-title">
+        <div class="container container-1760 wrap">
+          <div class="sec-head">
+            <p class="kicker kicker--ink">Who you&rsquo;ll work with</p>
+            <h2 id="trust-title">Creative Expertise. Technical Excellence.</h2>
+          </div>
+          <div class="trust">
+            <div class="trust-people">
+              <div class="trust-co">
+                <img src="../assets/images/logo-black.png?v=1" data-logo-dark="../assets/images/logo.png" data-logo-light="../assets/images/logo-black.png" alt="Fynix Studios" width="900" height="410" loading="lazy" decoding="async" />
+                <p>Technology, website development and business solutions.</p>
+              </div>
+              <div class="trust-co">
+                <img class="trust-omi omi-logo" src="../assets/images/omi-logo.png?v=2" alt="Omi Design Studio" width="595" height="480" loading="lazy" decoding="async" />
+                <p>Graphic design and creative expertise.</p>
+              </div>
+              <p class="trust-note">Two independent businesses collaborating on this Christmas campaign.</p>
+            </div>
+            <div class="trust-proof">
+              <div class="proof-shots">
+                <img src="../assets/images/christmas/cc-home-800.webp" srcset="../assets/images/christmas/cc-home-480.webp 480w, ../assets/images/christmas/cc-home-800.webp 800w" sizes="(min-width: 1024px) 330px, (min-width: 768px) 28vw, 44vw" width="800" height="500" loading="lazy" decoding="async" alt="Home page of the Caribbean Chemicals Guyana website, built by Fynix Studios" />
+                <img src="../assets/images/christmas/cc-catalogue-800.webp" srcset="../assets/images/christmas/cc-catalogue-480.webp 480w, ../assets/images/christmas/cc-catalogue-800.webp 800w" sizes="(min-width: 1024px) 330px, (min-width: 768px) 28vw, 44vw" width="800" height="500" loading="lazy" decoding="async" alt="Product catalogue page of the Caribbean Chemicals Guyana website, built by Fynix Studios" />
+              </div>
+              <p class="proof-cap"><strong>Real work: Caribbean Chemicals Guyana.</strong> A website Fynix Studios built for a client. It is a separate project and not part of this package. <a href="caribbean-chemicals.html" data-keep-utm>View the project</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 · HOW IT WORKS -->
+      <section class="sec sec--dark offer-active" id="how" aria-labelledby="how-title">
+        <div class="container container-1760 wrap">
+          <div class="sec-head">
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">From Booking to Business-Ready.</h2>
+          </div>
+          <ol class="steps">
+            <li><span class="step-n">1</span><h3>Secure Your Package</h3><p>Contact the team and confirm booking with the required deposit.</p></li>
+            <li><span class="step-n">2</span><h3>Share Your Business Details</h3><p>Provide branding, products, services and relevant information.</p></li>
+            <li><span class="step-n">3</span><h3>We Design and Develop</h3><p>We create the website, social media designs, catalogue and calendar.</p></li>
+            <li><span class="step-n">4</span><h3>Review and Receive</h3><p>Review and receive completed deliverables according to agreed terms.</p></li>
+          </ol>
+          <p class="fine">Delivery timing is agreed when you book.</p>
+        </div>
+      </section>
+
+      <!-- 09 · URGENCY -->
+      <section class="sec sec--berry offer-active" id="urgency" aria-labelledby="urgency-title">
+        <div class="container container-1760 wrap urgency">
+          <div>
+            <h2 id="urgency-title">Christmas Is Coming. Make Every Day Count.</h2>
+            <p>The earlier you get started, the sooner your business can benefit from professional marketing content and a stronger online presence. Don&rsquo;t wait until the holiday shopping season has passed.</p>
+          </div>
+          <div class="urgency-act">
+            <p class="deadline-pill"><svg aria-hidden="true"><use href="#i-flake" /></svg><span>Deadline: December 31, 2026<span id="days-left"></span></span></p>
+            <a class="btn btn--gold" data-cta="urgency" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa" /></svg>Get Started Today</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · FAQ -->
+      <section class="sec sec--ivory offer-active" id="faq" aria-labelledby="faq-title">
+        <div class="container container-1760 wrap faq">
+          <div class="sec-head">
+            <p class="kicker kicker--ink">FAQ</p>
+            <h2 id="faq-title">Frequently Asked Questions</h2>
+          </div>
+          <div class="faq-list">
+            <details><summary>What is included?</summary><p>Four services for one price: 30 branded social media posts, a custom three-page website with WhatsApp integration, a digital catalogue of up to 20 items and a branded 2027 calendar supplied as a print-ready PDF.</p></details>
+            <details><summary>How much do I pay upfront?</summary><p>A deposit of GYD 45,000, which is 50% of the GYD 90,000 package price, secures your Christmas Package and begins production.</p></details>
+            <details><summary>Can the package be customised?</summary><p>Every package is tailored to your business, your products and your brand. We confirm how it is adapted to you when you book, including how the catalogue works for a service business.</p></details>
+            <details data-review="confirm"><summary>Do I need to provide images and branding?</summary><p>You share your branding, products, services and relevant information when you book, and the more you provide the better we can tailor your designs. Not sure what you have? Message us and we&rsquo;ll confirm what&rsquo;s needed.</p></details>
+            <details><summary>What if I don&rsquo;t have a website?</summary><p>That&rsquo;s fine. The package includes a custom three-page website, built for your business.</p></details>
+            <details data-review="confirm"><summary>Is hosting included?</summary><p>Hosting is not listed among the package inclusions. Message us and we&rsquo;ll confirm the hosting options for your website before you book.</p></details>
+            <details><summary>Is domain registration included?</summary><p>No. Domain registration is not included in this package.</p></details>
+            <details><summary>Is calendar printing included?</summary><p>No. Printing is not included. Your 2027 calendar is supplied as a print-ready PDF.</p></details>
+            <details data-review="confirm"><summary>Are social posts published on my behalf?</summary><p>The package includes the 30 designed posts. Publishing and scheduling are not listed as inclusions, so please ask our team if you would like help with posting.</p></details>
+            <details><summary>How long will delivery take?</summary><p>Delivery is agreed when you book, based on our capacity and when we receive your branding and content. Starting earlier gives us more time to prepare.</p></details>
+            <details data-review="confirm"><summary>Can I request additional products or services?</summary><p>You can ask. Anything beyond the four included services is discussed and quoted separately. For example, payment gateway integration is not part of this package and is quoted separately.</p></details>
+            <details data-review="confirm"><summary>What happens after website delivery?</summary><p>You review and receive your completed deliverables according to the agreed terms. Ongoing support and updates after delivery are not part of the package terms listed here, so ask our team about your options.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · FINAL CONVERSION -->
+      <section class="sec sec--dark final offer-active" id="final" aria-labelledby="final-title" data-hide-sticky>
+        <div class="container container-1760 wrap final-grid">
+          <div class="final-copy">
+            <h2 id="final-title">Your Business Deserves a Stronger Start to 2027.</h2>
+            <p>Get everything you need to promote your business this Christmas and build a professional presence for the year ahead.</p>
+            <p class="tagline">4 Services. One Price.</p>
+            <p class="price"><strong>GYD 90,000</strong> <span>Get started with GYD 45,000.</span></p>
+            <div class="final-cta">
+              <a class="btn btn--gold" data-cta="final" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa" /></svg>Claim Your Christmas Package</a>
+              <a class="btn btn--ghost" data-cta="final-secondary" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener">Speak With Our Team</a>
+            </div>
+            <p class="deadline">Available until December 31, 2026.</p>
+          </div>
+          <figure class="final-media">
+            <img
+              src="../assets/images/christmas/christmas-4-720.webp"
+              srcset="../assets/images/christmas/christmas-4-480.webp 480w, ../assets/images/christmas/christmas-4-720.webp 720w, ../assets/images/christmas/christmas-4-1000.webp 1000w"
+              sizes="(min-width: 1024px) 520px, (min-width: 768px) 44vw, min(92vw, 420px)"
+              width="1000"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="The complete Christmas Business Package for a sample fashion brand: website, social post and 2027 calendar"
+            />
+          </figure>
         </div>
       </section>
     </main>
@@ -228,8 +572,14 @@
       </div>
     </footer>
 
+    <!-- Mobile sticky conversion bar -->
+    <div class="sticky offer-active" id="sticky" role="region" aria-label="Christmas package booking">
+      <div class="sticky-price"><strong>GYD 90,000</strong><span>GYD 45,000 deposit</span></div>
+      <a class="btn btn--gold" data-cta="sticky" href="https://wa.me/5927135786?text=Hi!%20I%20came%20across%20the%20Fynix%20Studios%20and%20Omi%20Design%20Studio%20Christmas%20Business%20Package%20and%20would%20like%20to%20learn%20more%20about%20getting%20started." target="_blank" rel="noopener">Book Now</a>
+    </div>
+
     <script src="../assets/js/main.js?v=15"></script>
-    
-  <script src="../assets/js/analytics.js?v=1" defer></script>
-</body>
+    <script src="../assets/js/analytics.js?v=3" defer></script>
+    <script src="../assets/js/christmas.js?v=20261201b" defer></script>
+  </body>
 </html>
