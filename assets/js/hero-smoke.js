@@ -220,9 +220,17 @@
   var running = true;
   var startTime = performance.now();
 
+  // Mobile / reduced-motion budget (desktop rendering is unchanged):
+  // - phones render the soft smoke at ~0.65x resolution (the canvas is
+  //   CSS-stretched, so it stays full-bleed) and at ~30fps;
+  // - prefers-reduced-motion draws a single still frame instead of animating.
+  var mobileMQ = window.matchMedia("(max-width: 767px)");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lastDraw = 0;
+
   function resize() {
     var rect = heroEl.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = mobileMQ.matches ? 0.65 : Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(1, Math.floor(rect.width * dpr));
     var h = Math.max(1, Math.floor(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -252,8 +260,10 @@
   }
 
   function frame(now) {
-    requestAnimationFrame(frame);
+    if (!reduceMotion) requestAnimationFrame(frame);
     if (!running) return;
+    if (mobileMQ.matches && now - lastDraw < 33) return;
+    lastDraw = now;
 
     var t = (now - startTime) / 1000;
     mouse.x += (mouse.tx - mouse.x) * 0.04;

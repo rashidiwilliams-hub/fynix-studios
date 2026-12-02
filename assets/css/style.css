@@ -3,14 +3,16 @@
 /* For the TrueType Font (.ttf) */
 @font-face {
   font-family: "Helvetica";
-  src: url("../font/HelveticaNeueRoman.otf") format("opentype");
+  src: url("../font/HelveticaNeueRoman.woff2") format("woff2"), url("../font/HelveticaNeueRoman.otf") format("opentype");
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Helvetica Black";
-  src: url("../font/HelveticaNeueBlack.otf") format("opentype");
+  src: url("../font/HelveticaNeueBlack.woff2") format("woff2"), url("../font/HelveticaNeueBlack.otf") format("opentype");
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
 }
@@ -2836,3 +2838,91 @@ body:not(.theme-dark) #our-packages { --pk-panel: rgba(0, 0, 0, 0.04); --pk-shad
 }
 @media (max-width: 767px) { .tp-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tp-footer-links-col { min-width: 0; } }
 @media (max-width: 767px) { .tp-featured-links a:not(.fx-pill) { display: inline-flex; align-items: center; min-height: 44px; } }
+
+/* ================= MOBILE OPTIMIZATION PASS (Dec 2026) =================
+   Everything below is scoped to phones (<=767px) so the approved desktop
+   layout is untouched. */
+@media (max-width: 767px) {
+  /* Reserve the carousel's final slide size before Swiper initialises
+     (1.5 slides per view, 16px gap) so the hero doesn't jump (CLS) when JS runs */
+  .tp-hero-carousel-mobile:not(.swiper-initialized) .swiper-slide { width: calc((100% - 8px) / 1.5); margin-right: 16px; }
+
+  /* iOS Safari zooms the page when a focused field is <16px */
+  .tp-funnel-input, .tp-funnel-textarea { font-size: 16px; }
+
+  /* Package previews: artwork, name, one-line summary, price, CTA.
+     Full deliverable lists stay on /services/packages (and the Christmas card keeps all four). */
+  #our-packages .tp-package-card .tp-package-body ul { display: none; }
+
+  /* Footer links: comfortable 44px touch rows */
+  .tp-footer-links-col a, .tp-footer-links-static { padding: 12px 0; }
+
+  /* Hero service ticker links: taller hit area without changing the look */
+  .tp-hero-nav-track-inner a { padding-top: 10px; padding-bottom: 10px; }
+
+  /* Sticky WhatsApp enquiry pill (injected by main.js) */
+  .fx-wa-fab {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 40; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 48px; padding: 0 18px 0 14px; border-radius: 999px;
+    background: #25d366; color: #06310f; font-size: 15px; font-weight: 600; line-height: 1;
+    text-decoration: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+  .fx-wa-fab svg { width: 22px; height: 22px; flex: none; }
+  .fx-wa-fab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  body.menu-open .fx-wa-fab,
+  body:has(.tp-funnel input:focus, .tp-funnel textarea:focus) .fx-wa-fab { opacity: 0; transform: translateY(8px); pointer-events: none; }
+  /* stack the back-to-top button above the pill instead of under it */
+  .back-to-top-wrapper { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  /* keep the last footer line clear of the pill */
+  .tp-footer-bottom { padding-bottom: 72px; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) { .fx-wa-fab { transition: none; } }
+
+/* 320-374px: stop "EVERY SYSTEM" breaking mid-word */
+@media (max-width: 374px) {
+  .tp-hero-title { font-size: clamp(30px, 10.4vw, 40px); }
+}
+
+/* How it works (phones): three compact rows — number, stage name, one line.
+   The big blueprint figures and FIG tags are hidden here; desktop keeps the full cards. */
+@media (max-width: 767px) {
+  .tp-hiw-list { gap: 10px; }
+  .tp-hiw-list li, .tp-hiw-list li + li { grid-template-areas: "num title" "num desc"; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; padding: 16px 18px; align-items: center; }
+  .tp-hiw-list .tp-hiw-tag, .tp-hiw-list li .tp-hiw-fig { display: none; }
+  .tp-hiw-list .tp-hiw-num { align-self: center; font-size: 40px; line-height: 1; }
+  .tp-hiw-list li h3 { align-self: end; font-size: 20px; }
+  .tp-hiw-list li p { align-self: start; font-size: 14px; line-height: 1.4; }
+  .tp-hiw-list li::before, .tp-hiw-list li::after { display: none; }
+  .hiw-wrap { margin-bottom: 8px; }
+}
+
+/* Profile / founder (phones): purpose-built stack instead of the shrunken desktop layout.
+   Photo full width on top with a horizontal contact dock, then left-aligned copy,
+   labelled action buttons and stats. Desktop is untouched. */
+.tp-about-chip .chip-l { display: none; }
+@media (max-width: 767px) {
+  .tp-about-grid { gap: 22px; }
+  .tp-about-photo.has-photo { order: -1; width: 100%; max-width: none; margin-left: 0; aspect-ratio: 1 / 1; border-radius: 28px; }
+  .tp-about-photo.has-photo > img { border-radius: 28px; }
+  .tp-about-photo.has-photo::before { inset: -6%; }
+  .tp-about-dock { flex-direction: row; left: 14px; right: auto; bottom: 14px; gap: 10px; }
+  .tp-about-dock a { width: 44px; height: 44px; }
+
+  .tp-about-eyebrow { text-align: left; font-size: 12px; }
+  .tp-about-name { align-items: flex-start; text-align: left; margin-top: 8px; font-size: clamp(44px, 15.5vw, 60px); line-height: 0.92; letter-spacing: -0.045em; }
+  .tp-about-text { margin: 16px 0 0; max-width: none; text-align: left; }
+  .tp-about-text p.tp-about-role { margin-bottom: 6px; }
+  .tp-about-text p { font-size: 15px; line-height: 1.5; }
+
+  .tp-about-links { gap: 10px; margin-top: 20px; }
+  .tp-about-links .tp-about-chip { width: auto; height: 44px; margin: 0; padding: 0 20px; border-radius: 999px; font-size: 15px; }
+  .tp-about-chip .chip-s { display: none; }
+  .tp-about-chip .chip-l { display: inline; }
+  .tp-about-rule { display: none; }
+
+  .tp-about-stats { text-align: left; padding-top: 20px; margin-top: 20px; gap: 12px; border-top: 1px solid color-mix(in srgb, var(--tp-heading-primary) 22%, transparent); }
+  .tp-about-stats strong { font-size: 36px; }
+  .tp-about-stats span { margin: 6px 0 0; max-width: none; font-size: 13px; }
+}
