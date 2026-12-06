@@ -49,7 +49,7 @@
   } else if ((m = path.match(/^\/portfolio\/([^\/]+)/))) {
     page = { type: 'demo', name: decodeURIComponent(m[1]) };
   } else if ((m = path.match(/^\/services\/([^\/]+)/))) {
-    page = { type: (m[1] === 'packages' || m[1] === 'christmas') ? 'package' : 'service', name: m[1] };
+    page = { type: (m[1] === 'packages' || m[1] === 'christmas' || m[1] === 'social-media') ? 'package' : 'service', name: m[1] };
   }
 
   // ---- Load GA4 -----------------------------------------------------------
