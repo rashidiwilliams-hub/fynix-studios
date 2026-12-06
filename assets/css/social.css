@@ -255,3 +255,23 @@
 @media (min-width: 1100px) { .sm-gallery { gap: 20px; } }
 @media (max-width: 420px) { .sm-ph.is-missing { padding: 8px; } .sm-ph.is-missing .sm-ph-info { font-size: 10.5px; } .sm-ph-info b { font-size: 9.5px; padding: 2px 5px; letter-spacing: 0.04em; } }
 .sm-hero-note a { color: #f3f1ec; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Omi collaboration section: breathing room above the links, tighter gap to the packages */
+.sm-page main .omi-chips { margin: 22px 0 34px; }
+.sm-page .omi-copy .omi-link { display: inline-block; margin-top: 4px; }
+.sm-page .service-partner { padding-bottom: clamp(0px, 1vw, 12px); }
+.sm-page #packages { padding-top: clamp(28px, 4vw, 56px); }
+
+/* Omi lockup: Fynix logo scaled so its visible height matches the Omi logo (both ~89px of ink) */
+.sm-page .omi-partner { grid-template-columns: 430px 1fr; }
+.sm-page .omi-lockup { gap: 20px; }
+.sm-page .omi-lockup .omi-fynix { width: 214px; }
+.sm-page .omi-lockup .omi-logo-lg { height: 90px; }
+@media (max-width: 991px) {
+  .sm-page .omi-partner { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .sm-page .omi-lockup { gap: 12px; }
+  .sm-page .omi-lockup .omi-fynix { width: 152px; }
+  .sm-page .omi-lockup .omi-logo-lg { height: 64px; }
+}

@@ -2926,6 +2926,3 @@ body:not(.theme-dark) #our-packages { --pk-panel: rgba(0, 0, 0, 0.04); --pk-shad
   .tp-about-stats strong { font-size: 36px; }
   .tp-about-stats span { margin: 6px 0 0; max-width: none; font-size: 13px; }
 }
-
-/* Odd last package card spans the full row */
-#our-packages .tp-portfolio-grid > .tp-package-card:last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -1,5 +1,5 @@
 /*
- * Social Media & Content Management packages: the single place to edit content.
+ * Make Your Mark packages: the single place to edit content.
  *
  * Everything the page renders from here (package cards, comparison table, add-ons,
  * content calendar, WhatsApp messages) is driven by this object. No HTML edits needed.
@@ -22,9 +22,9 @@ window.FX_SOCIAL = {
   period: 'month',
 
   messages: {
-    essential: "Hi Fynix Studios, I'm interested in the Essential Social Media Package. Could you tell me more about it?",
-    growth: "Hi Fynix Studios, I'm interested in the Growth Social Media Package. Could you tell me more about it?",
-    complete: "Hi Fynix Studios, I'm interested in the Complete Social Media Package. Could you tell me more about it?",
+    essential: "Hi Fynix Studios, I'm interested in the Make Your Mark package, Essential tier. Could you tell me more about it?",
+    growth: "Hi Fynix Studios, I'm interested in the Make Your Mark package, Growth tier. Could you tell me more about it?",
+    complete: "Hi Fynix Studios, I'm interested in the Make Your Mark package, Complete tier. Could you tell me more about it?",
     custom: "Hi Fynix Studios, I'd like a customized social media package built around my business. Could we talk about it?",
     consult: "Hi Fynix Studios, I'd like to schedule a consultation about social media and content management for my business.",
     general: "Hi Fynix Studios, I'd like help choosing a social media package."
