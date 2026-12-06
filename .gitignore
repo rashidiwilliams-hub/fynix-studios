@@ -8,3 +8,6 @@ assets/images/packages/open-247-*.png
 archive/assets/images/packages-v1/
 archive/assets/images/Headshot.png
 archive/assets/images/carousel-originals/
+
+# Unused files staged for deletion (never deployed)
+_delete/
