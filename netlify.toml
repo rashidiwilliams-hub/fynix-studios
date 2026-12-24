@@ -205,6 +205,17 @@
   status = 301
   force = true
 
+# Christmas package is archived (archive/christmas-package). Send its old address to the packages page.
+# Temporary (302) and not forced, so the page takes over again if it is restored.
+[[redirects]]
+  from = "/services/christmas.html"
+  to = "/services/packages.html"
+  status = 302
+[[redirects]]
+  from = "/services/christmas"
+  to = "/services/packages.html"
+  status = 302
+
 # Archived (unused) files stay in the repo but are never served publicly.
 [[redirects]]
   from = "/archive/*"
