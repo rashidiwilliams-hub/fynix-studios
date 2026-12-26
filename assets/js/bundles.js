@@ -3,7 +3,7 @@
   var track = document.getElementById('bundles');
   if (!track) return;
   var cards = [].slice.call(track.children);
-  var head = document.querySelector('#our-packages .tp-services-heading');
+  var head = document.querySelector('.bd-navrow');
   var prev = document.querySelector('.bd-prev');
   var next = document.querySelector('.bd-next');
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +32,8 @@
 
   // After a swipe, keep the highlight if its card is still in view; otherwise move it to the first card that is.
   function settle() {
-    if (Date.now() < moving || visible(cards[active])) return;
+    if (Date.now() < moving) { clearTimeout(timer); timer = setTimeout(settle, 200); return; }
+    if (visible(cards[active])) return;
     for (var i = 0; i < cards.length; i++) if (visible(cards[i])) return setActive(i);
   }
 
