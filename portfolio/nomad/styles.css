@@ -154,11 +154,11 @@ button { font-family: inherit; cursor: pointer; }
    720px content breakpoint below to avoid the header overflowing at 768px
    (iPad portrait). */
 @media (max-width: 900px) {
-  .header-inner { flex-wrap: wrap; }
-  .nav-toggle { display: flex; order: 2; }
-  .header-actions { order: 3; margin-left: auto; }
+  .header-inner { flex-wrap: wrap; gap: 0 1.1rem; padding: 1.2rem 1.4rem; }
+  .nav-toggle { display: flex; order: 3; }
+  .header-actions { order: 2; margin-left: auto; }
   .main-nav { order: 4; flex: 1 1 100%; width: 100%; flex-direction: column; align-items: flex-start; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
-  .main-nav.open { max-height: 300px; padding-top: 1rem; }
+  .main-nav.open { max-height: 420px; padding-top: 1rem; }
 }
 
 @media (max-width: 720px) {
@@ -214,7 +214,7 @@ button { font-family: inherit; cursor: pointer; }
 .btn-add-cart { font-family: var(--font-display); background: var(--ink); color: #fff; border: none; padding: 0.95em 2em; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 2px; transition: background 0.2s ease; }
 .btn-add-cart:hover { background: #333; }
 .btn-add-cart.added { background: #2e7d32; }
-.pdp-fav { width: 40px; height: 40px; border-radius: 2px; border: 1px solid var(--line); background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+.pdp-fav { position: static; width: 40px; height: 40px; border-radius: 2px; border: 1px solid var(--line); background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; }
 
 .pdp-perks { list-style: none; margin-bottom: 2rem; color: var(--ink-soft); font-size: 0.82rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .pdp-perks li { display: flex; align-items: center; gap: 0.6rem; }
@@ -346,3 +346,7 @@ button { font-family: inherit; cursor: pointer; }
 /* Mobile: stop the perks strip pushing the page wider than the screen */
 .perks-bar > div { min-width: 0; }
 @media (max-width: 480px) { .perks-bar { grid-template-columns: minmax(0, 1fr); } }
+/* Tablets: perks in two columns so the text is not squeezed */
+@media (min-width: 481px) and (max-width: 1080px) { .perks-bar { grid-template-columns: 1fr 1fr; } }
+/* Smallest phones: logo, icons and menu stay on one row */
+@media (max-width: 360px) { .header-inner { column-gap: 0.7rem; } .header-actions { gap: 0.8rem; } .logo-img { height: 22px; } }

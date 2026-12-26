@@ -480,3 +480,6 @@ ul { list-style: none; }
   .sell-steps { grid-template-columns: 1fr; } .sell-step { display: grid; } .sell-step b { font-size: 3rem; } .sell-demo { padding: 4rem var(--gut); } .sell-demo-card, .sell-preview { padding: 1.4rem; border-radius: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+/* Smallest phones: header icons stay inside the bar; room for the seller's rating and town */
+@media (max-width: 340px) { .header-inner { padding-left: 0.9rem; } .logo { font-size: 1.45rem; } .header-actions button { width: 2.25rem; } .nav-toggle { width: 2.5rem; } }
+@media (max-width: 360px) { .seller-card { gap: 0.6rem; } .seller-avatar { width: 2.4rem; height: 2.4rem; } .seller-card .btn { padding: 0 0.8rem; } }

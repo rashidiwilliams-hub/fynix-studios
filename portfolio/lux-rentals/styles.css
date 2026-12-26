@@ -639,11 +639,15 @@ input::placeholder { color: var(--text-faint); opacity: 1; }
   .history-row .badge { order: 2; margin-left: 3.5rem; }
   .history-row .history-amount { order: 3; margin-left: auto; }
   .customer .history-row .badge { margin-left: 0; }
+  .customer-mail { white-space: normal; overflow-wrap: anywhere; }
   .split-list b { min-width: 5.4rem; }
   .flag-part { flex-wrap: wrap; }
 
 }
 @media (max-width: 400px) {
+  .topbar { gap: .4rem; }
+  .topbar-actions { gap: .2rem; }
+  .wordmark svg { width: 7.4rem; }
   .activity > svg { display: none; }
   .gauges .inset { padding: .8rem .7rem; }
 }
