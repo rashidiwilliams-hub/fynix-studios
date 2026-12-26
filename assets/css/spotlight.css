@@ -1,0 +1,70 @@
+/* Client spotlight (Caribbean Chemicals): white text card, two site tiles under it, one tall site tile beside them. */
+.cw-grid {
+  display: grid; gap: 12px;
+  grid-template: "copy copy home" auto "cat guides home" minmax(clamp(260px, 21vw, 400px), 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+}
+.cw-copy { grid-area: copy; }
+.cw-home { grid-area: home; }
+.cw-cat { grid-area: cat; }
+.cw-guides { grid-area: guides; }
+
+/* The cards stay light in both themes, so they carry their own dark text colours */
+.cw-copy, .cw-tile {
+  --tp-heading-primary: #14151a; --tp-text-2: #4b4c52; --tp-common-white: #fff; --tp-border-soft: rgba(0, 0, 0, 0.16);
+  --fx-accent: #c9400b; --fx-line: rgba(0, 0, 0, 0.14); --fx-line-strong: rgba(0, 0, 0, 0.3);
+  min-width: 0; border-radius: 28px; background: #f3f1ec; color: #14151a;
+}
+body:not(.theme-dark) .cw-copy, body:not(.theme-dark) .cw-tile { background: #efece5; }
+
+.cw-copy { display: flex; flex-direction: column; padding: 28px 32px 30px; }
+.cw-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.cw-tag { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fx-accent); }
+.cw-top .fx-pill { flex: none; color: #fff; }
+.cw-title { margin: 0; font-size: clamp(30px, 3.5vw, 60px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; color: #14151a; }
+.cw-client { margin: 8px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: #14151a; }
+.cw-text { margin: 12px 0 0; max-width: 62ch; font-size: 16px; line-height: 1.55; color: var(--tp-text-2); text-wrap: pretty; }
+.cw-copy .fx-statbar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; margin-top: 22px; }
+.cw-copy .fx-statbar li { padding: 13px 0 0; }
+.cw-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-top: 22px; }
+.cw-foot .tp-featured-chips { gap: 6px; margin: 0; }
+.cw-foot .tp-featured-chips li { padding: 6px 11px; font-size: 12.5px; }
+.cw-live { font-size: 15px; font-weight: 600; color: #14151a; white-space: nowrap; }
+.cw-live:hover { color: #14151a; text-decoration: underline; }
+
+.cw-tile { display: flex; flex-direction: column; overflow: hidden; }
+.cw-shot { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 28px; }
+.cw-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.cw-tile:hover .cw-shot img { transform: scale(1.025); }
+.cw-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 10px 20px; }
+.cw-label b { font-size: 16px; font-weight: 600; line-height: 1.2; color: #14151a; }
+.cw-label i { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #14151a; color: #fff; font-size: 17px; font-style: normal; transition: background 0.25s ease; }
+.cw-tile:hover .cw-label i { background: var(--fx-accent); }
+.cw-tile:focus-visible, .cw-live:focus-visible { outline: 2px solid #ff5a26; outline-offset: 3px; }
+
+@media (max-width: 1199px) {
+  .cw-grid { grid-template: "copy copy" auto "home home" auto "cat guides" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .cw-shot { flex: none; aspect-ratio: 1 / 1; }
+  .cw-home .cw-shot { aspect-ratio: 1650 / 1500; }
+}
+@media (max-width: 767px) {
+  .cw-grid { gap: 10px; }
+  .cw-copy, .cw-tile, .cw-shot { border-radius: 22px; }
+  .cw-copy { padding: 20px 18px 22px; }
+  .cw-top { margin-bottom: 18px; }
+  .cw-top { gap: 10px; }
+  .cw-tag { font-size: 11px; letter-spacing: 0.03em; white-space: nowrap; }
+  .cw-top .fx-pill { padding: 5px 5px 5px 14px; gap: 8px; font-size: 13px; }
+  .cw-top .fx-pill i { width: 32px; height: 32px; font-size: 16px; }
+  .cw-client { font-size: 18px; }
+  .cw-text { font-size: 15px; }
+  .cw-live { display: inline-flex; align-items: center; min-height: 44px; }
+  .cw-label { padding: 8px 8px 8px 14px; }
+  .cw-label b { font-size: 14px; }
+  .cw-label i { width: 36px; height: 36px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-shot img { transition: none; }
+  .cw-tile:hover .cw-shot img { transform: none; }
+}
+/* Narrow laptops: drop the stat icons so the three stats fit on one row */
+@media (min-width: 1200px) and (max-width: 1399px) { .cw-copy .fx-statbar .fx-ic { display: none; } }
