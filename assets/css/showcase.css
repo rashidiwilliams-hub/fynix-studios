@@ -14,7 +14,7 @@
 }
 
 /* Project names */
-.sc-top { display: flex; align-items: center; height: 60px; }
+.sc-top { display: flex; align-items: center; justify-content: center; height: 60px; }
 .sc-tabs { display: flex; gap: clamp(18px, 2.4vw, 44px); }
 .sc-tab { position: relative; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 1.2; color: var(--tp-text-2); white-space: nowrap; cursor: pointer; }
 .sc-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: var(--fx-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease); }
