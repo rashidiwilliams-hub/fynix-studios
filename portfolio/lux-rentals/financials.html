@@ -6,19 +6,11 @@
 <title>Financials — Lux Rentals</title>
 <meta name="description" content="Financials view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
-<style>
-  .bar-list { display: flex; flex-direction: column; gap: 12px; }
-  .bar-row { display: grid; grid-template-columns: 160px 1fr 90px; align-items: center; gap: 12px; }
-  .bar-row .lbl { font-size: .82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar-track { height: 10px; border-radius: 100px; background: var(--bg-input); overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-  .bar-row .amt { font-size: .8rem; text-align: right; color: var(--text-muted); font-family: var(--font-display); font-weight: 600; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -30,73 +22,59 @@
     <header class="topbar" id="topbarMount"></header>
 
     <main>
-      <div class="two-col">
-        <div>
-          <div class="stat-grid" id="finStats" style="grid-template-columns:repeat(2,1fr)"></div>
-
-          <div class="card section-gap">
-            <div class="card-head"><h2>Revenue by Vehicle</h2></div>
-            <div class="card-body">
-              <div class="bar-list" id="revenueBars"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><h2>Category Breakdown</h2></div>
-            <div class="card-body">
-              <div class="bar-list" id="categoryBars"></div>
-            </div>
-          </div>
+      <div class="stat-grid" id="finStats"></div>
+      <div class="cols wide-left">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><div><h2 id="hRev">Revenue by Vehicle</h2><p>2026 Q3, highest first</p></div></div>
+            <div id="revenueBars"></div>
+          </section>
+          <section class="panel grow fill">
+            <div class="panel-head"><div><h2 id="hInc">Rental Income</h2><p>By week of return, last five rentals per vehicle</p></div></div>
+            <div id="incomeChart"></div>
+          </section>
         </div>
-
-        <div>
-          <div class="visa-card section-gap">
-            <div class="visa-top">
-              <div>
-                <div class="visa-label">2026 Q3 · Studio Total</div>
-                <div class="visa-amount" id="visaTotal">GYD 0.00</div>
-              </div>
-              <div class="visa-brand">VISA</div>
+        <div class="stack">
+          <section class="panel">
+            <div class="visa-card">
+              <div class="visa-top"><div><div class="visa-label">2026 Q3 · Studio Total</div><div class="visa-amount" id="visaTotal"></div></div><div class="visa-brand">VISA</div></div>
+              <div class="visa-number">•••• •••• •••• 5786</div>
+              <div class="visa-bottom"><span>Fleet-wide revenue</span><span>Lux Rentals</span></div>
             </div>
-            <div class="visa-number">•••• •••• •••• 5786</div>
-            <div class="visa-bottom"><span>FLEET-WIDE REVENUE</span><span>LUX RENTALS</span></div>
-          </div>
-
-          <div class="card section-gap">
-            <div class="card-head"><h2>Studio Metrics</h2></div>
-            <div class="card-body" style="padding-bottom:45px">
-              <div class="fin-metric-row"><span class="label">Total Default Payments</span><span class="value" id="finTotalDefault">GYD 0.00</span></div>
-              <div class="fin-metric-row"><span class="label">Total Maintenance Cost</span><span class="value" id="finTotalMaintenance">GYD 0.00</span></div>
-              <div class="fin-metric-row"><span class="label">Avg. Revenue / Vehicle</span><span class="value" id="finAvgRevenue">GYD 0.00</span></div>
-              <div class="fin-metric-row"><span class="label">Net Margin Est.</span><span class="value" id="finMargin">GYD 0.00</span></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><h2>Top Performer</h2></div>
-            <div class="card-body" id="topPerformer" style="padding-bottom:45px"></div>
-          </div>
+            <div class="fin-metric-row"><span class="label">Total Default Payments</span><span class="value" id="finTotalDefault"></span></div>
+            <div class="fin-metric-row"><span class="label">Total Maintenance Cost</span><span class="value" id="finTotalMaintenance"></span></div>
+            <div class="fin-metric-row"><span class="label">Avg. Revenue / Vehicle</span><span class="value" id="finAvgRevenue"></span></div>
+            <div class="fin-metric-row"><span class="label">Net Margin Est.</span><span class="value" id="finMargin"></span></div>
+          </section>
+          <section class="panel grow">
+            <div class="panel-head"><h2 id="hCat">Category Breakdown</h2></div>
+            <div id="categoryBars"></div>
+          </section>
         </div>
       </div>
+      <section class="panel mt"><div class="panel-head"><h2 id="hTop">Top Performer</h2></div><div id="topPerformer" class="cols"></div></section>
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('financials', 'Studio-wide revenue rollup across the entire fleet, 2026 Q3.');
+  [['hRev', ICONS.financials], ['hInc', ICONS.card], ['hCat', ICONS.dashboard], ['hTop', ICONS.car]].forEach(h => document.getElementById(h[0]).insertAdjacentHTML('afterbegin', h[1]));
 
   const totalRevenue = FLEET.reduce((s, v) => s + v.revenue.quarterRevenue, 0);
   const totalDefault = FLEET.reduce((s, v) => s + v.revenue.defaultPayments, 0);
   const totalMaintenance = FLEET.reduce((s, v) => s + v.revenue.maintenanceCost, 0);
   const netMargin = totalRevenue - totalMaintenance - totalDefault;
+  const pct = n => (n / totalRevenue * 100).toFixed(1) + '% of revenue';
 
-  document.getElementById('finStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">${ICONS.financials} Total Revenue</div><div class="stat-value">${moneyShort(totalRevenue)}</div><div class="stat-sub">2026 Q3</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.wrench} Maintenance Spend</div><div class="stat-value">${moneyShort(totalMaintenance)}</div><div class="stat-sub">${((totalMaintenance/totalRevenue)*100).toFixed(1)}% of revenue</div></div>
-  `;
+  document.getElementById('finStats').innerHTML =
+    statCard(ICONS.financials, 'Total Revenue', moneyShort(totalRevenue), '2026 Q3') +
+    statCard(ICONS.wrench, 'Maintenance Spend', moneyShort(totalMaintenance), pct(totalMaintenance)) +
+    statCard(ICONS.card, 'Net Margin Est.', moneyShort(netMargin), pct(netMargin)) +
+    statCard(ICONS.damage, 'Default Payments', moneyShort(totalDefault), pct(totalDefault));
 
   document.getElementById('visaTotal').textContent = money(totalRevenue);
   document.getElementById('finTotalDefault').textContent = money(totalDefault);
@@ -105,42 +83,29 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('finMargin').textContent = money(netMargin);
 
   const sorted = [...FLEET].sort((a, b) => b.revenue.quarterRevenue - a.revenue.quarterRevenue);
-  const maxRevenue = sorted[0].revenue.quarterRevenue;
-  document.getElementById('revenueBars').innerHTML = sorted.map(v => `
-    <div class="bar-row">
-      <span class="lbl">${v.name}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${(v.revenue.quarterRevenue / maxRevenue * 100).toFixed(1)}%"></div></div>
-      <span class="amt">${moneyShort(v.revenue.quarterRevenue)}</span>
-    </div>
-  `).join('');
+  cylinderChart(document.getElementById('revenueBars'), sorted);
+  incomeChart(document.getElementById('incomeChart'));
 
   const byCategory = {};
   FLEET.forEach(v => { byCategory[v.category] = (byCategory[v.category] || 0) + v.revenue.quarterRevenue; });
-  const catEntries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
-  const maxCat = catEntries[0][1];
-  document.getElementById('categoryBars').innerHTML = catEntries.map(([cat, rev]) => `
-    <div class="bar-row">
-      <span class="lbl">${cat}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${(rev / maxCat * 100).toFixed(1)}%"></div></div>
-      <span class="amt">${moneyShort(rev)}</span>
-    </div>
-  `).join('');
+  const cats = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+  const colours = ['var(--accent-deep)', 'var(--road)', 'var(--warning)', 'var(--success)', 'var(--danger)', 'var(--text-faint)'];
+  document.getElementById('categoryBars').innerHTML = `
+    <div class="split-bar" aria-hidden="true">${cats.map(([, r], i) => `<i style="flex:${r} 1 0;--c:${colours[i]}"></i>`).join('')}</div>
+    <ul class="split-list">${cats.map(([c, r], i) => `<li><i style="--c:${colours[i]}"></i><span>${c}</span><small>${Math.round(r / totalRevenue * 100)}%</small><b>${moneyShort(r)}</b></li>`).join('')}</ul>`;
 
   const top = sorted[0];
   document.getElementById('topPerformer').innerHTML = `
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
-      <img src="${top.images[0]}" alt="${top.alt}" style="width:74px;height:52px;object-fit:cover;border-radius:10px">
-      <div>
-        <div style="font-weight:700">${top.name}</div>
-        <div style="font-size:.78rem;color:var(--text-muted)">${top.category} &middot; ${top.plate}</div>
-      </div>
-    </div>
-    <div class="fin-metric-row"><span class="label">Quarter Revenue</span><span class="value">${money(top.revenue.quarterRevenue)}</span></div>
-    <a class="btn btn-ghost btn-block" style="margin-top:12px" href="rental-overview.html?id=${top.slug}">View Rental Overview</a>
-  `;
+    <img class="performer" style="margin:0" src="${top.images[0]}" alt="${top.alt}">
+    <div class="stack" style="justify-content:center">
+      <div><div class="vehicle-top" style="justify-content:flex-start"><div class="vehicle-name" style="font-size:1.5rem">${top.name}</div><span class="plate">${top.plate}</span></div><div class="vehicle-meta">${top.category} &middot; ${top.year} &middot; ${numFmt(top.mileage)} mi</div></div>
+      <div><div class="fin-metric-row"><span class="label">Quarter Revenue</span><span class="value">${money(top.revenue.quarterRevenue)}</span></div>
+      <div class="fin-metric-row"><span class="label">Daily Rate</span><span class="value">${money(top.dailyRate)}</span></div></div>
+      <a class="btn btn-ghost" href="rental-overview.html?id=${top.slug}">View Rental Overview</a>
+    </div>`;
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 (function () {
   var configs = [
     { test: '#our-packages', items: [
-      ['home', 'Home'], ['client-work', 'Client work'], ['our-packages', 'Packages'],
-      ['how-it-works', 'How it works'], ['portfolio', 'Portfolio'], ['about', 'About'], ['site-footer', 'Contact']
+      ['home', 'Home'], ['client-work', 'Client work'], ['portfolio', 'Portfolio'], ['our-packages', 'Packages'],
+      ['how-it-works', 'How it works'], ['about', 'About'], ['site-footer', 'Contact']
     ] },
     { test: '.pk-row', items: [
       ['establish-your-presence', 'Establish Your Presence'], ['fresh-coat-of-paint', 'Fresh Coat of Paint'],

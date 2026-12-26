@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('joinNowBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
-    window.location.href = 'index.html#contact';
+    window.location.href = 'index.html#join';
   });
 });
 

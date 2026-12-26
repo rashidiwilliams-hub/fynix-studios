@@ -6,11 +6,11 @@
 <title>Rental Overview — Lux Rentals</title>
 <meta name="description" content="Rental overview view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -22,189 +22,159 @@
     <header class="topbar" id="topbarMount"></header>
 
     <main>
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="stat-label" id="iconRevenue">Rental Revenue</div>
-          <div class="stat-value" id="statRevenue">GYD 0.00</div>
-          <div class="stat-sub" id="statRevenueSub"></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label" id="iconDuration">Rental Duration</div>
-          <div class="stat-value" id="statDuration">0 days</div>
-          <div class="stat-sub">Current rental period</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label" id="iconReturn">Rental Return Date</div>
-          <div class="stat-value" id="statReturn" style="font-size:1.15rem">—</div>
-          <div class="stat-sub" id="statPlate"></div>
-        </div>
-        <div class="stat-card map-card">
-          <div class="map-pin" id="mapPin"></div>
-          <div class="map-label" id="mapLabel">Georgetown Depot</div>
+      <div class="cols wide-left">
+        <section class="panel">
+          <div class="panel-head"><h2><span id="hParts" style="display:contents"></span>Parts Overview <span class="badge" id="partsFlagBadge"></span></h2></div>
+          <div class="meters">
+            <div class="meter"><div><b id="partsGood"></b><small>Parts in good condition</small></div><div class="bar"><i id="partsGoodBar"></i></div></div>
+            <div class="meter"><div><b id="statMileage"></b><small>Odometer</small></div><span class="plate" id="statPlate"></span></div>
+          </div>
+          <div class="showcase-frame"><img id="showcaseImg" src="data:," alt=""></div>
+          <div class="parts-list" id="partsList"></div>
+          <div id="partNote" aria-live="polite"></div>
+        </section>
+
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><div><h2><span id="hRental" style="display:contents"></span>Current Rental</h2><p id="statRevenueSub"></p></div><span class="plate" id="statRate"></span></div>
+            <div class="inset">
+              <div class="trip-row"><b id="tripDates"></b><span><b id="statDuration" style="color:var(--text)"></b></span></div>
+              <div class="bar"><i id="shareBar" style="--bar:var(--warning)"></i></div>
+              <div class="trip-row"><span>Rental revenue <b id="statRevenue" style="color:var(--text)"></b></span><span id="shareText"></span></div>
+            </div>
+            <div class="gauges">
+              <div class="inset gauge"><div class="gauge-head">Condition<span class="badge plain" id="condBadge"></span></div><div id="condDial"></div></div>
+              <div class="inset gauge"><div class="gauge-head">Service cost<span class="badge plain" id="costBadge"></span></div><div id="costDial"></div></div>
+            </div>
+          </section>
+          <section class="panel map-card grow">
+            <svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+              <g stroke="var(--map-road)" stroke-width="5">
+                <path d="M-10 60 160 40 330 70 610 20M-10 130 140 118 300 150 610 110M-10 205 120 196 280 226 460 214 610 236M-10 290 180 270 360 300 610 292"/>
+                <path d="M60-10 48 120 70 350M130-10 140 118 120 196 150 350M215-10 222 135 205 212 230 350M330 70 300 150 280 226 300 350M400-10 412 135 392 220 420 350M480-10 470 125 500 218 486 350M560-10 548 118 572 232 560 350"/>
+              </g>
+              <g stroke="var(--map-road-hi)" stroke-width="11"><path d="M-10 330 140 240 300 180 440 90 610 60"/><path d="M250-10 300 180 350 350"/></g>
+              <path d="M140 240 300 180" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="300" cy="180" r="52" fill="var(--accent)" opacity=".13"/><circle cx="300" cy="180" r="19" fill="var(--accent)"/>
+              <path d="M290 183l2.400-6.500a3 3 0 0 1 2.800-2h9.600a3 3 0 0 1 2.800 2l2.400 6.500v5h-20z" fill="var(--on-accent)"/><circle cx="140" cy="240" r="6" fill="var(--accent)"/>
+            </svg>
+            <div class="map-label"><span id="mapLabel"></span></div>
+          </section>
         </div>
       </div>
 
-      <div class="split-two">
-        <div class="card">
-          <div class="card-head">
-            <h2>Parts Overview</h2>
-            <span class="badge" id="partsFlagBadge" style="background:var(--bg-input);color:var(--text-muted)">11 checkpoints</span>
+      <div class="cols wide-left mt">
+        <section class="panel">
+          <div class="panel-head"><h2><span id="hHistory" style="display:contents"></span>Prior Rental History</h2></div>
+          <div id="historyList"></div>
+        </section>
+        <section class="panel fill">
+          <div class="panel-head"><h2><span id="hFin" style="display:contents"></span>Vehicle Financials</h2></div>
+          <div class="visa-card">
+            <div class="visa-top"><div><div class="visa-label" id="visaQuarterLabel"></div><div class="visa-amount" id="visaAmount"></div></div><div class="visa-brand">VISA</div></div>
+            <div class="visa-number">•••• •••• •••• <span id="visaLast4"></span></div>
+            <div class="visa-bottom"><span>Quarterly revenue</span><span id="visaPlate"></span></div>
           </div>
-          <div class="card-body">
-            <div class="parts-list" id="partsList"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>Vehicle</h2>
-          </div>
-          <div class="card-body">
-            <div class="vehicle-showcase">
-              <div class="showcase-frame" id="showcaseFrame">
-                <img id="showcaseImg" src="" alt="">
-                <div class="showcase-caption">
-                  <div class="name" id="showcaseName">—</div>
-                  <div class="yr" id="showcaseYear">—</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap" id="showcaseBadges"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div class="card-head"><h2>Prior Rental History</h2></div>
-          <div class="card-body">
-            <div class="history-list" id="historyList"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><h2>Vehicle Financials</h2></div>
-          <div class="card-body">
-            <div class="visa-card" id="visaCard" style="margin-bottom:16px">
-              <div class="visa-top">
-                <div>
-                  <div class="visa-label" id="visaQuarterLabel">2026 Q3</div>
-                  <div class="visa-amount" id="visaAmount">GYD 0.00</div>
-                </div>
-                <div class="visa-brand">VISA</div>
-              </div>
-              <div class="visa-number">•••• •••• •••• <span id="visaLast4">1042</span></div>
-              <div class="visa-bottom"><span>QUARTERLY REVENUE</span><span id="visaPlate">LUX-0000</span></div>
-            </div>
-            <div class="fin-metric-row"><span class="label">Default Payments</span><span class="value" id="finDefault">GYD 0.00</span></div>
-            <div class="fin-metric-row"><span class="label">Maintenance Cost</span><span class="value" id="finMaintenance">GYD 0.00</span></div>
-            <button class="btn btn-primary btn-block" id="newRentalBtn" style="margin-top:14px">New Rental</button>
-          </div>
-        </div>
+          <div class="fin-metric-row"><span class="label">Default Payments</span><span class="value" id="finDefault"></span></div>
+          <div class="fin-metric-row"><span class="label">Maintenance Cost</span><span class="value" id="finMaintenance"></span></div>
+          <a class="btn btn-ghost btn-block push" href="financials.html">View Fleet Financials</a>
+        </section>
       </div>
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
+const $ = id => document.getElementById(id);
+
+function selectPart(vehicle, i) {
+  const p = vehicle.partsOverview[i];
+  document.querySelectorAll('#partsList button').forEach((b, n) => { b.classList.toggle('open', n === i); b.setAttribute('aria-pressed', String(n === i)); });
+  $('partNote').innerHTML = `<div class="notice ${slugifyBadge(p.condition)}">${p.condition === 'Good' ? ICONS.check : ICONS.damage}<div><b>${p.part}:</b> ${p.note}</div></div>`;
+}
+
 function renderVehicle(vehicle) {
+  const rev = vehicle.revenue;
   document.title = `${vehicle.name} — Rental Overview — Lux Rentals`;
-  document.getElementById('topbarSubtitle').textContent = `${vehicle.name} · ${vehicle.category} · ${vehicle.plate}`;
+  $('pageTitle').innerHTML = `${vehicle.name}<span class="badge badge-${slugifyBadge(vehicle.status)}">${vehicle.status}</span>`;
+  $('topbarSubtitle').textContent = `${vehicle.category} · ${vehicle.year} · ${vehicle.plate}`;
+  $('crumbCurrent').textContent = vehicle.plate;
   localStorage.setItem(LS_LAST_VEHICLE, vehicle.slug);
 
-  // Stat cards
-  document.getElementById('statRevenue').textContent = money(vehicle.revenue.currentRentalRevenue);
-  document.getElementById('statRevenueSub').textContent = vehicle.status === 'Rented' ? 'Active rental in progress' : (vehicle.status === 'Maintenance' ? 'Vehicle in service' : 'Most recent completed rental');
-  document.getElementById('statDuration').textContent = `${vehicle.revenue.duration} day${vehicle.revenue.duration === 1 ? '' : 's'}`;
-  document.getElementById('statReturn').textContent = vehicle.revenue.returnDate;
-  document.getElementById('statPlate').textContent = `Plate ${vehicle.plate} · ${numFmt(vehicle.mileage)} mi`;
-  document.getElementById('mapLabel').textContent = 'Georgetown Depot — Bay ' + (1 + (vehicle.plate.match(/\d+/) ? Number(vehicle.plate.match(/\d+/)[0]) % 12 : 0));
+  // Parts overview
+  const parts = vehicle.partsOverview, good = parts.filter(p => p.condition === 'Good').length, flagged = parts.length - good;
+  $('partsFlagBadge').className = 'badge ' + (flagged ? 'badge-fair' : 'badge-good');
+  $('partsFlagBadge').textContent = flagged ? `${flagged} flagged` : 'All clear';
+  $('partsGood').innerHTML = `${good} <span>/ ${parts.length}</span>`;
+  $('partsGoodBar').style.width = good / parts.length * 100 + '%';
+  $('statMileage').innerHTML = `${numFmt(vehicle.mileage)} <span>mi</span>`;
+  $('statPlate').textContent = vehicle.plate;
+  $('showcaseImg').src = vehicle.images[0];
+  $('showcaseImg').alt = vehicle.alt;
+  $('partsList').innerHTML = parts.map(p => `<button class="part-row"><span class="part-name">${p.part}</span><span class="badge badge-${slugifyBadge(p.condition)}">${p.condition}</span></button>`).join('')
+    + `<div class="part-row total"><b>${flagged || 'None'}</b><span>flagged at last check</span></div>`;
+  document.querySelectorAll('#partsList button').forEach((b, i) => b.addEventListener('click', () => selectPart(vehicle, i)));
+  selectPart(vehicle, Math.max(0, ['Needs Attention', 'Fair'].map(c => parts.findIndex(p => p.condition === c)).find(i => i >= 0) ?? 0));
 
-  // Parts overview accordion
-  const partsList = document.getElementById('partsList');
-  partsList.innerHTML = vehicle.partsOverview.map((p, i) => `
-    <div class="part-row" data-idx="${i}">
-      <div class="part-summary">
-        <div class="part-summary-left">
-          <div class="part-toggle">+</div>
-          <div class="part-name">${p.part}</div>
-        </div>
-        <span class="badge badge-${slugifyBadge(p.condition)}">${p.condition}</span>
-      </div>
-      <div class="part-panel"><div class="part-panel-inner">${p.note}</div></div>
-    </div>
-  `).join('');
-  partsList.querySelectorAll('.part-row').forEach(row => {
-    row.querySelector('.part-summary').addEventListener('click', () => row.classList.toggle('open'));
-  });
-  const flagged = vehicle.partsOverview.filter(p => p.condition !== 'Good').length;
-  document.getElementById('partsFlagBadge').textContent = flagged > 0 ? `${flagged} flagged` : 'All clear';
-  document.getElementById('partsFlagBadge').style.cssText = flagged > 0 ? '' : 'background:var(--success-soft);color:var(--success)';
+  // Current rental
+  const end = new Date(rev.returnDate), inService = isNaN(end);
+  const start = inService ? null : new Date(end.getFullYear(), end.getMonth(), end.getDate() - rev.duration);
+  $('statRevenueSub').textContent = vehicle.status === 'Rented' ? 'Active rental in progress' : (vehicle.status === 'Maintenance' ? 'Vehicle in service' : 'Most recent completed rental');
+  $('statRate').textContent = `${money(vehicle.dailyRate)}/day`;
+  $('tripDates').textContent = inService ? 'In service, no return date' : `${fmtDate(start)} → ${fmtDate(end, true)}`;
+  $('statDuration').textContent = `${rev.duration} day${rev.duration === 1 ? '' : 's'}`;
+  $('statRevenue').textContent = money(rev.currentRentalRevenue);
+  const share = rev.currentRentalRevenue / rev.quarterRevenue * 100;
+  $('shareBar').style.width = share + '%';
+  $('shareText').textContent = `${share.toFixed(1)}% of quarter`;
+  $('condDial').innerHTML = dialSVG(good, parts.length, 'parts good');
+  $('condBadge').className = 'badge plain ' + (flagged > 1 ? 'badge-fair' : 'badge-good');
+  $('condBadge').textContent = Math.round(good / parts.length * 100) + '%';
+  const cost = rev.maintenanceCost / rev.quarterRevenue * 100;
+  $('costDial').innerHTML = liquidSVG(cost, cost.toFixed(1) + '%', 'of revenue');
+  $('costBadge').className = 'badge plain badge-' + (cost > 30 ? 'high' : 'medium');
+  $('costBadge').textContent = moneyShort(rev.maintenanceCost).replace('GYD ', '');
+  $('mapLabel').textContent = 'Georgetown Depot, Bay ' + (1 + Number(vehicle.plate.match(/\d+/)[0]) % 12);
 
-  // Vehicle showcase
-  const img = document.getElementById('showcaseImg');
-  img.src = vehicle.images[0];
-  img.alt = vehicle.alt;
-  document.getElementById('showcaseName').textContent = vehicle.name;
-  document.getElementById('showcaseYear').textContent = `${vehicle.year} · ${vehicle.category}`;
-  document.getElementById('showcaseBadges').innerHTML = `
-    <span class="badge badge-${slugifyBadge(vehicle.status)}">${vehicle.status}</span>
-    <span class="badge" style="background:var(--bg-input);color:var(--text-muted)">${money(vehicle.dailyRate)}/day</span>
-  `;
-
-  // Prior rental history
-  const historyList = document.getElementById('historyList');
-  historyList.innerHTML = vehicle.priorRentals.length ? vehicle.priorRentals.map(r => `
+  // History
+  $('historyList').innerHTML = vehicle.priorRentals.length ? vehicle.priorRentals.map(r => `
     <div class="history-row">
-      <img loading="lazy" decoding="async" class="avatar-img" src="${r.avatar}" alt="${r.customerName}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:initials('${r.customerName}')}))">
-      <div class="history-mid">
-        <div class="history-name">${r.customerName}</div>
-        <div class="history-date">Returned ${r.returnDate}</div>
-      </div>
+      ${avatarHTML(r.avatar, r.customerName)}
+      <div class="history-mid"><div class="history-name">${r.customerName}</div><div class="history-date">Returned ${r.returnDate}</div></div>
       <span class="badge badge-${slugifyBadge(r.status)}">${r.status}</span>
       <div class="history-amount">${money(r.amount)}</div>
-    </div>
-  `).join('') : '<div class="empty-state">No prior rentals on record.</div>';
+    </div>`).join('') : '<div class="empty-state">No prior rentals on record.</div>';
 
   // Financials
-  document.getElementById('visaQuarterLabel').textContent = vehicle.revenue.quarterLabel + ' Revenue';
-  document.getElementById('visaAmount').textContent = money(vehicle.revenue.quarterRevenue);
-  document.getElementById('visaLast4').textContent = vehicle.plate.match(/\d+/) ? vehicle.plate.match(/\d+/)[0].padStart(4, '0') : '0000';
-  document.getElementById('visaPlate').textContent = vehicle.plate;
-  document.getElementById('finDefault').textContent = money(vehicle.revenue.defaultPayments);
-  document.getElementById('finMaintenance').textContent = money(vehicle.revenue.maintenanceCost);
+  $('visaQuarterLabel').textContent = rev.quarterLabel + ' Revenue';
+  $('visaAmount').textContent = money(rev.quarterRevenue);
+  $('visaLast4').textContent = vehicle.plate.slice(-4);
+  $('visaPlate').textContent = vehicle.plate;
+  $('finDefault').textContent = money(rev.defaultPayments);
+  $('finMaintenance').textContent = money(rev.maintenanceCost);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderChrome('rental-overview', 'Full condition and revenue snapshot for the selected vehicle.');
+  renderChrome('rental-overview', '', { crumbs: [['Dashboard', 'index.html'], ['Fleet', 'fleet-management.html']] });
+  $('hParts').innerHTML = ICONS.car; $('hRental').innerHTML = ICONS.calendar; $('hHistory').innerHTML = ICONS.users; $('hFin').innerHTML = ICONS.card;
 
-  document.getElementById('iconRevenue').innerHTML = ICONS.financials + ' Rental Revenue';
-  document.getElementById('iconDuration').innerHTML = ICONS.dashboard + ' Rental Duration';
-  document.getElementById('iconReturn').innerHTML = ICONS.car + ' Rental Return Date';
-  document.getElementById('mapPin').innerHTML = ICONS.pin;
-
-  const slug = getParam('id');
-  let vehicle = getVehicle(slug) || FLEET[0];
-
-  document.querySelector('.topbar-actions').insertAdjacentHTML('afterbegin', '<select id="vehiclePicker" class="topbar-select"></select>');
-  const picker = document.getElementById('vehiclePicker');
-  picker.innerHTML = FLEET.map(v => `<option value="${v.slug}" ${v.slug === vehicle.slug ? 'selected' : ''}>${v.name} (${v.plate})</option>`).join('');
+  const vehicle = getVehicle(getParam('id')) || FLEET[0];
+  $('pageActions').innerHTML = `
+    <select id="vehiclePicker" class="pill-select" aria-label="Choose a vehicle">${FLEET.map(v => `<option value="${v.slug}" ${v.slug === vehicle.slug ? 'selected' : ''}>${v.name} (${v.plate})</option>`).join('')}</select>
+    <a class="btn btn-ghost" href="maintenance-reports.html">${ICONS.wrench}Maintenance</a>
+    <button class="btn btn-primary" id="newRentalBtn">${ICONS.plus}New Rental</button>`;
+  const picker = $('vehiclePicker');
   picker.addEventListener('change', () => {
-    const next = getVehicle(picker.value);
-    if (next) {
-      history.replaceState(null, '', `rental-overview.html?id=${next.slug}`);
-      renderVehicle(next);
-    }
+    history.replaceState(null, '', `rental-overview.html?id=${picker.value}`);
+    renderVehicle(getVehicle(picker.value));
   });
-
   renderVehicle(vehicle);
-
-  document.getElementById('newRentalBtn').addEventListener('click', () => openNewRentalModal(picker.value));
+  $('newRentalBtn').addEventListener('click', () => openNewRentalModal(picker.value));
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

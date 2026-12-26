@@ -55,24 +55,6 @@ function wireProgramGrid(grid) {
   });
 }
 
-function showToast(message) {
-  let toast = document.getElementById('demoToast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'demoToast';
-    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:#1a1a1a;color:#fff;font-family:inherit;font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:99999;white-space:nowrap;';
-    document.body.appendChild(toast);
-  }
-  toast.textContent = message;
-  toast.style.opacity = '1';
-  toast.style.transform = 'translateX(-50%) translateY(0)';
-  clearTimeout(toast._hideTimer);
-  toast._hideTimer = setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateX(-50%) translateY(10px)';
-  }, 2200);
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   setCart(getCart());
   initHomePage();
@@ -86,19 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
   ['joinNowBtn', 'joinNowBtn2', 'joinCommunityBtn'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', (e) => {
       e.preventDefault();
-      const contact = document.getElementById('contact');
+      const contact = document.getElementById('join');
       if (contact) {
         contact.scrollIntoView({ behavior: 'smooth' });
       } else {
-        window.location.href = 'index.html#contact';
+        window.location.href = 'index.html#join';
       }
     });
   });
-  document.getElementById('watchVideoBtn')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    showToast('Video tour — demo only');
-  });
-
   const newsletterForm = document.getElementById('newsletterForm');
   if (newsletterForm) {
     newsletterForm.addEventListener('submit', (e) => {
@@ -129,10 +106,13 @@ function initMobileNav() {
   const toggle = document.getElementById('navToggle');
   const nav = document.querySelector('.main-nav');
   if (!toggle || !nav) return;
+  const sync = () => { const on = nav.classList.contains('open'); toggle.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : ''; };
   toggle.addEventListener('click', () => {
     nav.classList.toggle('open');
     toggle.classList.toggle('open');
+    sync();
   });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); toggle.classList.remove('open'); sync(); }));
 }
 
 // ---------- Home page ----------
@@ -218,3 +198,34 @@ function initProgramDetailPage() {
   wireProgramGrid(grid);
 }
 
+// ---------- Home hero: header turns solid after scrolling, play button runs a short photo tour ----------
+document.addEventListener('DOMContentLoaded', () => {
+  const header = document.querySelector('.home .site-header');
+  if (!header) return;
+  const paint = () => header.classList.toggle('solid', window.scrollY > 40);
+  window.addEventListener('scroll', paint, { passive: true });
+  paint();
+
+  const tour = document.getElementById('tour');
+  const shots = [
+    ['about-community2.jpg', 'Group classes'], ['trainer-session2.jpg', 'One to one coaching'],
+    ['program-strength.jpg', 'Free weights'], ['program-functional2.jpg', 'Functional training'],
+    ['pexels-carlydernetz-37677569.jpg', 'The studio'], ['about-community.jpg', 'Our community']
+  ];
+  const stage = tour.querySelector('.tour-stage');
+  const caption = tour.querySelector('.tour-caption');
+  let timer;
+  const show = i => {
+    if (i === shots.length) return tour.close();
+    [...stage.children].forEach((img, n) => img.classList.toggle('on', n === i));
+    caption.textContent = shots[i][1];
+    timer = setTimeout(show, 3200, i + 1);
+  };
+  document.getElementById('tourBtn').addEventListener('click', () => {
+    if (!stage.children.length) stage.innerHTML = shots.map(s => `<img src="assets/images/${s[0]}" alt="${s[1]}">`).join('');
+    tour.showModal();
+    show(0);
+  });
+  tour.querySelector('.tour-close').addEventListener('click', () => tour.close());
+  tour.addEventListener('close', () => clearTimeout(timer));
+});

@@ -10,7 +10,8 @@
     'relentless-fitness': { name: 'Relentless Fitness', kind: 'Fitness studio website concept', text: 'Testimonials, membership statistics and business details are sample content.' },
     'guyana-bites': { name: 'Guyana Bites', kind: 'Editorial website concept', text: 'A food, tourism and lifestyle publication. Articles and details are sample content.' },
     'lux-rentals': { name: 'Lux Rentals', kind: 'Fleet management dashboard concept', text: 'Manage vehicles, rentals, customers, maintenance, damage reports and finances in one place. All vehicles, customers and figures are sample data.', modal: true },
-    'regent': { name: 'Regent', kind: 'Marketplace concept', text: 'Buying, selling, listings and payments are simulated. No real transactions take place.' }
+    'regent': { name: 'Regent', kind: 'Marketplace concept', text: 'Buying, selling, listings and payments are simulated. No real transactions take place.' },
+    'sungrove': { name: 'Sungrove', kind: 'Juice brand website concept', text: 'Flavors, prices, reviews and the cart are sample content. No real drinks are sold here.' }
   };
   var m = location.pathname.match(/\/portfolio\/([^\/]+)\//);
   var key = m ? m[1] : '';
@@ -40,14 +41,15 @@
     '#fx-demo-note.fxd-modal{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 32px));padding:26px 26px 22px}' +
     '#fx-demo-veil{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.62)}' +
     '#fx-demo-veil[hidden]{display:none}' +
-    '@media (max-width:560px){#fx-demo-bar .fxd-long{display:none}#fx-demo-bar{padding-left:12px}}' +
+    '@media (max-width:560px){#fx-demo-bar .fxd-long{display:none}#fx-demo-bar{padding:5px 5px 5px 12px;gap:2px;font-size:12.5px}#fx-demo-bar .fxd-label{padding-right:2px}#fx-demo-bar a,#fx-demo-bar button{padding:10px 9px}#fx-demo-bar .fxd-cta{padding:10px 12px}}' +
+    '@media (max-width:350px){#fx-demo-bar .fxd-label>span{display:none}}' +
     '@media print{#fx-demo-bar,#fx-demo-note,#fx-demo-veil{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var bar = document.createElement('div'); bar.id = 'fx-demo-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Fynix demonstration toolbar');
   bar.innerHTML = '<span class="fxd-label"><i class="fxd-dot" aria-hidden="true"></i><span>Interactive demo<span class="fxd-long">nstration</span></span></span>' +
     '<button type="button" id="fxd-info" aria-expanded="false" aria-controls="fx-demo-note">About</button>' +
-    '<a href="' + back + '">Back to Fynix</a>' +
+    '<a href="' + back + '" aria-label="Back to Fynix">Back<span class="fxd-long"> to Fynix</span></a>' +
     '<a class="fxd-cta" href="' + wa + '" target="_blank" rel="noopener">Build mine</a>';
   var note = document.createElement('div'); note.id = 'fx-demo-note'; note.hidden = true;
   note.setAttribute('role', info.modal ? 'dialog' : 'region');

@@ -6,11 +6,11 @@
 <title>Customer Profiles — Lux Rentals</title>
 <meta name="description" content="Customer profiles view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -23,108 +23,80 @@
 
     <main>
       <div class="stat-grid" id="cpStats"></div>
-
       <div class="toolbar">
-        <div class="search-box" id="cpSearchBox"><input id="cpSearch" type="text" placeholder="Search customers by name or email…"></div>
-        <div class="chip-group" id="cpStatusChips">
-          <button class="chip active" data-status="All">All</button>
-          <button class="chip" data-status="VIP">VIP</button>
-          <button class="chip" data-status="Active">Active</button>
-        </div>
+        <div class="chip-group" id="cpStatusChips"></div>
+        <div class="search-box" id="cpSearchBox"></div>
       </div>
-
-      <div id="customerList"></div>
+      <div class="board" id="customerList"></div>
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('customer-profiles', 'Renter directory aggregated from rental history across the fleet.');
-  document.getElementById('cpSearchBox').innerHTML = `${ICONS.search}<input id="cpSearch" type="text" placeholder="Search customers by name or email…">`;
+  document.getElementById('cpSearchBox').innerHTML = `${ICONS.search}<input id="cpSearch" type="text" aria-label="Search customers" placeholder="Search customers by name or email…">`;
+  document.getElementById('cpSearch').value = getParam('q') || '';
+  document.getElementById('cpStatusChips').innerHTML = chipsHTML(['All', 'VIP', 'Active'], s => CUSTOMERS.filter(c => s === 'All' || c.status === s).length);
 
   const vipCount = CUSTOMERS.filter(c => c.status === 'VIP').length;
   const totalSpent = CUSTOMERS.reduce((s, c) => s + c.totalSpent, 0);
   const totalRentals = CUSTOMERS.reduce((s, c) => s + c.totalRentals, 0);
-  document.getElementById('cpStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">${ICONS.users} Total Customers</div><div class="stat-value">${CUSTOMERS.length}</div><div class="stat-sub">${vipCount} VIP renters</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.financials} Lifetime Spend</div><div class="stat-value">${moneyShort(totalSpent)}</div><div class="stat-sub">across all customers</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.car} Total Rentals</div><div class="stat-value">${totalRentals}</div><div class="stat-sub">completed &amp; pending</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.dashboard} Avg. Spend</div><div class="stat-value">${moneyShort(totalSpent / CUSTOMERS.length)}</div><div class="stat-sub">per customer</div></div>
-  `;
+  document.getElementById('cpStats').innerHTML =
+    statCard(ICONS.users, 'Total Customers', CUSTOMERS.length, `${vipCount} VIP renters`) +
+    statCard(ICONS.financials, 'Lifetime Spend', moneyShort(totalSpent), 'across all customers') +
+    statCard(ICONS.car, 'Total Rentals', totalRentals, 'completed &amp; pending') +
+    statCard(ICONS.card, 'Avg. Spend', moneyShort(totalSpent / CUSTOMERS.length), 'per customer');
 
-  function customerRowHTML(c) {
-    return `
-      <div class="accordion-row" data-slug="${c.slug}">
-        <div class="accordion-head">
-          <div class="cp-row-info" style="display:flex;align-items:center;gap:12px;min-width:0">
-            <img class="avatar-img" src="${c.avatar}" alt="${c.name}" style="width:44px;height:44px" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:initials('${c.name}'),style:'width:44px;height:44px'}))">
-            <div style="min-width:0">
-              <div style="font-weight:700">${c.name}</div>
-              <div style="font-size:.76rem;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px">${c.email}</div>
-            </div>
-          </div>
-          <div class="cp-row-meta" style="display:flex;align-items:center;gap:14px;flex-shrink:0">
-            <span style="font-size:.8rem;color:var(--text-muted)" class="hide-mobile">${c.totalRentals} rentals</span>
-            <span style="font-family:var(--font-display);font-weight:700">${money(c.totalSpent)}</span>
-            <span class="badge badge-${slugifyBadge(c.status)}">${c.status}</span>
-            <span class="part-toggle" style="width:20px;height:20px;font-size:.75rem">+</span>
-          </div>
+  const LANES = [['VIP', 'VIP', 'Highest-value renters'], ['Active', 'Active', 'Renting this season']];
+  const cardHTML = c => `
+    <article class="customer" data-slug="${c.slug}">
+      <div class="customer-main">
+        ${avatarHTML(c.avatar, c.name)}
+        <div class="customer-info">
+          <h3>${c.name}</h3>
+          <div class="customer-mail" title="${c.email}">${c.email}</div>
+          <div class="chiplets"><span class="chiplet">${ICONS.car}${c.totalRentals} rentals</span><span class="chiplet">${ICONS.card}${money(c.totalSpent)}</span></div>
         </div>
-        <div class="accordion-panel">
-          <div class="accordion-panel-inner">
-            <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--text-muted);margin-bottom:12px">
-              <span>${ICONS.phone} ${c.phone}</span>
-              <span>${ICONS.mail} ${c.email}</span>
-            </div>
-            <div class="history-list">
-              ${c.rentalHistory.map(h => `
-                <div class="history-row">
-                  <div class="history-mid">
-                    <div class="history-name">${h.vehicle}</div>
-                    <div class="history-date">${h.dates}</div>
-                  </div>
-                  <span class="badge badge-${slugifyBadge(h.status)}">${h.status}</span>
-                  <div class="history-amount">${money(h.amount)}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
+        <div class="customer-actions">
+          <a class="round" href="tel:${c.phone.replace(/\s/g, '')}" aria-label="Call ${c.name}, ${c.phone}" title="${c.phone}">${ICONS.phone}</a>
+          <a class="round" href="mailto:${c.email}" aria-label="Email ${c.name}" title="${c.email}">${ICONS.mail}</a>
         </div>
       </div>
-    `;
-  }
+      <button class="customer-toggle" aria-expanded="false" aria-controls="h-${c.slug}">Rental history${ICONS.chevron}</button>
+      <div class="customer-panel" id="h-${c.slug}">
+        <div class="chiplets" style="margin:0 .35rem .7rem"><span class="chiplet">${ICONS.phone}${c.phone}</span></div>
+        ${c.rentalHistory.map(h => `
+          <div class="history-row">
+            <div class="history-mid"><div class="history-name">${h.vehicle}</div><div class="history-date">${h.dates}</div></div>
+            <span class="badge badge-${slugifyBadge(h.status)}">${h.status}</span>
+            <div class="history-amount">${money(h.amount)}</div>
+          </div>`).join('')}
+      </div>
+    </article>`;
 
   function render() {
-    const q = (document.getElementById('cpSearch').value || '').toLowerCase();
-    const status = document.querySelector('#cpStatusChips .chip.active').getAttribute('data-status');
-    const rows = CUSTOMERS.filter(c => {
-      const mq = !q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
-      const ms = status === 'All' || c.status === status;
-      return mq && ms;
-    });
+    const q = document.getElementById('cpSearch').value.trim().toLowerCase();
+    const status = activeChip('cpStatusChips');
+    const rows = CUSTOMERS.filter(c => (!q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)) && (status === 'All' || c.status === status));
+    const lanes = LANES.map(l => [l, rows.filter(c => c.status === l[0])]).filter(l => l[1].length);
     const list = document.getElementById('customerList');
-    list.innerHTML = rows.length ? rows.map(customerRowHTML).join('') : `<div class="empty-state">${ICONS.users}<p>No customers match your search.</p></div>`;
-    list.querySelectorAll('.accordion-head').forEach(head => {
-      head.addEventListener('click', () => head.parentElement.classList.toggle('open'));
-    });
+    list.classList.toggle('single', lanes.length < 2);
+    list.innerHTML = lanes.length ? lanes.map(([l, cs]) => `
+      <section class="lane ${l[0].toLowerCase()}" aria-label="${l[1]} customers">
+        <div class="panel-head"><div><h2><span class="leaf"></span>${l[1]} <span class="badge plain">${cs.length}</span></h2><p>${l[2]}</p></div></div>
+        <div class="lane-cards">${cs.map(cardHTML).join('')}</div>
+      </section>`).join('') : `<div class="empty-state">${ICONS.users}<p>No customers match your search.</p></div>`;
+    list.querySelectorAll('.customer-toggle').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.parentElement.classList.toggle('open')))));
   }
-
   document.getElementById('cpSearch').addEventListener('input', render);
-  document.querySelectorAll('#cpStatusChips .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('#cpStatusChips .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      render();
-    });
-  });
-
+  setupChips('cpStatusChips', render);
   render();
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

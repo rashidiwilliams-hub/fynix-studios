@@ -6,22 +6,11 @@
 <title>Damage Reports — Lux Rentals</title>
 <meta name="description" content="Damage reports view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
-<style>
-  .damage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-  .damage-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); }
-  .damage-photo { aspect-ratio: 16/9; background: var(--bg-input); position: relative; }
-  .damage-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .damage-photo .badge { position: absolute; top: 10px; right: 10px; background: var(--bg-elevated); }
-  .damage-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-  .damage-id { font-size: .7rem; color: var(--text-faint); letter-spacing: .06em; }
-  .flag-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-soft); gap: 12px; }
-  .flag-row:last-child { border-bottom: none; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -34,103 +23,65 @@
 
     <main>
       <div class="stat-grid" id="drStats"></div>
-
-      <div class="chip-group section-gap" id="drStatusChips">
-        <button class="chip active" data-status="All">All</button>
-        <button class="chip" data-status="Open">Open</button>
-        <button class="chip" data-status="Resolved">Resolved</button>
-      </div>
-
-      <div class="damage-grid section-gap" id="damageGrid"></div>
-
-      <div class="card">
-        <div class="card-head"><h2>Flagged Parts by Vehicle</h2></div>
-        <div class="card-body" style="padding:0" id="flaggedParts"></div>
-      </div>
+      <div class="toolbar"><h2>Reports</h2><div class="chip-group" id="drStatusChips"></div></div>
+      <div class="damage-grid" id="damageGrid"></div>
+      <section class="panel">
+        <div class="panel-head"><h2 id="hFlag">Flagged Parts by Vehicle</h2></div>
+        <div class="flag-grid" id="flaggedParts"></div>
+      </section>
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('damage-reports', 'Open and resolved damage tickets, plus every part flagged below "Good" condition.');
+  document.getElementById('hFlag').insertAdjacentHTML('afterbegin', ICONS.wrench);
 
-  const open = DAMAGE_REPORTS.filter(d => d.status === 'Open').length;
-  const high = DAMAGE_REPORTS.filter(d => d.severity === 'High').length;
-  let flaggedCount = 0;
-  FLEET.forEach(v => v.partsOverview.forEach(p => { if (p.condition !== 'Good') flaggedCount++; }));
-
-  document.getElementById('drStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">${ICONS.damage} Open Reports</div><div class="stat-value">${open}</div><div class="stat-sub">of ${DAMAGE_REPORTS.length} total</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.damage} High Severity</div><div class="stat-value">${high}</div><div class="stat-sub">needs priority review</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.wrench} Flagged Parts</div><div class="stat-value">${flaggedCount}</div><div class="stat-sub">across the fleet</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.fleet} Vehicles Affected</div><div class="stat-value">${FLEET.filter(v => v.partsOverview.some(p => p.condition !== 'Good')).length}</div><div class="stat-sub">of ${FLEET.length} vehicles</div></div>
-  `;
-
-  function damageCardHTML(d) {
-    return `
-      <div class="damage-card">
-        <div class="damage-photo">
-          <img src="${d.photo}" alt="Damage on ${d.vehicle}">
-          <span class="badge badge-${slugifyBadge(d.status)}">${d.status}</span>
-        </div>
-        <div class="damage-body">
-          <div class="damage-id">${d.id} &middot; ${d.dateReported}</div>
-          <div style="font-weight:700">${d.vehicle}</div>
-          <div style="font-size:.82rem;color:var(--text-muted);line-height:1.5">${d.description}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
-            <span class="badge badge-${slugifyBadge(d.severity)}">${d.severity} severity</span>
-            <a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${d.slug}">View Vehicle</a>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  function render() {
-    const status = document.querySelector('#drStatusChips .chip.active').getAttribute('data-status');
-    const rows = DAMAGE_REPORTS.filter(d => status === 'All' || d.status === status);
-    document.getElementById('damageGrid').innerHTML = rows.length ? rows.map(damageCardHTML).join('') : `<div class="empty-state" style="grid-column:1/-1">${ICONS.damage}<p>No reports match this filter.</p></div>`;
-  }
-  document.querySelectorAll('#drStatusChips .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('#drStatusChips .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      render();
-    });
-  });
-  render();
-
-  // Flagged parts grouped by vehicle
   const flaggedByVehicle = FLEET
     .map(v => ({ vehicle: v, parts: v.partsOverview.filter(p => p.condition !== 'Good') }))
     .filter(g => g.parts.length > 0);
+  document.getElementById('drStats').innerHTML =
+    statCard(ICONS.damage, 'Open Reports', DAMAGE_REPORTS.filter(d => d.status === 'Open').length, `of ${DAMAGE_REPORTS.length} total`) +
+    statCard(ICONS.info, 'High Severity', DAMAGE_REPORTS.filter(d => d.severity === 'High').length, 'needs priority review') +
+    statCard(ICONS.wrench, 'Flagged Parts', flaggedByVehicle.reduce((s, g) => s + g.parts.length, 0), 'across the fleet') +
+    statCard(ICONS.fleet, 'Vehicles Affected', flaggedByVehicle.length, `of ${FLEET.length} vehicles`);
+
+  document.getElementById('drStatusChips').innerHTML = chipsHTML(['All', 'Open', 'Resolved'], s => DAMAGE_REPORTS.filter(d => s === 'All' || d.status === s).length);
+  const damageCardHTML = d => `
+      <article class="damage-card">
+        <div class="damage-photo"><img src="${d.photo}" alt="Damage on ${d.vehicle}"><span class="badge on-photo badge-${slugifyBadge(d.status)}">${d.status}</span></div>
+        <div class="damage-body">
+          <div class="damage-id">${d.id} &middot; ${d.dateReported}</div>
+          <h3>${d.vehicle}</h3>
+          <p>${d.description}</p>
+          <div class="damage-foot"><span class="badge badge-${slugifyBadge(d.severity)}">${d.severity} severity</span><a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${d.slug}">View Vehicle</a></div>
+        </div>
+      </article>`;
+  function render() {
+    const status = activeChip('drStatusChips');
+    const rows = DAMAGE_REPORTS.filter(d => status === 'All' || d.status === status);
+    document.getElementById('damageGrid').innerHTML = rows.length ? rows.map(damageCardHTML).join('') : `<div class="empty-state">${ICONS.damage}<p>No reports match this filter.</p></div>`;
+  }
+  setupChips('drStatusChips', render);
+  render();
 
   const damagePhotos = ['assets/images/damage-bumper-headlight.jpg', 'assets/images/damage-scratch-fender.jpg', 'assets/images/damage1.jpg', 'assets/images/damage2.jpg', 'assets/images/damage3.jpg', 'assets/images/damage4.jpg'];
   document.getElementById('flaggedParts').innerHTML = flaggedByVehicle.length ? flaggedByVehicle.map((g, gi) => `
-    <div class="flag-row" style="flex-direction:column;align-items:stretch;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <img loading="lazy" decoding="async" src="${g.vehicle.images[0]}" alt="" style="width:52px;height:38px;object-fit:cover;border-radius:8px">
-        <div style="font-weight:700">${g.vehicle.name}</div>
-        <span style="font-size:.76rem;color:var(--text-faint)">${g.vehicle.plate}</span>
-      </div>
+    <div class="inset">
+      <div class="flag-head"><img loading="lazy" decoding="async" src="${g.vehicle.images[0]}" alt="">${g.vehicle.name}<span class="plate">${g.vehicle.plate}</span></div>
       ${g.parts.map((p, pi) => `
-        <div class="dr-part-row" style="display:flex;gap:12px;align-items:center;padding-left:62px">
-          <img loading="lazy" decoding="async" src="${damagePhotos[(gi + pi) % damagePhotos.length]}" alt="" style="width:56px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0">
-          <div style="flex:1;min-width:0">
-            <div style="font-size:.85rem;font-weight:600">${p.part}</div>
-            <div style="font-size:.78rem;color:var(--text-muted)">${p.note}</div>
-          </div>
+        <div class="flag-part">
+          <img loading="lazy" decoding="async" src="${damagePhotos[(gi + pi) % damagePhotos.length]}" alt="">
+          <div><b>${p.part}</b><p>${p.note}</p></div>
           <span class="badge badge-${slugifyBadge(p.condition)}">${p.condition}</span>
-        </div>
-      `).join('')}
-    </div>
-  `).join('') : `<div class="empty-state">${ICONS.wrench}<p>No flagged parts — the fleet is in good condition.</p></div>`;
+        </div>`).join('')}
+    </div>`).join('') : `<div class="empty-state">${ICONS.wrench}<p>No flagged parts. The fleet is in good condition.</p></div>`;
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

@@ -24,6 +24,24 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
+# Clean privacy URLs used in the app store listings
+[[redirects]]
+  from = "/tempo/privacy"
+  to = "/tempo/privacy.html"
+  status = 200
+[[redirects]]
+  from = "/roam/privacy"
+  to = "/roam/privacy.html"
+  status = 200
+[[redirects]]
+  from = "/roam/terms"
+  to = "/roam/terms.html"
+  status = 200
+[[redirects]]
+  from = "/roam/delete-account"
+  to = "/roam/delete-account.html"
+  status = 200
+
 # Old portfolio URLs (with spaces) now live at hyphenated paths
 [[redirects]]
   from = "/portfolio/guyana%20bites/*"
@@ -204,6 +222,17 @@
   to = "/#portfolio"
   status = 301
   force = true
+
+# Christmas package is archived (archive/christmas-package). Send its old address to the packages page.
+# Temporary (302) and not forced, so the page takes over again if it is restored.
+[[redirects]]
+  from = "/services/christmas.html"
+  to = "/services/packages.html"
+  status = 302
+[[redirects]]
+  from = "/services/christmas"
+  to = "/services/packages.html"
+  status = 302
 
 # Archived (unused) files stay in the repo but are never served publicly.
 [[redirects]]

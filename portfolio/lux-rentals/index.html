@@ -6,11 +6,11 @@
 <title>Dashboard — Lux Rentals</title>
 <meta name="description" content="Dashboard view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -22,115 +22,135 @@
     <header class="topbar" id="topbarMount"></header>
 
     <main>
-      <div class="stat-grid" id="dashStats"></div>
-
-      <div class="toolbar">
-        <div class="search-box" id="fleetSearchBox"><input id="fleetSearch" type="text" placeholder="Search by name, category or plate…"></div>
-        <div class="chip-group" id="statusChips">
-          <button class="chip active" data-status="All">All</button>
-          <button class="chip" data-status="Available">Available</button>
-          <button class="chip" data-status="Rented">Rented</button>
-          <button class="chip" data-status="Maintenance">Maintenance</button>
+      <div class="cols">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2 id="hQuick">Quick Actions</h2></div>
+            <div class="quick" id="quickActions"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 id="hAlerts">Alert Priority Queue</h2><a class="see-all" href="damage-reports.html">See all</a></div>
+            <div id="alertQueue"></div>
+          </section>
+          <section class="panel grow">
+            <div class="panel-head"><h2 id="hActivity">Recent Activity</h2><a class="see-all" href="customer-profiles.html">See all</a></div>
+            <div id="activityList"></div>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><div><h2 id="hRevenue">Quarter Revenue</h2><p id="revenueNote"></p></div><a class="icon-btn" href="financials.html" aria-label="Open Financials" id="toFinancials"></a></div>
+            <div id="revenueChart"></div>
+          </section>
+          <section class="panel grow fill">
+            <div class="panel-head"><div><h2 id="hIncome">Rental Income</h2><p>By week of return, last five rentals per vehicle</p></div></div>
+            <div id="incomeChart"></div>
+          </section>
         </div>
       </div>
 
-      <div class="fleet-grid" id="fleetGrid"></div>
+      <section class="fleet-section" id="fleet" aria-label="Fleet">
+        <div class="toolbar">
+          <h2>Fleet</h2>
+          <div class="chip-group" id="statusChips"></div>
+          <div class="search-box" id="fleetSearchBox"></div>
+        </div>
+        <div class="fleet-grid" id="fleetGrid"></div>
+      </section>
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('dashboard', 'Every vehicle in the Lux Rentals fleet, live status and daily rate.');
 
-  document.getElementById('fleetSearchBox').innerHTML = `${ICONS.search}<input id="fleetSearch" type="text" placeholder="Search by name, category or plate…">`;
+  const heading = (id, icon) => document.getElementById(id).insertAdjacentHTML('afterbegin', icon);
+  heading('hQuick', ICONS.dashboard); heading('hAlerts', ICONS.damage); heading('hActivity', ICONS.calendar);
+  heading('hRevenue', ICONS.financials); heading('hIncome', ICONS.card);
+  document.getElementById('toFinancials').innerHTML = ICONS.arrow;
 
-  const available = FLEET.filter(v => v.status === 'Available').length;
-  const rented = FLEET.filter(v => v.status === 'Rented').length;
-  const maint = FLEET.filter(v => v.status === 'Maintenance').length;
-  const totalQuarterRevenue = FLEET.reduce((sum, v) => sum + (v.revenue.quarterRevenue || 0), 0);
+  document.getElementById('pageActions').innerHTML = `<button class="btn btn-primary" id="newRentalBtn">${ICONS.plus}New Rental</button>`;
+  document.getElementById('newRentalBtn').addEventListener('click', () => openNewRentalModal());
+  document.getElementById('quickActions').innerHTML = `
+    <button id="quickRental">${ICONS.plus}Add Rental</button>
+    <a href="fleet-management.html">${ICONS.fleet}Manage Fleet</a>
+    <a href="maintenance-reports.html">${ICONS.wrench}Service Log</a>`;
+  document.getElementById('quickRental').addEventListener('click', () => openNewRentalModal());
 
-  const order = { Available: 0, Rented: 1, Maintenance: 2 };
-  const bays = FLEET.slice().sort((x, y) => order[x.status] - order[y.status]).map(v =>
-    `<a class="bay bay-${v.status.toLowerCase()}" href="rental-overview.html?id=${v.slug}" title="${v.name} · ${v.status}">${v.plate.replace('LUX-', '')}</a>`).join('');
-  const revenue = moneyShort(totalQuarterRevenue).replace(/^GYD\s*/, '');
-  document.getElementById('dashStats').outerHTML = `
-    <section class="ledger" aria-label="Fleet summary">
-      <div>
-        <span class="ledger-label">Quarter revenue &middot; 2026 Q3</span>
-        <div class="ledger-figure"><small>GYD</small>${revenue}</div>
-        <p class="ledger-note">Across ${FLEET.length} vehicles in the fleet</p>
-      </div>
-      <div>
-        <div class="ledger-fleet-head"><span class="ledger-label" style="margin:0">Fleet today</span><strong>${FLEET.length} vehicles</strong></div>
-        <div class="ledger-bays">${bays}</div>
-        <ul class="ledger-legend">
-          <li style="--bay:var(--success)"><i></i><b>${available}</b> Available</li>
-          <li style="--bay:var(--brass)"><i></i><b>${rented}</b> On the road</li>
-          <li style="--bay:var(--danger)"><i></i><b>${maint}</b> In the workshop</li>
-        </ul>
-      </div>
-      <div>
-        <span class="ledger-label">Utilisation</span>
-        <div class="ledger-figure">${Math.round((rented / FLEET.length) * 100)}<small style="margin:0 0 0 4px">%</small></div>
-        <p class="ledger-note">of the fleet is out on rental</p>
-      </div>
-    </section>`;
+  // Alerts: vehicles off the road first, then other flagged parts, then open medium or high damage reports
+  const seen = new Set();
+  const partAlerts = FLEET.flatMap(v => v.partsOverview.filter(p => p.condition === 'Needs Attention').map(p => {
+    const offRoad = v.status === 'Maintenance', repeat = seen.has(v.slug);
+    seen.add(v.slug);
+    return { rank: repeat ? 2 : (offRoad ? 0 : 1), level: offRoad ? 'critical' : 'warning', icon: ICONS.wrench, title: `${v.name}: ${p.part}`, text: p.note, slug: v.slug };
+  })).sort((a, b) => a.rank - b.rank);
+  const alerts = [
+    ...partAlerts,
+    ...DAMAGE_REPORTS.filter(d => d.status === 'Open' && d.severity !== 'Low').map(d => ({ level: 'warning', icon: ICONS.damage, title: `${d.vehicle}: ${d.id}`, text: d.description, slug: d.slug }))
+  ];
+  function renderAlerts() {
+    const box = document.getElementById('alertQueue');
+    box.innerHTML = alerts.length ? alerts.slice(0, 3).map((a, i) => `
+      <div class="alert ${a.level}">
+        <div class="alert-body"><h3>${a.icon}${a.title}<span class="badge badge-${a.level}">${a.level === 'critical' ? 'Critical' : 'Warning'}</span></h3><p>${a.text}</p></div>
+        <button class="round" data-ack="${i}" aria-label="Mark ${a.title} as reviewed">${ICONS.check}</button>
+        <a class="round" href="rental-overview.html?id=${a.slug}" aria-label="View ${a.title}">${ICONS.eye}</a>
+      </div>`).join('') : `<div class="empty-state">${ICONS.check}<p>All alerts reviewed.</p></div>`;
+    box.querySelectorAll('[data-ack]').forEach(b => b.addEventListener('click', () => {
+      const [done] = alerts.splice(Number(b.dataset.ack), 1);
+      renderAlerts();
+      showToast(`${done.title} marked as reviewed.`);
+    }));
+  }
+  renderAlerts();
 
-  function statusBadgeClass(status) { return 'badge badge-' + slugifyBadge(status); }
+  document.getElementById('activityList').innerHTML = allRentals().slice(0, 4).map(r => `
+    <div class="activity">${ICONS.car}
+      <div>${r.customerName} returned <a class="plate" href="rental-overview.html?id=${r.vehicle.slug}">${r.vehicle.plate}</a><span>${r.vehicle.name} · ${fmtDate(r.date, true)} · ${money(r.amount)}</span></div>
+      <a class="round" href="rental-overview.html?id=${r.vehicle.slug}" aria-label="View ${r.vehicle.name}">${ICONS.eye}</a>
+    </div>`).join('');
+
+  const total = FLEET.reduce((sum, v) => sum + (v.revenue.quarterRevenue || 0), 0);
+  document.getElementById('revenueNote').textContent = `${moneyShort(total)} across ${FLEET.length} vehicles, 2026 Q3`;
+  cylinderChart(document.getElementById('revenueChart'), FLEET);
+  incomeChart(document.getElementById('incomeChart'));
+
+  // Fleet
+  document.getElementById('fleetSearchBox').innerHTML = `${ICONS.search}<input id="fleetSearch" type="text" aria-label="Search the fleet" placeholder="Search by name, category or plate…">`;
+  document.getElementById('statusChips').innerHTML = chipsHTML(['All', 'Available', 'Rented', 'Maintenance'], s => FLEET.filter(v => s === 'All' || v.status === s).length);
 
   function vehicleCardHTML(v) {
     return `
-      <a class="vehicle-card" href="rental-overview.html?id=${v.slug}" data-name="${v.name.toLowerCase()}" data-category="${v.category.toLowerCase()}" data-plate="${v.plate.toLowerCase()}" data-status="${v.status}">
+      <a class="vehicle-card" href="rental-overview.html?id=${v.slug}">
         <div class="vehicle-photo">
           <img src="${v.images[0]}" alt="${v.alt}" loading="lazy">
-          <span class="${statusBadgeClass(v.status)}">${v.status}</span>
+          <span class="badge on-photo badge-${slugifyBadge(v.status)}">${v.status}</span>
         </div>
         <div class="vehicle-body">
-          <div class="vehicle-top">
-            <div class="vehicle-name">${v.name}</div>
-            <span class="plate">${v.plate}</span>
-          </div>
+          <div class="vehicle-top"><div class="vehicle-name">${v.name}</div><span class="plate">${v.plate}</span></div>
           <div class="vehicle-meta">${v.category} &middot; ${v.year} &middot; ${numFmt(v.mileage)} mi</div>
           <div class="vehicle-foot">
-            <div class="vehicle-rate"><small>GYD</small>${Number(v.dailyRate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<span> /day</span></div>
-            <span class="vehicle-link">View details &rarr;</span>
+            <div class="vehicle-rate"><small>GYD</small> ${Number(v.dailyRate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<span> /day</span></div>
+            <span class="round" aria-hidden="true">${ICONS.arrow}</span>
           </div>
         </div>
-      </a>
-    `;
+      </a>`;
   }
-
   function renderGrid() {
-    const q = (document.getElementById('fleetSearch').value || '').toLowerCase();
-    const activeChip = document.querySelector('.chip.active').getAttribute('data-status');
-    const grid = document.getElementById('fleetGrid');
-    const filtered = FLEET.filter(v => {
-      const matchesStatus = activeChip === 'All' || v.status === activeChip;
-      const matchesQuery = !q || v.name.toLowerCase().includes(q) || v.category.toLowerCase().includes(q) || v.plate.toLowerCase().includes(q);
-      return matchesStatus && matchesQuery;
-    });
-    grid.innerHTML = filtered.length ? filtered.map(vehicleCardHTML).join('') : `<div class="empty-state" style="grid-column:1/-1">${ICONS.car}<p>No vehicles match your search.</p></div>`;
-    grid.querySelectorAll('.vehicle-card').forEach(card => {
-      card.addEventListener('click', () => localStorage.setItem(LS_LAST_VEHICLE, card.getAttribute('href').split('id=')[1]));
-    });
+    const q = document.getElementById('fleetSearch').value.trim().toLowerCase();
+    const status = activeChip('statusChips');
+    const rows = FLEET.filter(v => (status === 'All' || v.status === status) && (!q || [v.name, v.category, v.plate].some(t => t.toLowerCase().includes(q))));
+    document.getElementById('fleetGrid').innerHTML = rows.length ? rows.map(vehicleCardHTML).join('') : `<div class="empty-state">${ICONS.car}<p>No vehicles match your search.</p></div>`;
   }
-
   document.getElementById('fleetSearch').addEventListener('input', renderGrid);
-  document.querySelectorAll('#statusChips .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      renderGrid();
-    });
-  });
-
+  setupChips('statusChips', renderGrid);
   renderGrid();
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

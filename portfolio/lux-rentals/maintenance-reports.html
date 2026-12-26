@@ -6,11 +6,11 @@
 <title>Maintenance Reports — Lux Rentals</title>
 <meta name="description" content="Maintenance reports view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -23,88 +23,63 @@
 
     <main>
       <div class="stat-grid" id="mrStats"></div>
-
       <div class="toolbar">
-        <div class="search-box" id="mrSearchBox"><input id="mrSearch" type="text" placeholder="Search by vehicle or service type…"></div>
-        <div class="chip-group" id="mrStatusChips">
-          <button class="chip active" data-status="All">All</button>
-          <button class="chip" data-status="In Progress">In Progress</button>
-          <button class="chip" data-status="Completed">Completed</button>
-        </div>
+        <div class="chip-group" id="mrStatusChips"></div>
+        <div class="search-box" id="mrSearchBox"></div>
       </div>
-
-      <div class="card">
+      <section class="panel table-panel" aria-label="Service records">
         <div class="table-scroll">
           <table class="data-table">
-            <thead>
-              <tr><th>Vehicle</th><th>Service</th><th>Date</th><th>Cost</th><th>Next Due</th><th>Status</th><th></th></tr>
-            </thead>
+            <thead><tr><th>Vehicle</th><th>Service</th><th>Date</th><th>Cost</th><th>Next Due</th><th>Status</th><th><span hidden>Open</span></th></tr></thead>
             <tbody id="mrTableBody"></tbody>
           </table>
         </div>
-      </div>
+      </section>
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('maintenance-reports', 'Service history, cost, and next-due scheduling across the fleet.');
-  document.getElementById('mrSearchBox').innerHTML = `${ICONS.search}<input id="mrSearch" type="text" placeholder="Search by vehicle or service type…">`;
+  document.getElementById('mrSearchBox').innerHTML = `${ICONS.search}<input id="mrSearch" type="text" aria-label="Search service records" placeholder="Search by vehicle or service type…">`;
+  const countOf = s => MAINTENANCE_REPORTS.filter(m => s === 'All' || m.status === s).length;
+  document.getElementById('mrStatusChips').innerHTML = chipsHTML(['All', 'In Progress', 'Completed'], countOf);
 
   const totalCost = MAINTENANCE_REPORTS.reduce((s, m) => s + m.cost, 0);
-  const inProgress = MAINTENANCE_REPORTS.filter(m => m.status === 'In Progress').length;
-  const completed = MAINTENANCE_REPORTS.filter(m => m.status === 'Completed').length;
-  const avgCost = totalCost / MAINTENANCE_REPORTS.length;
-
-  document.getElementById('mrStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">${ICONS.financials} Total Spend</div><div class="stat-value">${moneyShort(totalCost)}</div><div class="stat-sub">${MAINTENANCE_REPORTS.length} service records</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.wrench} In Progress</div><div class="stat-value">${inProgress}</div><div class="stat-sub">active service tickets</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.fleet} Completed</div><div class="stat-value">${completed}</div><div class="stat-sub">closed this cycle</div></div>
-    <div class="stat-card"><div class="stat-label">${ICONS.dashboard} Avg. Cost</div><div class="stat-value">${moneyShort(avgCost)}</div><div class="stat-sub">per service ticket</div></div>
-  `;
+  document.getElementById('mrStats').innerHTML =
+    statCard(ICONS.financials, 'Total Spend', moneyShort(totalCost), `${MAINTENANCE_REPORTS.length} service records`) +
+    statCard(ICONS.wrench, 'In Progress', countOf('In Progress'), 'active service tickets') +
+    statCard(ICONS.check, 'Completed', countOf('Completed'), 'closed this cycle') +
+    statCard(ICONS.card, 'Avg. Cost', moneyShort(totalCost / MAINTENANCE_REPORTS.length), 'per service ticket');
 
   function rowHTML(m) {
     const vehicle = getVehicle(m.slug);
     return `
       <tr>
-        <td><div class="cell-vehicle">${vehicle ? `<img src="${vehicle.images[0]}" alt="">` : ''}<div><div class="name">${m.vehicle}</div></div></div></td>
-        <td>${m.serviceType}</td>
-        <td>${m.date}</td>
-        <td>${money(m.cost)}</td>
-        <td>${m.nextDue}</td>
-        <td><span class="badge badge-${slugifyBadge(m.status)}">${m.status}</span></td>
-        <td>${vehicle ? `<a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${vehicle.slug}">View</a>` : ''}</td>
-      </tr>
-    `;
+        <td><div class="cell-vehicle">${vehicle ? `<img src="${vehicle.images[0]}" alt="">` : ''}<div class="name">${m.vehicle}</div></div></td>
+        <td data-label="Service">${m.serviceType}</td>
+        <td data-label="Date">${m.date}</td>
+        <td data-label="Cost">${money(m.cost)}</td>
+        <td data-label="Next due">${m.nextDue}</td>
+        <td data-label="Status"><span class="badge badge-${slugifyBadge(m.status)}">${m.status}</span></td>
+        <td>${vehicle ? `<a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${vehicle.slug}" aria-label="View ${m.vehicle}">View</a>` : ''}</td>
+      </tr>`;
   }
-
   function render() {
-    const q = (document.getElementById('mrSearch').value || '').toLowerCase();
-    const status = document.querySelector('#mrStatusChips .chip.active').getAttribute('data-status');
-    const rows = MAINTENANCE_REPORTS.filter(m => {
-      const mq = !q || m.vehicle.toLowerCase().includes(q) || m.serviceType.toLowerCase().includes(q);
-      const ms = status === 'All' || m.status === status;
-      return mq && ms;
-    });
+    const q = document.getElementById('mrSearch').value.trim().toLowerCase();
+    const status = activeChip('mrStatusChips');
+    const rows = MAINTENANCE_REPORTS.filter(m => (!q || m.vehicle.toLowerCase().includes(q) || m.serviceType.toLowerCase().includes(q)) && (status === 'All' || m.status === status));
     document.getElementById('mrTableBody').innerHTML = rows.length ? rows.map(rowHTML).join('') : `<tr><td colspan="7" class="table-empty">No maintenance records match your filters.</td></tr>`;
   }
-
   document.getElementById('mrSearch').addEventListener('input', render);
-  document.querySelectorAll('#mrStatusChips .chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('#mrStatusChips .chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      render();
-    });
-  });
-
+  setupChips('mrStatusChips', render);
   render();
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

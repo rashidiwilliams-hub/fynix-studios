@@ -12,8 +12,8 @@ const PROGRAMS = [
     reviews: 186,
     price: 3000,
     schedule: 'Mon, Wed, Fri — 6:00 AM & 6:00 PM',
-    image: 'assets/images/program-strength.jpg',
-    alt: 'Silhouette of a loaded barbell resting on a gym floor in low light',
+    image: 'assets/images/hero.jpg',
+    alt: 'Man in a yellow tank top doing a cable pushdown in a dark gym',
     lead: 'Build raw power with progressive barbell and free-weight work built around compound lifts.',
     description: 'Our Strength Training program is built around the big compound lifts — squat, bench, deadlift and press — with progressive overload tracked week to week. Coaches cue every rep so you build strength safely while pushing past plateaus.',
     benefits: ['Progressive overload plans tailored to your level', 'Small class sizes with hands-on form coaching', 'Free-weight and barbell focused programming', 'Strength benchmarks tracked every 4 weeks']

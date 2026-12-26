@@ -2317,6 +2317,8 @@ body:not(.theme-dark) .fx-statbar { background: none; }
 .tp-package-badge { border-radius: 999px; }
 
 /* Templates: rounded thumbnails with the name and tag underneath */
+@media (min-width: 769px) { #portfolio .tp-portfolio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* nine pieces: an even 3 x 3 */
+#portfolio { padding-bottom: 0; } /* the bundles section below brings its own top space */
 #portfolio .tp-portfolio-6-item-thumb { border-radius: 20px; }
 #portfolio .tp-portfolio-6-item-content { position: static; max-width: none; margin-top: 14px; overflow: visible; }
 #portfolio .tp-portfolio-6-item-content-hide { display: flex; flex-direction: column-reverse; gap: 2px; }

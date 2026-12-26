@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=18">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -24,44 +24,53 @@
   </div>
 </div>
 
-<div class="page-shell">
-  <header class="site-header">
-    <a class="logo" href="index.html">NOMAD<small aria-label="Skincare"><span>S</span><span>K</span><span>I</span><span>N</span><span>C</span><span>A</span><span>R</span><span>E</span></small></a>
-    <nav class="main-nav">
-      <a href="shop.html">Shop</a>
-      <a href="index.html#bestsellers">Best Sellers</a>
-      <a href="shop.html">Collections</a>
-      <a href="about.html">About</a>
-      <a href="journal.html">Journal</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
-    <div class="header-actions">
-      <button id="searchBtn" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
-      <button id="accountBtn" aria-label="Account"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></button>
-      <button class="cart-btn" id="cartBtn" aria-label="Bag"><svg width="16" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-badge" id="cartBadge">0</span></button>
-      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
-    </div>
-  </header>
-</div>
+<section class="hero" aria-label="Introduction">
+  <div class="hero-stage">
+    <picture class="hero-photo">
+      <source media="(max-width: 999px) and (orientation: portrait)" srcset="assets/images/hero-friends-tall.jpeg?v=2">
+      <img src="assets/images/hero-friends.jpeg" width="1171" height="832" fetchpriority="high" alt="Three friends laughing in the sun, holding a green Nomad cleanser tube and a black Nomad serum bottle">
+    </picture>
 
-<section class="hero">
-  <div class="page-shell">
-    <div class="hero-inner">
-      <div class="hero-text">
-        <p class="eyebrow">Glow Naturally</p>
-        <h1>Pure Ingredients.<br>Visible Results.</h1>
-        <p class="lead">Thoughtfully formulated skincare that nourishes, protects and enhances your natural glow.</p>
-        <div class="hero-ctas">
-          <a href="shop.html" class="btn-dark">Shop Now →</a>
-          <a href="#collections" class="btn-outline">View Collections</a>
+    <header class="hero-header">
+      <a class="hero-logo" href="index.html" aria-label="Nomad Skincare home">
+        <svg viewBox="0 0 36 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M35.5.5C25 0 17.5 3.8 17 12c-.1 2.2.6 4.3 1.7 5.8 1.8-4.6 5.1-8.2 9.6-10.7-4.2 3.5-7.4 7.7-8.6 12.3-.5-1.5-3-6.3-9.3-8.6 3.4.4 5.7 1.5 7.3 3C17 8.6 10.5 5.2.5 6.8.6 14.6 6 20.7 14 19.300c1.7 1.7 2.9 4.2 3.3 10.200h2.200c0-3.5.4-6.5 1.3-9.200C30.5 21 35.8 13.6 35.5.5Z"/></svg>
+        <span>Nomad</span>
+      </a>
+      <nav class="hero-nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Home</a>
+        <div class="hero-nav-group">
+          <a href="shop.html">New Arrivals <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <div class="hero-drop"><a href="shop.html">Shop All</a><a href="shop.html?category=Cleansers">Cleansers</a><a href="shop.html?category=Serums">Serums</a><a href="shop.html?category=Moisturizers">Moisturizers</a><a href="shop.html?category=Sun%20Care">Sun Care</a><a href="shop.html?category=Masks">Masks</a></div>
         </div>
-        <div class="hero-badges">
-          <span class="hero-badge">✓ Clean Ingredients</span>
-          <span class="hero-badge">✓ Clinically Tested</span>
-          <span class="hero-badge">✓ Suitable for Sensitive Skin</span>
-        </div>
+        <a href="shop.html?category=Sets%20%26%20Kits">Routines</a>
+        <a href="about.html">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="hero-actions">
+        <button class="hero-cart" id="cartBtn" aria-label="Bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12.500h11.200L21.5 7H6"/><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/></svg><span class="cart-badge" id="cartBadge" data-pad="2">00</span></button>
+        <button class="hero-menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="dialog"><span></span><span></span></button>
       </div>
-      <div class="hero-image-frame"><img src="assets/images/hero-lineup4.jpg?v=1" alt="Minimalist skincare product lineup — pump bottle, dropper and cream jar on a white surface"></div>
+    </header>
+
+    <h1 class="hero-title">Skincare That Feels as<br>Good as It Looks.</h1>
+    <a class="hero-cta" href="shop.html"><span class="hero-cta-label">Shop Collection</span><span class="hero-cta-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10L10 2M3.5 2H10v6.5"/></svg></span></a>
+    <p class="hero-lead">Experience Clean, Botanical Skincare <br>Designed To Deeply Hydrate, Restore <br>Your Skin Barrier</p>
+
+    <svg class="hero-script" viewBox="0 0 1300 640" role="img" aria-label="pure hydration"><path d="M255 150C260 145 272.5 127 285 120C297.5 113 315 108.3 330 108C345 107.7 368.3 111.8 375 118C381.7 124.2 377.5 135.5 370 145C362.5 154.5 344.2 167.8 330 175C315.8 182.2 296.3 186.8 285 188C273.7 189.2 265.8 183 262 182M270 125C267.5 131.7 264.2 150 255 165C245.8 180 230 197.5 215 215C200 232.5 182.5 253.8 165 270C147.5 286.2 127.5 304.5 110 312C92.5 319.5 73.33 318.7 60 315C46.67 311.3 35 294.2 30 290M400 125C398.7 130 392 145 392 155C392 165 393.7 180.8 400 185C406.3 189.2 418.3 185.8 430 180C441.7 174.2 460 159.2 470 150C480 140.8 489.2 123.3 490 125C490.8 126.7 476.7 150 475 160C473.3 170 474.2 181.7 480 185C485.8 188.3 496.7 187.5 510 180C523.3 172.5 551.7 146.7 560 140M575 85C572.5 89.17 557.5 105 560 110C562.5 115 588.3 108.3 590 115C591.7 121.7 577.5 136.7 570 150C562.5 163.3 546.7 182.5 545 195C543.3 207.5 550.8 221.7 560 225C569.2 228.3 590 218.3 600 215C610 211.7 616.7 206.7 620 205M625 168C632.5 164.2 657.5 153.3 670 145C682.5 136.7 696.7 125.5 700 118C703.3 110.5 696.7 101.3 690 100C683.3 98.67 670 102.5 660 110C650 117.5 635.8 134.2 630 145C624.2 155.8 621.7 167.8 625 175C628.3 182.2 639.2 188 650 188C660.8 188 675.8 181.3 690 175C704.2 168.7 727.5 154.2 735 150M250 480C255 470 265 445 280 420C295 395 320 352.5 340 330C360 307.5 382.5 294.7 400 285C417.5 275.3 434.2 271.2 445 272C455.8 272.8 464.2 280.3 465 290C465.8 299.7 460.8 316.7 450 330C439.2 343.3 418.3 356.7 400 370C381.7 383.3 358.3 396.7 340 410C321.7 423.3 303 436.7 290 450C277 463.3 266.7 483.3 262 490M262 490C270 481.7 293.7 454.2 310 440C326.3 425.8 347.5 410 360 405C372.5 400 384.2 403.3 385 410C385.8 416.7 370.8 433.3 365 445C359.2 456.7 349.2 472.5 350 480C350.8 487.5 361.7 491.7 370 490C378.3 488.3 395 473.3 400 470M425 425C421.7 430.8 406.7 450 405 460C403.3 470 407.5 483.3 415 485C422.5 486.7 437.5 479.2 450 470C462.5 460.8 486.7 428.3 490 430C493.3 431.7 480 460.8 470 480C460 499.2 446.7 525 430 545C413.3 565 388.3 588.3 370 600C351.7 611.7 331.7 615.8 320 615C308.3 614.2 298.3 604.2 300 595C301.7 585.8 313.3 571.7 330 560C346.7 548.3 376.7 535 400 525C423.3 515 448.3 507.5 470 500C491.7 492.5 520 483.3 530 480M600 420C593.3 421.7 571.7 422.5 560 430C548.3 437.5 535 455 530 465C525 475 525 485.8 530 490C535 494.2 548.3 496.7 560 490C571.7 483.3 580 471.7 600 450C620 428.3 673.3 363.3 680 360C686.7 356.7 652.5 408.3 640 430C627.5 451.7 610 474.2 605 490C600 505.8 604.2 520 610 525C615.8 530 630 525.8 640 520C650 514.2 665 495 670 490M690 400C687.5 403.3 673.3 415 675 420C676.7 425 697.5 421.7 700 430C702.5 438.3 694.2 456.7 690 470C685.8 483.3 675 499.2 675 510C675 520.8 682.5 533.3 690 535C697.5 536.7 715 522.5 720 520M815 430C807.5 430.8 783.3 428.3 770 435C756.7 441.7 740 460 735 470C730 480 733.3 492.5 740 495C746.7 497.5 761.7 495 775 485C788.3 475 815.8 436.7 820 435C824.2 433.3 800.8 465.8 800 475C799.2 484.2 806.7 490.8 815 490C823.3 489.2 844.2 473.3 850 470M695 395C702.5 391.7 722.5 378.8 740 375C757.5 371.2 780 370.5 800 372C820 373.5 838.3 382 860 384C881.7 386 904.2 387.7 930 384C955.8 380.3 1001 365.7 1015 362M972 335C960.8 352.5 922 415.8 905 440C888 464.2 874.2 470.3 870 480C865.8 489.7 873.3 496.3 880 498C886.7 499.7 898.3 495.5 910 490C921.7 484.5 943.3 469.2 950 465M985 430C981.7 436.7 966.7 459.7 965 470C963.3 480.3 968.3 490.3 975 492C981.7 493.7 994.2 486.2 1005 480C1016 473.8 1034 459.2 1040 455M1000 400C1000 399.7 1002 398.3 1002 398M1080 430C1074 434.2 1052 445.8 1045 455C1038 464.2 1037 478.8 1040 485C1043 491.2 1056 494.5 1065 492C1074 489.5 1089 478.7 1095 470C1101 461.3 1102 446.7 1100 440C1098 433.3 1077 429.2 1080 430C1083 430.8 1113 442.5 1120 445M1150 430C1148 440 1138 486.7 1140 490C1142 493.3 1155 460.8 1165 450C1175 439.2 1190 429.2 1200 425C1210 420.8 1222 419.2 1225 425C1228 430.8 1215 448.8 1215 460C1215 471.2 1218 488.7 1225 492C1232 495.3 1254 482 1260 480"/></svg>
+
+    <article class="hero-card">
+      <a class="hero-card-window" href="product.html?id=radiance-serum" aria-label="View Radiance Serum"></a>
+      <h2><a href="product.html?id=radiance-serum">Radiance Serum</a></h2>
+      <p id="heroCardPrice">G$10,000</p>
+      <button class="hero-card-add" id="heroAddBtn" data-slug="radiance-serum" aria-label="Add Radiance Serum to bag"><svg viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" fill="none" aria-hidden="true"><path class="plus" d="M6 1.500v9M1.5 6h9"/><path class="tick" d="M2 6.300l2.8 2.800L10 3.3"/></svg></button>
+    </article>
+
+    <div class="hero-proof">
+      <div class="hero-faces" aria-hidden="true"><img src="assets/images/hero-customer-1.jpg" alt=""><img src="assets/images/hero-customer-2.jpg" alt=""><img src="assets/images/hero-customer-3.jpg" alt=""><img src="assets/images/hero-customer-4.jpg" alt=""></div>
+      <div>
+        <p class="hero-rating"><strong>4.5</strong><span role="img" aria-label="out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg></span></p>
+        <p class="hero-count">25k Satisfied Customers</p>
+      </div>
     </div>
   </div>
 </section>
@@ -170,11 +179,32 @@
     </div>
   </aside>
 </div>
+<!-- Menu drawer (hero menu button) -->
+<div class="drawer-overlay" id="menuOverlay" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="drawer-head">
+      <h3 id="menuTitle">Menu</h3>
+      <button class="drawer-close" id="menuClose" aria-label="Close">✕</button>
+    </div>
+    <nav class="hero-menu-links" aria-label="Menu">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="#bestsellers">Best Sellers</a>
+      <a href="#collections">Collections</a>
+      <a href="shop.html?category=Sets%20%26%20Kits">Routines</a>
+      <a href="about.html">About</a>
+      <a href="journal.html">Journal</a>
+      <a href="#contact">Contact</a>
+      <button id="searchBtn">Search</button>
+      <button id="accountBtn">Account</button>
+    </nav>
+  </aside>
+</div>
 <div class="body-overlay" id="bodyOverlay" hidden></div>
 
 <script src="products.js?v=4"></script>
-<script src="script.js?v=4"></script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="script.js?v=5"></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

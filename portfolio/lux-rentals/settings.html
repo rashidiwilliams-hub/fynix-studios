@@ -6,11 +6,11 @@
 <title>Settings — Lux Rentals</title>
 <meta name="description" content="Settings view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{document.documentElement.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -22,11 +22,11 @@
     <header class="topbar" id="topbarMount"></header>
 
     <main>
-      <div class="two-col">
-        <div>
-          <div class="card section-gap">
-            <div class="card-head"><h2>Account</h2></div>
-            <div class="card-body">
+      <div class="cols wide-left">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2>Account</h2></div>
+            <div>
               <div class="field-row">
                 <div class="field"><label for="stName">Display name</label><input id="stName" type="text" value="Ops Console"></div>
                 <div class="field"><label for="stRole">Role</label><input id="stRole" type="text" value="Fleet Manager"></div>
@@ -37,11 +37,11 @@
               </div>
               <button class="btn btn-primary" id="saveAccountBtn">Save Changes</button>
             </div>
-          </div>
+          </section>
 
-          <div class="card">
-            <div class="card-head"><h2>Notifications</h2></div>
-            <div class="card-body" style="padding-top:4px">
+          <section class="panel">
+            <div class="panel-head"><h2>Notifications</h2></div>
+            <div>
               <div class="checkbox-row">
                 <div><p>Return date reminders</p><span>Get notified 48 hours before a vehicle's return date.</span></div>
                 <label class="switch"><input type="checkbox" id="notifReturns" checked><span class="track"></span><span class="thumb"></span></label>
@@ -59,37 +59,38 @@
                 <label class="switch"><input type="checkbox" id="notifDigest" checked><span class="track"></span><span class="thumb"></span></label>
               </div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <div>
-          <div class="card section-gap">
-            <div class="card-head"><h2>Appearance</h2></div>
-            <div class="card-body">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2>Appearance</h2></div>
+            <div>
               <div class="checkbox-row">
                 <div><p>Dark mode</p><span>Switch between the dark and light console theme.</span></div>
                 <label class="switch"><input type="checkbox" id="darkModeSwitch"><span class="track"></span><span class="thumb"></span></label>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div class="card">
-            <div class="card-head"><h2>Studio Information</h2></div>
-            <div class="card-body">
+          <section class="panel">
+            <div class="panel-head"><h2>Studio Information</h2></div>
+            <div>
               <div class="fin-metric-row"><span class="label">Workspace</span><span class="value">Lux Rentals</span></div>
               <div class="fin-metric-row"><span class="label">Portfolio</span><span class="value">Fynix Studios</span></div>
               <div class="fin-metric-row"><span class="label">Support Phone</span><span class="value" id="siPhone"></span></div>
               <div class="fin-metric-row"><span class="label">Support Email</span><span class="value" id="siEmail"></span></div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
+    
     </main>
   </div>
 </div>
 
 <script src="data.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   renderChrome('settings', 'Account preferences, appearance, and studio information.');
@@ -105,6 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const mode = darkSwitch.checked ? 'dark' : 'light';
     localStorage.setItem(LS_THEME, mode);
     applyTheme(mode);
+  });
+
+  // Keep the switch in step with the top bar theme button
+  document.getElementById('themeToggleBtn').addEventListener('click', () => {
+    darkSwitch.checked = document.documentElement.getAttribute('data-theme') === 'dark';
   });
 
   // Load saved settings
@@ -135,11 +141,15 @@ document.addEventListener('DOMContentLoaded', () => {
     current.name = document.getElementById('stName').value;
     current.role = document.getElementById('stRole').value;
     localStorage.setItem(LS_SETTINGS, JSON.stringify(current));
+    const name = current.name || 'Ops Console';
+    document.querySelector('#userBtn b').textContent = document.querySelector('#userPopover .popover-head').textContent = name;
+    document.querySelector('#userBtn .face').textContent = initials(name);
+    document.querySelector('#userBtn small').textContent = current.role || 'Fleet Manager';
     showToast('Account details saved.');
   });
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=2" defer></script>
+<script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

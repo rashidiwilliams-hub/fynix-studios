@@ -40,7 +40,9 @@ function cartSubtotal() {
 }
 function formatMoney(n) { return `G$${Math.round(n).toLocaleString('en-US')}`; }
 function updateCartBadge() {
-  document.querySelectorAll('.cart-badge').forEach(b => b.textContent = cartCount());
+  document.querySelectorAll('.cart-badge').forEach(b => {
+    b.textContent = String(cartCount()).padStart(Number(b.dataset.pad) || 1, '0');
+  });
 }
 
 function starsHTML(rating) {
@@ -170,6 +172,7 @@ function initMobileNav() {
 document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
   initMobileNav();
+  initHero();
   initHomePage();
   initShopPage();
   initProductPage();
@@ -218,6 +221,26 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ---------- Home page ----------
+function initHero() {
+  const menuBtn = document.getElementById('menuBtn');
+  if (menuBtn) menuBtn.addEventListener('click', () => openOverlay('menuOverlay'));
+  document.getElementById('menuClose')?.addEventListener('click', closeAllOverlays);
+  document.querySelectorAll('.hero-menu-links a[href^="#"]').forEach(a => a.addEventListener('click', closeAllOverlays));
+
+  const addBtn = document.getElementById('heroAddBtn');
+  if (!addBtn) return;
+  const product = findProduct(addBtn.dataset.slug);
+  if (product) document.getElementById('heroCardPrice').textContent = formatMoney(product.price);
+  let timer;
+  addBtn.addEventListener('click', () => {
+    addToCart(addBtn.dataset.slug, 1);
+    showToast('Added to your bag');
+    addBtn.classList.add('added');
+    clearTimeout(timer);
+    timer = setTimeout(() => addBtn.classList.remove('added'), 1200);
+  });
+}
+
 function initHomePage() {
   const grid = document.getElementById('bestSellersGrid');
   if (!grid) return;
