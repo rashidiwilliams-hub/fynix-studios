@@ -2340,6 +2340,8 @@ body:not(.theme-dark) .fx-statbar { background: none; }
   .tp-featured-copy .fx-statbar { margin: 4px 0 18px; }
   .tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot { border-radius: 8px; }
 }
+@media (hover: none) { .tp-featured-copy .tp-featured-title a { display: inline-block; margin: -12px 0; padding: 12px 0; } }
+@media (max-width: 340px) { .tp-featured-copy .fx-statbar { gap: 8px; } .tp-featured-copy .fx-statbar small { font-size: 11px; letter-spacing: -0.02em; } }
 
 /* ================= PHASE 2: bundles, templates, closing CTA, footer ================= */
 

@@ -80,3 +80,9 @@ body.theme-dark .bd-card:not(.is-active) .bd-omi img { filter: invert(1); }
 @media (prefers-reduced-motion: reduce) {
   .bd-card, .bd-cta { transition: none; }
 }
+/* Portrait tablets: keep the intro text clear of the arrows */
+@media (min-width: 768px) and (max-width: 991px) { #our-packages .tp-portfolio-col-2-heading p { max-width: calc(100% - 150px); } }
+/* Touch screens: a finger-sized details link without changing the layout */
+@media (hover: none) { .bd-more { margin: -13px 0; padding: 13px 0; } }
+/* Smallest phones: labels stay on two lines */
+@media (max-width: 340px) { .bd-top { gap: 8px; } .bd-tag { font-size: 11px; letter-spacing: 0.02em; } .bd-more { font-size: 12px; } }
