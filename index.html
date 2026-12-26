@@ -94,7 +94,8 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/font/HelveticaNeueBlack.woff2" crossorigin />
     <link rel="shortcut icon" href="assets/images/favicon.png" />
     <link rel="stylesheet" href="assets/vendor/swiper/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="assets/css/style.css?v=224" />
+    <link rel="stylesheet" href="assets/css/style.css?v=225" />
+    <link rel="stylesheet" href="assets/css/showcase.css?v=1" />
   </head>
   <body class="theme-dark tp-themed">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -738,225 +739,128 @@
         </div>
       </section>
 
-      <!-- Portfolio section -->
-      <section class="tp-portfolio-col-2-ptb" id="portfolio">
-        <div
-          class="tp-about-me-bg"
-          style="
-            background-image: url(&quot;assets/images/about-me-bg.png&quot;);
-          "
-        ></div>
-        <div class="container">
-          <div class="tp-blog-heading tp-services-heading">
-            <span class="tp-breadcrumb-subtitle">Our Work</span>
-            <h2 class="tp-breadcrumb-title">Interactive Showcase</h2>
-            <div class="tp-portfolio-col-2-heading">
-              <p>
-                Explore working website and application concepts developed by
-                Fynix Studios. Each demonstration represents a different
-                industry, business requirement or digital experience, showing
-                what we can customize and build for your business.
-              </p>
+      <!-- Portfolio section: full-screen slider (showcase.css / showcase.js).
+           Flowspace is left out of the showcase; its demo is still in portfolio/flowspace. -->
+      <section class="sc" id="portfolio" aria-label="Interactive Showcase">
+        <div class="sc-stage">
+          <div class="sc-media" aria-hidden="true">
+            <img class="sc-bg" src="assets/images/showcase/nomad.webp" width="1800" height="827" loading="lazy" decoding="async" style="object-position: 60% 30%" alt="" />
+          </div>
+          <div class="sc-scrim" aria-hidden="true"></div>
+
+          <div class="sc-top">
+            <h2 class="sc-heading">Interactive Showcase</h2>
+            <div class="sc-tabs" role="group" aria-label="Choose a project">
+              <button type="button" class="sc-tab is-active">Nomad</button>
+              <button type="button" class="sc-tab">Nomad Skincare</button>
+              <button type="button" class="sc-tab">Sungrove</button>
+              <button type="button" class="sc-tab">Feastly</button>
+              <button type="button" class="sc-tab">Relentless Fitness</button>
+              <button type="button" class="sc-tab">Guyana Bites</button>
+              <button type="button" class="sc-tab">Lux Rentals</button>
+              <button type="button" class="sc-tab">Regent</button>
             </div>
           </div>
-        </div>
-        <div class="container container-1800">
-          <div class="tp-portfolio-grid">
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/nomad/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-nomad.jpg?v=snap3"
-                    alt="Nomad"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Unisex Streetwear Retailer</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/nomad/index.html">Nomad</a>
-                  </h3>
-                </div>
-              </div>
-            </div>
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/nomad-skincare/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-nomad-skincare.jpg?v=snap8"
-                    alt="Nomad Skincare"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Minimalist Skincare Brand</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/nomad-skincare/index.html"
-                      >Nomad Skincare</a
-                    >
-                  </h3>
-                </div>
-              </div>
-            </div>
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/sungrove/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-sungrove.jpg?v=snap2"
-                    alt="Sungrove"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Fruit Juice Brand</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/sungrove/index.html">Sungrove</a>
-                  </h3>
-                </div>
+
+          <div class="sc-main">
+            <div class="sc-copy">
+              <div class="sc-slides">
+              <article class="sc-slide is-active" data-src="assets/images/showcase/nomad.webp" data-pos="60% 30%" data-card-pos="56% 50%">
+                <p class="sc-kicker">Unisex Streetwear Retailer</p>
+                <h3 class="sc-title"><span>Nomad</span></h3>
+                <p class="sc-desc">An online clothing store with product pages, a blog and checkout.</p>
+                <a class="sc-open" href="portfolio/nomad/index.html">Open live demo<span class="sr-only">: Nomad</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/nomad-skincare.webp" data-pos="50% 30%" data-card-pos="45% 50%">
+                <p class="sc-kicker">Minimalist Skincare Brand</p>
+                <h3 class="sc-title"><span>Nomad</span> <span>Skincare</span></h3>
+                <p class="sc-desc">A skincare shop with product pages, a journal and checkout.</p>
+                <a class="sc-open" href="portfolio/nomad-skincare/index.html">Open live demo<span class="sr-only">: Nomad Skincare</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/sungrove.webp" data-pos="50% 40%" data-card-pos="32% 50%">
+                <p class="sc-kicker">Fruit Juice Brand</p>
+                <h3 class="sc-title"><span>Sungrove</span></h3>
+                <p class="sc-desc">A bold single-page brand site that puts every flavor up front.</p>
+                <a class="sc-open" href="portfolio/sungrove/index.html">Open live demo<span class="sr-only">: Sungrove</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/feastly.webp" data-pos="50% 50%" data-card-pos="47% 50%">
+                <p class="sc-kicker">Multi-Restaurant Ordering Platform</p>
+                <h3 class="sc-title"><span>Feastly</span></h3>
+                <p class="sc-desc">One place to order food from several Georgetown kitchens.</p>
+                <a class="sc-open" href="portfolio/feastly/index.html">Open live demo<span class="sr-only">: Feastly</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/relentless.webp" data-pos="50% 30%" data-card-pos="30% 50%">
+                <p class="sc-kicker">Gym &amp; Fitness Studio</p>
+                <h3 class="sc-title"><span>Relentless</span> <span>Fitness</span></h3>
+                <p class="sc-desc">A gym website with training programs, a gallery and checkout.</p>
+                <a class="sc-open" href="portfolio/relentless-fitness/index.html">Open live demo<span class="sr-only">: Relentless Fitness</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/guyana-bites.webp" data-pos="50% 45%" data-card-pos="20% 50%">
+                <p class="sc-kicker">Guyanese Food Journal</p>
+                <h3 class="sc-title"><span>Guyana</span> <span>Bites</span></h3>
+                <p class="sc-desc">A food blog with stories and articles about Guyanese cooking.</p>
+                <a class="sc-open" href="portfolio/guyana-bites/index.html">Open live demo<span class="sr-only">: Guyana Bites</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/lux-rentals.webp" data-pos="50% 60%" data-card-pos="50% 50%">
+                <p class="sc-kicker">Car Rental Fleet Dashboard</p>
+                <h3 class="sc-title"><span>Lux</span> <span>Rentals</span></h3>
+                <p class="sc-desc">Fleet, rentals, customers, maintenance and finances in one dashboard.</p>
+                <a class="sc-open" href="portfolio/lux-rentals/index.html">Open live demo<span class="sr-only">: Lux Rentals</span></a>
+              </article>
+              <article class="sc-slide" data-src="assets/images/showcase/regent.webp" data-pos="50% 25%" data-card-pos="72% 50%">
+                <p class="sc-kicker">Multi-Category Marketplace</p>
+                <h3 class="sc-title"><span>Regent</span></h3>
+                <p class="sc-desc">A marketplace where people can browse, buy and list items to sell.</p>
+                <a class="sc-open" href="portfolio/regent/index.html">Open live demo<span class="sr-only">: Regent</span></a>
+              </article>
               </div>
             </div>
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/feastly/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-feastly.jpg?v=snap13"
-                    alt="Feastly"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Multi-Restaurant Ordering Platform</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/feastly/index.html">Feastly</a>
-                  </h3>
-                </div>
-              </div>
+            <div class="sc-deck" role="group" aria-label="More projects">
+              <button type="button" class="sc-card" aria-label="Show Nomad" style="--slot: 7">
+                <img src="assets/images/showcase/nomad-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Unisex Streetwear Retailer</small><strong><span>Nomad</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Nomad Skincare" style="--slot: 0">
+                <img src="assets/images/showcase/nomad-skincare-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Minimalist Skincare Brand</small><strong><span>Nomad</span> <span>Skincare</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Sungrove" style="--slot: 1">
+                <img src="assets/images/showcase/sungrove-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Fruit Juice Brand</small><strong><span>Sungrove</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Feastly" style="--slot: 2">
+                <img src="assets/images/showcase/feastly-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Multi-Restaurant Ordering Platform</small><strong><span>Feastly</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Relentless Fitness" style="--slot: 3">
+                <img src="assets/images/showcase/relentless-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Gym &amp; Fitness Studio</small><strong><span>Relentless</span> <span>Fitness</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Guyana Bites" style="--slot: 4">
+                <img src="assets/images/showcase/guyana-bites-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Guyanese Food Journal</small><strong><span>Guyana</span> <span>Bites</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Lux Rentals" style="--slot: 5">
+                <img src="assets/images/showcase/lux-rentals-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Car Rental Fleet Dashboard</small><strong><span>Lux</span> <span>Rentals</span></strong></span>
+              </button>
+              <button type="button" class="sc-card" aria-label="Show Regent" style="--slot: 6">
+                <img src="assets/images/showcase/regent-card.webp" width="480" height="720" loading="lazy" decoding="async" alt="" />
+                <span class="sc-card-text"><small>Multi-Category Marketplace</small><strong><span>Regent</span></strong></span>
+              </button>
             </div>
-            <!-- Flowspace hidden from the showcase. Remove this comment wrapper to show it again.
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/flowspace/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-flowspace.jpg?v=snap9"
-                    alt="Flowspace"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Team Productivity Dashboard</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/flowspace/index.html">Flowspace</a>
-                  </h3>
-                </div>
-              </div>
-            </div>
-            -->
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/relentless-fitness/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-relentless.jpg?v=snap6"
-                    alt="Relentless Fitness"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Gym &amp; Fitness Studio</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/relentless-fitness/index.html"
-                      >Relentless Fitness</a
-                    >
-                  </h3>
-                </div>
-              </div>
-            </div>
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/guyana-bites/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-japan-blog.jpg?v=snap2"
-                    alt="Guyana Bites"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Guyanese Food Journal</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/guyana-bites/index.html">Guyana Bites</a>
-                  </h3>
-                </div>
-              </div>
-            </div>
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/lux-rentals/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-lux-rentals.jpg?v=snap6"
-                    alt="Lux Rentals"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Car Rental Fleet Dashboard</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/lux-rentals/index.html">Lux Rentals</a>
-                  </h3>
-                </div>
-              </div>
-            </div>
-            <div class="tp-portfolio-6-item">
-              <div class="tp-portfolio-6-item-thumb">
-                <a href="portfolio/regent/index.html"
-                  ><img
-                    width="1014"
-                    height="1200"
-                    loading="lazy"
-                    decoding="async"
-                    src="assets/images/portfolio-regent.jpg?v=snap8"
-                    alt="Regent"
-                /></a>
-              </div>
-              <div class="tp-portfolio-6-item-content">
-                <div class="tp-portfolio-6-item-content-hide">
-                  <span>Multi-Category Marketplace</span>
-                  <h3 class="tp-portfolio-6-item-title">
-                    <a href="portfolio/regent/index.html">Regent</a>
-                  </h3>
-                </div>
-              </div>
-            </div>
+          </div>
+
+          <div class="sc-controls">
+            <button type="button" class="sc-play" aria-label="Pause slideshow">
+              <svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor"/></svg>
+              <svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.5l8.5 5.5-8.5 5.5z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="sc-arrow sc-prev" aria-label="Previous project"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5L5.5 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="sc-arrow sc-next" aria-label="Next project"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3.5L12.5 9 7 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="sc-progress" aria-hidden="true"><i></i></div>
+            <div class="sc-count" aria-hidden="true">01</div>
+            <p class="sr-only sc-live" aria-live="polite"></p>
           </div>
         </div>
       </section>
@@ -1631,6 +1535,7 @@
     -->
     <script src="assets/js/hero-smoke.js?v=2"></script>
     <script src="assets/js/main.js?v=16"></script>
+    <script src="assets/js/showcase.js?v=1" defer></script>
     <script src="assets/js/side-nav.js?v=4" defer></script>
   <script src="assets/js/analytics.js?v=1" defer></script>
 </body>

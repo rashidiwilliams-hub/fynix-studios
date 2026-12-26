@@ -2316,14 +2316,6 @@ body:not(.theme-dark) .fx-statbar { background: none; }
 #our-packages .tp-package-card .tp-portfolio-6-item-thumb { border-radius: 16px; }
 .tp-package-badge { border-radius: 999px; }
 
-/* Templates: rounded thumbnails with the name and tag underneath */
-@media (min-width: 769px) { #portfolio .tp-portfolio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* nine pieces: an even 3 x 3 */
-#portfolio { padding-bottom: 0; } /* the bundles section below brings its own top space */
-#portfolio .tp-portfolio-6-item-thumb { border-radius: 20px; }
-#portfolio .tp-portfolio-6-item-content { position: static; max-width: none; margin-top: 14px; overflow: visible; }
-#portfolio .tp-portfolio-6-item-content-hide { display: flex; flex-direction: column-reverse; gap: 2px; }
-#portfolio .tp-portfolio-6-item-content span { display: block; margin: 0; padding: 0; background: none; font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--tp-text-2); }
-#portfolio .tp-portfolio-6-item-title { padding: 0; background: none; font-size: 20px; letter-spacing: -0.01em; color: var(--tp-heading-primary); }
 
 /* Closing call-to-action: original white card (dark in light theme), with the pill button */
 .tp-footer-cta .fx-pill { margin-top: 8px; background: var(--cta-fg); color: var(--cta-bg); }
@@ -2736,12 +2728,6 @@ body:not(.theme-dark) #our-packages { --pk-panel: rgba(0, 0, 0, 0.04); --pk-shad
   .tp-package-feature-body .tp-package-price strong { font-size: 28px; }
   .tp-package-terms { font-size: 12px; line-height: 1.45; }
 
-  /* Portfolio: two-column grid of real screenshots */
-  #portfolio .tp-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-  #portfolio .tp-portfolio-6-item-thumb { border-radius: 10px; }
-  #portfolio .tp-portfolio-6-item-content { margin-top: 8px; }
-  #portfolio .tp-portfolio-6-item-title { font-size: 15px; line-height: 1.2; }
-  #portfolio .tp-portfolio-6-item-content span { font-size: 11px; line-height: 1.25; }
 
   /* How it works */
   .hiw-wrap { margin-bottom: 16px; }
