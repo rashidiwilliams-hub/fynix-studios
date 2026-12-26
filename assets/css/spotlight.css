@@ -1,11 +1,11 @@
-/* Client spotlight (Caribbean Chemicals): white text card, two site tiles under it, one tall site tile beside them. */
+/* Client spotlight (Caribbean Chemicals): white text card, two site tiles under it, two large site tiles stacked beside them. */
 .cw-grid {
   display: grid; gap: 12px;
-  grid-template: "copy copy home" auto "cat guides home" minmax(clamp(260px, 21vw, 400px), 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  grid-template: "copy copy features" auto "map guides features" minmax(clamp(340px, 29vw, 580px), 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
 }
 .cw-copy { grid-area: copy; }
-.cw-home { grid-area: home; }
-.cw-cat { grid-area: cat; }
+.cw-features { grid-area: features; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: inherit; min-width: 0; }
+.cw-map { grid-area: map; }
 .cw-guides { grid-area: guides; }
 
 /* The cards stay light in both themes, so they carry their own dark text colours */
@@ -42,12 +42,15 @@ body:not(.theme-dark) .cw-copy, body:not(.theme-dark) .cw-tile { background: #ef
 .cw-tile:focus-visible, .cw-live:focus-visible { outline: 2px solid #ff5a26; outline-offset: 3px; }
 
 @media (max-width: 1199px) {
-  .cw-grid { grid-template: "copy copy" auto "home home" auto "cat guides" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .cw-grid { grid-template: "copy copy" auto "features features" auto "map guides" auto / minmax(0, 1fr) minmax(0, 1fr); }
   .cw-shot { flex: none; aspect-ratio: 1 / 1; }
-  .cw-home .cw-shot { aspect-ratio: 1650 / 1500; }
+  .cw-features { grid-template: auto / repeat(2, minmax(0, 1fr)); }
+  .cw-feature .cw-shot { aspect-ratio: 16 / 10; }
 }
 @media (max-width: 767px) {
   .cw-grid { gap: 10px; }
+  .cw-features { grid-template: auto auto / minmax(0, 1fr); }
+  .cw-map .cw-shot, .cw-guides .cw-shot { aspect-ratio: 9 / 10; }
   .cw-copy, .cw-tile, .cw-shot { border-radius: 22px; }
   .cw-copy { padding: 20px 18px 22px; }
   .cw-top { margin-bottom: 18px; }
