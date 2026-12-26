@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
-<body>
-
+<body class="sell">
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="top-bar">
   <div class="marquee">
     <span>Free Shipping Over G$13,000</span>
@@ -22,77 +22,49 @@
   </div>
   <a class="club-link" href="index.html#athleteClub">Rewards Club</a>
 </div>
-
 <header class="site-header">
   <div class="header-inner">
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="Main">
       <div class="has-dropdown">
-        <a href="index.html#ladiesPicks">Shop <span data-icon="chevDown"></span></a>
-        <div class="nav-dropdown">
-          <a href="index.html#prime" data-category="Prime">Electronics</a>
-          <a href="index.html#hybrid" data-category="Hybrid">Home &amp; Living</a>
-          <a href="index.html#clean" data-category="Clean">Fashion</a>
-          <a href="index.html#latestDrops" data-category="Aura">Toys &amp; Games</a>
-          <a href="index.html#ladiesPicks" data-category="Accessories">Accessories</a>
-        </div>
+        <a href="index.html#shop">Shop <span data-icon="chevDown"></span></a>
+        <div class="nav-dropdown"><a href="index.html#shop-electronics" data-category="electronics">Electronics</a><a href="index.html#shop-home" data-category="home">Home &amp; Living</a><a href="index.html#shop-fashion" data-category="fashion">Fashion</a><a href="index.html#shop-toys" data-category="toys">Toys &amp; Games</a><a href="index.html#shop-accessories" data-category="accessories">Accessories</a><a href="index.html#shop-beauty" data-category="beauty">Beauty</a><a href="index.html#shop-kitchen" data-category="kitchen">Kitchen</a></div>
       </div>
-      <a href="sell.html">Sell On Regent</a>
-      <a href="index.html#hybrid">Accessories <span data-icon="chevDown"></span></a>
-      <a href="index.html#hybrid">New Arrivals</a>
+      <a href="index.html#deals">Deals</a>
+      <a href="index.html#justListed">Just Listed</a>
+      <a class="nav-sell" href="sell.html">Sell On Regent</a>
     </nav>
-    <a class="logo" href="index.html">regent</a>
+    <a class="logo" href="index.html" aria-label="Regent home">regent</a>
     <div class="header-actions">
-      <div class="region-toggle"><span>EN</span><span>GY</span></div>
       <button aria-label="Search" id="searchBtn" data-icon="search"></button>
       <button aria-label="Account" id="accountBtn" data-icon="person"></button>
       <button aria-label="Wishlist" id="wishlistBtn" data-icon="heart"><span class="wishlist-badge" id="wishlistBadge" hidden>0</span></button>
       <button class="cart-btn" aria-label="Cart" id="cartBtn" data-icon="bag"><span class="cart-badge" id="cartBadge">0</span></button>
+      <a class="btn btn-gold header-sell" href="sell.html">Sell an item</a>
     </div>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>
-
-<div class="breadcrumb">
-  <a href="index.html">Home</a> <span>/</span> <span>Sell On Regent</span>
-</div>
-
-<section class="section sell-hero">
-  <div class="container" style="max-width:640px;">
-    <p class="eyebrow">Sell On Regent</p>
-    <h1>Turn What You Don't Use Into Cash</h1>
-    <p>List an item in minutes, ship it with a prepaid label, and get paid — no listing fees, ever. Try the demo below to see how easy it is.</p>
+<main id="main">
+<section class="sell-hero">
+  <div class="sell-hero-copy">
+    <h1>Turn what you don't use into cash</h1>
+    <p>List it in minutes, ship it with a prepaid label, and get paid. No listing fees, ever.</p>
+    <a href="#listItem" class="btn btn-dark">List an item</a>
+  </div>
+  <div class="sell-hero-art" aria-hidden="true">
+    <div class="sold a"><img src="assets/images/cut/console.webp" alt=""><span>Sold <b>G$27,500</b></span></div>
+    <div class="sold b"><img src="assets/images/cut/accent-chair.webp" alt=""><span>Sold <b>G$28,600</b></span></div>
+    <div class="sold c"><img src="assets/images/cut/camo-bag.webp" alt=""><span>Sold <b>G$5,850</b></span></div>
   </div>
 </section>
-
-<section class="section grey">
-  <div class="container">
-    <div class="sell-steps">
-      <div class="sell-step">
-        <div class="sell-step-num">1</div>
-        <h3>List It</h3>
-        <p>Add photos, a title, and a price. It's free to list and takes less than five minutes.</p>
-      </div>
-      <div class="sell-step">
-        <div class="sell-step-num">2</div>
-        <h3>Ship It</h3>
-        <p>Once it sells, print a prepaid label or drop it off at a Regent Hub near you.</p>
-      </div>
-      <div class="sell-step">
-        <div class="sell-step-num">3</div>
-        <h3>Get Paid</h3>
-        <p>Funds land in your account within 3 business days of the buyer receiving their item.</p>
-      </div>
-    </div>
-  </div>
+<section class="sell-steps" aria-label="How selling works">
+  <div class="sell-step"><b>1</b><h2>List it</h2><p>Add photos, a title, and a price. It's free and takes less than five minutes.</p></div>
+  <div class="sell-step"><b>2</b><h2>Ship it</h2><p>Once it sells, print a prepaid label or drop it off at a Regent Hub near you.</p></div>
+  <div class="sell-step"><b>3</b><h2>Get paid</h2><p>Funds land in your account within 3 business days of the buyer receiving their item.</p></div>
 </section>
-
-<section class="section">
-  <div class="container">
-    <div class="section-head" style="justify-content:center; text-align:center; flex-direction:column;">
-      <p class="eyebrow">Try It Out</p>
-      <h2>List An Item (Demo)</h2>
-    </div>
-    <div class="sell-demo-grid">
+<section class="sell-demo" id="listItem">
+  <div class="head"><h2>List an item</h2><p>Try the demo. Your listing builds itself as you type.</p></div>
+  <div class="sell-demo-grid">
     <div class="sell-demo-card">
       <div class="sell-stepper" id="sellStepper">
         <div class="sell-stepper-dot active" data-step-dot="1">1</div>
@@ -108,7 +80,7 @@
         <div class="sell-panel active" data-step-panel="1">
           <h3>1. Item Details</h3>
           <div class="form-field">
-            <label>Category</label>
+            <label for="sellCategory">Category</label>
             <select id="sellCategory" required>
               <option value="">Select a category</option>
               <option>Electronics</option>
@@ -119,11 +91,11 @@
             </select>
           </div>
           <div class="form-field">
-            <label>Title</label>
+            <label for="sellTitle">Title</label>
             <input type="text" id="sellTitle" placeholder="e.g. Wireless Headphones">
           </div>
           <div class="form-field">
-            <label>Description</label>
+            <label for="sellDescription">Description</label>
             <textarea id="sellDescription" placeholder="Describe the condition, features, and why buyers will love it."></textarea>
           </div>
         </div>
@@ -131,11 +103,11 @@
         <div class="sell-panel" data-step-panel="2">
           <h3>2. Price &amp; Photos</h3>
           <div class="form-field">
-            <label>Price (G$)</label>
+            <label for="sellPrice">Price (G$)</label>
             <input type="number" id="sellPrice" placeholder="e.g. 15000" min="0">
           </div>
           <div class="form-field">
-            <label>Condition</label>
+            <label for="sellCondition">Condition</label>
             <select id="sellCondition" required>
               <option value="">Select condition</option>
               <option>New</option>
@@ -146,7 +118,7 @@
           </div>
           <div class="form-field">
             <label>Photos</label>
-            <div class="sell-upload">Tap to add photos (demo — no upload happens)</div>
+            <label class="sell-upload" for="sellPhoto"><span id="sellUploadText">Tap to add a photo</span><small>Demo: it stays on your device</small></label><input type="file" id="sellPhoto" accept="image/*" class="sr-only">
           </div>
         </div>
 
@@ -160,7 +132,7 @@
             </div>
           </div>
           <div class="form-field">
-            <label>Pickup / Drop-off Address</label>
+            <label for="sellAddress">Pickup / Drop-off Address</label>
             <input type="text" id="sellAddress" placeholder="e.g. 12 Camp Street, Georgetown">
           </div>
         </div>
@@ -186,14 +158,14 @@
                 <p class="price" id="previewPrice">G$0</p>
               </div>
             </div>
-            <a href="index.html" class="btn btn-dark">Back To Homepage</a>
+            <a href="index.html" class="btn btn-blue">Back To Homepage</a>
           </div>
         </div>
 
         <p class="form-error" id="sellError" hidden>Please fill in the required fields before continuing.</p>
         <div class="sell-nav" id="sellNav">
-          <button type="button" class="btn" id="sellBackBtn" style="border:1px solid var(--line);" hidden>Back</button>
-          <button type="button" class="btn btn-dark" id="sellNextBtn">Continue</button>
+          <button type="button" class="btn btn-line-dark" id="sellBackBtn" hidden>Back</button>
+          <button type="button" class="btn btn-blue" id="sellNextBtn">Continue</button>
         </div>
       </form>
     </div>
@@ -202,9 +174,9 @@
       <span class="sell-preview-badge">Live Preview</span>
       <div class="sell-preview-photo">
         <span class="pdp-category-tag" id="previewCategoryTag" hidden></span>
-        <span id="previewPhotoHint">Photos you add will appear here</span>
+        <span id="previewPhotoHint">Your photo will appear here</span><img id="previewPhoto" alt="Your item" hidden>
       </div>
-      <div class="pdp-info" style="padding-top:1.2rem;">
+      <div class="pdp-info">
         <h2 id="previewLiveTitle">Your Item Title</h2>
         <div class="pdp-meta">
           <span class="stars">★★★★★</span>
@@ -216,15 +188,20 @@
           <span class="sell-preview-chip" id="previewLiveCondition" hidden></span>
           <span class="sell-preview-chip" id="previewLiveShipping" hidden></span>
         </div>
-        <button type="button" class="btn btn-dark w-full" disabled>Add To Cart</button>
+        <button type="button" class="btn btn-blue w-full" disabled>Add To Cart</button>
       </div>
     </div>
     </div>
-  </div>
+  
 </section>
+</main>
 
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="footer-grid">
+    <div class="footer-lead">
+      <p>Buy it. Love it.<br>Sell it on.</p>
+      <div class="footer-cta"><a href="index.html#shop" class="btn btn-gold">Shop now</a><a href="sell.html" class="btn btn-line">Start selling</a></div>
+    </div>
     <div>
       <h4>Help</h4>
       <a href="#" data-info="contact">Customer Service / FAQ</a>
@@ -234,30 +211,28 @@
       <a href="#" data-info="cancel">Cancel An Order</a>
     </div>
     <div>
-      <h4>About Us</h4>
+      <h4>About</h4>
       <a href="#" data-info="about">About Us</a>
       <a href="#" data-info="sustainability">Sustainability &amp; Responsibility</a>
-    </div>
-    <div>
-      <h4>Information</h4>
       <a href="#" data-info="terms">Terms &amp; Conditions</a>
       <a href="#" data-info="privacy">Privacy Policy</a>
       <a href="#" data-info="cookies">Cookie Policy</a>
     </div>
-    <div class="footer-logo-col">
-      <span class="logo">regent</span>
+    <div>
+      <h4>Follow</h4>
       <div class="footer-social">
-        <a href="#" data-icon="logoIg" aria-label="Instagram"></a>
-        <a href="#" data-icon="logoFb" aria-label="Facebook"></a>
-        <a href="#" data-icon="logoPin" aria-label="Pinterest"></a>
-        <a href="#" data-icon="logoYt" aria-label="YouTube"></a>
+        <a href="#" data-info="social-ig" data-icon="logoIg" aria-label="Instagram"></a>
+        <a href="#" data-info="social-f" data-icon="logoFb" aria-label="Facebook"></a>
+        <a href="#" data-info="social-p" data-icon="logoPin" aria-label="Pinterest"></a>
+        <a href="#" data-info="social-yt" data-icon="logoYt" aria-label="YouTube"></a>
       </div>
     </div>
   </div>
+  <div class="footer-word" aria-hidden="true">regent</div>
   <div class="footer-bottom">© 2026 Fynix Studios. All Rights Reserved.</div>
 </footer>
 
-<button class="chat-fab" aria-label="Chat with us" data-icon="chat"></button>
+<button class="chat-fab" aria-label="Chat with us" data-icon="chat" data-info="contact"></button>
 
 <!-- Cart drawer -->
 <div class="drawer-overlay" id="cartOverlay" hidden>
@@ -267,10 +242,10 @@
       <button class="drawer-close" id="cartClose" data-icon="close" aria-label="Close"></button>
     </div>
     <div class="cart-items" id="cartItems"></div>
-    <p class="no-results" id="cartEmptyMsg" hidden>Your cart is empty. Browse Top Picks to add something.</p>
+    <p class="no-results" id="cartEmptyMsg" hidden>Your cart is empty. Browse the shop to add something.</p>
     <div class="drawer-foot" id="cartFoot">
       <div class="cart-line"><span>Subtotal</span><span id="cartSubtotal">G$0</span></div>
-      <a href="index.html#ladiesPicks" class="btn btn-dark w-full">Checkout</a>
+      <button type="button" class="btn btn-blue w-full" data-info="checkout">Checkout</button>
     </div>
   </aside>
 </div>
@@ -326,8 +301,8 @@
 
 <div class="body-overlay" id="bodyOverlay"></div>
 
-<script src="products.js"></script>
-<script src="script.js?v=7"></script>
+<script src="products.js?v=2"></script>
+<script src="script.js?v=10"></script>
 <script>
 (function () {
   const steps = ['1', '2', '3', '4', 'success'];
@@ -427,6 +402,20 @@
     errorEl.hidden = true;
     current--;
     showStep(current);
+  });
+
+  // Photo preview: read locally, never uploaded
+  const photoInput = document.getElementById('sellPhoto');
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(file);
+    const img = document.getElementById('previewPhoto');
+    img.src = url;
+    img.hidden = false;
+    document.getElementById('previewPhotoHint').hidden = true;
+    document.getElementById('sellUploadText').textContent = file.name;
+    document.querySelector('.sell-listing-preview .thumb').style.backgroundImage = `url("${url}")`;
   });
 
   showStep(current);

@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Regent — Shop Top-Quality Products Online</title>
+<title>Regent — Buy &amp; Sell Anything in Guyana</title>
 <meta name="description" content="Home page of Regent, a buy-and-sell marketplace for Guyana. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="../../assets/images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
-<body>
-
+<body class="home">
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="top-bar">
   <div class="marquee">
     <span>Free Shipping Over G$13,000</span>
@@ -22,494 +22,172 @@
   </div>
   <a class="club-link" href="#athleteClub">Rewards Club</a>
 </div>
-
-<section class="hero">
-  <header class="site-header">
-    <div class="header-inner">
-      <nav class="main-nav" id="mainNav">
-        <div class="has-dropdown">
-          <a href="#ladiesPicks">Shop <span data-icon="chevDown"></span></a>
-          <div class="nav-dropdown">
-            <a href="#prime" data-category="Prime">Electronics</a>
-            <a href="#hybrid" data-category="Hybrid">Home &amp; Living</a>
-            <a href="#clean" data-category="Clean">Fashion</a>
-            <a href="#latestDrops" data-category="Aura">Toys &amp; Games</a>
-            <a href="#ladiesPicks" data-category="Accessories">Accessories</a>
-          </div>
-        </div>
-        <a href="sell.html">Sell On Regent</a>
-        <div class="has-dropdown">
-          <a href="#ladiesPicks">Accessories <span data-icon="chevDown"></span></a>
-          <div class="nav-dropdown">
-            <a href="product.html?id=sunglasses-uv400">Sunglasses</a>
-            <a href="product.html?id=pearl-cutlery-set">Cutlery Sets</a>
-            <a href="product.html?id=running-shoes">Running Shoes</a>
-          </div>
-        </div>
-        <a href="#hybrid">New Arrivals</a>
-      </nav>
-      <a class="logo" href="index.html">regent</a>
-      <div class="header-actions">
-        <div class="region-toggle"><span>EN</span><span>GY</span></div>
-        <button aria-label="Search" id="searchBtn" data-icon="search"></button>
-        <button aria-label="Account" id="accountBtn" data-icon="person"></button>
-        <button aria-label="Wishlist" id="wishlistBtn" data-icon="heart"><span class="wishlist-badge" id="wishlistBadge" hidden>0</span></button>
-        <button class="cart-btn" aria-label="Cart" id="cartBtn" data-icon="bag"><span class="cart-badge">0</span></button>
+<header class="site-header">
+  <div class="header-inner">
+    <nav class="main-nav" id="mainNav" aria-label="Main">
+      <div class="has-dropdown">
+        <a href="#shop">Shop <span data-icon="chevDown"></span></a>
+        <div class="nav-dropdown"><a href="#shop-electronics" data-category="electronics">Electronics</a><a href="#shop-home" data-category="home">Home &amp; Living</a><a href="#shop-fashion" data-category="fashion">Fashion</a><a href="#shop-toys" data-category="toys">Toys &amp; Games</a><a href="#shop-accessories" data-category="accessories">Accessories</a><a href="#shop-beauty" data-category="beauty">Beauty</a><a href="#shop-kitchen" data-category="kitchen">Kitchen</a></div>
       </div>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a href="#deals">Deals</a>
+      <a href="#justListed">Just Listed</a>
+      <a class="nav-sell" href="sell.html">Sell On Regent</a>
+    </nav>
+    <a class="logo" href="index.html" aria-label="Regent home">regent</a>
+    <div class="header-actions">
+      <button aria-label="Search" id="searchBtn" data-icon="search"></button>
+      <button aria-label="Account" id="accountBtn" data-icon="person"></button>
+      <button aria-label="Wishlist" id="wishlistBtn" data-icon="heart"><span class="wishlist-badge" id="wishlistBadge" hidden>0</span></button>
+      <button class="cart-btn" aria-label="Cart" id="cartBtn" data-icon="bag"><span class="cart-badge" id="cartBadge">0</span></button>
+      <a class="btn btn-gold header-sell" href="sell.html">Sell an item</a>
     </div>
-  </header>
-
-  <div class="hero-media">
-    <img loading="eager" decoding="async" src="assets/images/hero.jpg" alt="Two people wearing VR headsets reaching toward the air">
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
-  <div class="hero-copy">
-    <p class="eyebrow">Guyana's Buy &amp; Sell Marketplace</p>
-    <h1><span>Shop Smart.</span> <span class="hero-accent">Sell Bold.</span></h1>
-    <p class="hero-sub">Tech, home and fashion at prices that make sense. Got something to sell? List it today.</p>
-    <a href="#ladiesPicks" class="btn btn-dark hero-cta">Shop Now</a>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="heroTitle">
+  <h1 class="sr-only" id="heroTitle">Shop smart. Sell bold.</h1>
+  <div class="hero-half hero-buy">
+    <p class="hero-word" aria-hidden="true"><span>Shop</span><span>Smart.</span></p>
+    <div class="hero-foot">
+      <p>Tech, home and fashion at prices that make sense.</p>
+      <a href="#shop" class="btn btn-white">Shop now <span data-icon="chevRight"></span></a>
+    </div>
+  </div>
+  <div class="hero-half hero-sell">
+    <p class="hero-word" aria-hidden="true"><span>Sell</span><span>Bold.</span></p>
+    <div class="hero-foot">
+      <p>Got something to sell? List it free in five minutes.</p>
+      <a href="sell.html" class="btn btn-dark">Start selling <span data-icon="chevRight"></span></a>
+    </div>
+  </div>
+  <img class="hero-model" src="assets/images/cut/model-hero.webp" alt="Woman in a striped tie-front blouse, hands in her hair" fetchpriority="high">
+  <a class="float f-headphones" href="product.html?id=wireless-headphones"><img src="assets/images/cut/headset.webp" alt="Wireless Headphones"><span class="float-tag"><b>Wireless Headphones</b>G$11,700</span></a>
+  <a class="float f-sneakers" href="product.html?id=running-shoes"><img src="assets/images/cut/sneaker-pair.webp" alt="Running Shoes"><span class="float-tag"><b>Running Shoes</b>G$8,710</span></a>
+  <a class="float f-chair" href="product.html?id=rattan-accent-chair"><img src="assets/images/cut/accent-chair.webp" alt="Accent Chair"><span class="float-tag"><b>Accent Chair</b>Sold in 2 days</span></a>
+  <a class="float f-backpack" href="product.html?id=leather-backpack"><img src="assets/images/cut/rucksack.webp" alt="Leather Backpack"><span class="float-tag"><b>Leather Backpack</b>Listed today</span></a>
+</section>
+
+<section class="cats" aria-labelledby="catsTitle">
+  <div class="head">
+    <h2 id="catsTitle">Find your thing</h2>
+    <p>Seven categories, one marketplace. Everything ships across Guyana.</p>
+  </div>
+  <div class="bento">
+    <a class="tile t-fashion" href="#shop-fashion" data-category="fashion"><span class="tile-name">Fashion</span><img class="a" src="assets/images/cut/crew-model.webp" alt="" loading="lazy"></a>
+    <a class="tile t-electronics" href="#shop-electronics" data-category="electronics"><span class="tile-name">Electronics</span><img class="a" src="assets/images/cut/console.webp" alt="" loading="lazy"><img class="b" src="assets/images/cut/phone-set.webp" alt="" loading="lazy"><img class="c" src="assets/images/cut/headset.webp" alt="" loading="lazy"></a>
+    <a class="tile t-accessories" href="#shop-accessories" data-category="accessories"><span class="tile-name">Accessories</span><img class="a" src="assets/images/cut/rucksack.webp" alt="" loading="lazy"><img class="b" src="assets/images/cut/shades.webp" alt="" loading="lazy"><img class="c" src="assets/images/cut/podium-shades.webp" alt="" loading="lazy"></a>
+    <a class="tile t-toys" href="#shop-toys" data-category="toys"><span class="tile-name">Toys &amp; Games</span><img class="a" src="assets/images/cut/figure.webp" alt="" loading="lazy"><img class="b" src="assets/images/cut/plush-grey.webp" alt="" loading="lazy"><img class="c" src="assets/images/cut/plush-pink.webp" alt="" loading="lazy"></a>
+    <a class="tile t-beauty" href="#shop-beauty" data-category="beauty"><span class="tile-name">Beauty</span><img class="a" src="assets/images/cut/makeup.webp" alt="" loading="lazy"></a>
+    <a class="tile t-home" href="#shop-home" data-category="home"><span class="tile-name">Home &amp; Living</span><img class="a" src="assets/images/cut/tub-chairs.webp" alt="" loading="lazy"><img class="b" src="assets/images/cut/accent-chair.webp" alt="" loading="lazy"><img class="c" src="assets/images/cut/lounge-chair.webp" alt="" loading="lazy"></a>
+    <a class="tile t-kitchen" href="#shop-kitchen" data-category="kitchen"><span class="tile-name">Kitchen</span><img class="photo" src="assets/images/cutlery1.jpg" alt="" loading="lazy"></a>
   </div>
 </section>
 
-<div class="promo-strip">
-  <span>Get the latest updates on new products and exclusive offers.</span>
-  <a href="#athleteClub">Join Now <span data-icon="chevRight"></span></a>
-</div>
+<section class="shop" id="shop" aria-labelledby="shopTitle">
+  <div class="head">
+    <h2 id="shopTitle">Top picks</h2>
+    <p id="shopCount" aria-live="polite"></p>
+  </div>
+  <div class="chips" id="shopFilters" role="group" aria-label="Filter products">
+    <button type="button" data-filter="best">Best Sellers</button>
+    <button type="button" data-filter="sale">On Sale</button>
+    <button type="button" data-filter="electronics">Electronics</button><button type="button" data-filter="home">Home &amp; Living</button><button type="button" data-filter="fashion">Fashion</button><button type="button" data-filter="toys">Toys &amp; Games</button><button type="button" data-filter="accessories">Accessories</button><button type="button" data-filter="beauty">Beauty</button><button type="button" data-filter="kitchen">Kitchen</button>
+    <button type="button" data-filter="all">Everything</button>
+  </div>
+  <div class="product-grid" id="shopGrid"></div>
+  <div class="shop-more"><button type="button" class="btn btn-line-dark" id="shopMore" hidden>Show more</button></div>
+</section>
 
-<section class="section" id="ladiesPicks">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Top Rated</p>
-        <h2>Top Picks</h2>
-      </div>
-      <div class="section-head-actions">
-        <a href="#hybrid" class="btn btn-dark">View All</a>
-        <div class="carousel-arrows" data-target="#topPicksGrid">
-          <button data-dir="prev" aria-label="Previous" data-icon="chevLeft"></button>
-          <button data-dir="next" aria-label="Next" data-icon="chevRight"></button>
-        </div>
-      </div>
+<section class="deals" id="deals" aria-labelledby="dealsTitle">
+  <div class="deals-copy">
+    <h2 id="dealsTitle">Weekend<br>markdowns</h2>
+    <p>Prices go back up on Sunday at midnight.</p>
+    <div class="countdown" id="countdown" role="timer" aria-label="Time left on weekend markdowns">
+      <div><b data-cd="d">0</b><span>Days</span></div><div><b data-cd="h">00</b><span>Hours</span></div><div><b data-cd="m">00</b><span>Min</span></div><div><b data-cd="s">00</b><span>Sec</span></div>
     </div>
-    <div class="tab-toggle" data-tabgroup="picks">
-      <button class="active" data-tab="ladies">Best Sellers</button>
-      <button data-tab="men">On Sale</button>
-    </div>
-    <div class="product-grid" id="topPicksGrid" data-panelgroup="picks">
-      <div data-panel="ladies" style="display:contents;">
-        <article class="product-card" data-slug="gaming-console-x">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="eager" decoding="async" src="assets/images/product-gaming3.jpg" alt="White gaming console standing upright next to a wireless controller"></div>
-          <h3>Next-Gen Gaming Console</h3>
-          <p class="price">G$39,000</p>
-          <p class="availability">Available in 512GB</p>
-        </article>
-        <article class="product-card" data-slug="smartphone-128gb">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="eager" decoding="async" src="assets/images/product-smartphone-2.jpg" alt="Smartphone on stand product photo"></div>
-          <h3>Smartphone 128GB</h3>
-          <p class="price">G$91,000</p>
-          <p class="availability">Available in 128GB</p>
-        </article>
-        <article class="product-card" data-slug="smart-watch-pro">
-          <div class="card-img"><span class="tag">New</span><img loading="lazy" decoding="async" src="assets/images/hero-smartwatch.jpg" alt="Smartwatch with black display, angled product shot"></div>
-          <h3>Smart Watch Pro</h3>
-          <p class="price">G$16,900</p>
-          <p class="availability">Available in 44mm</p>
-        </article>
-        <article class="product-card" data-slug="everyday-makeup-set">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/makeup-2.jpg" alt="Makeup set product photo"></div>
-          <h3>Everyday Makeup Set</h3>
-          <p class="price">G$4,550</p>
-          <p class="availability">Available in 3-Piece Set</p>
-        </article>
-      </div>
-      <div data-panel="men" hidden style="display:contents;">
-        <article class="product-card" data-slug="smart-tv-55">
-          <div class="card-img"><span class="tag sale">25% Off</span><img loading="lazy" decoding="async" src="assets/images/tv1.jpg" alt="Large flat-screen TV on a white media console"></div>
-          <h3>55" 4K Smart TV</h3>
-          <p class="price"><span class="was">G$78,000</span><span class="now">G$58,500</span></p>
-          <p class="availability">Available in 55 in</p>
-        </article>
-        <article class="product-card" data-slug="wireless-headphones">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/product-headphones-2.jpg" alt="Premium wireless over-ear headphones product photo"></div>
-          <h3>Wireless Headphones</h3>
-          <p class="price">G$11,700</p>
-          <p class="availability">Available in Over-Ear</p>
-        </article>
-        <article class="product-card" data-slug="leather-backpack">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/product-backpack-2.jpg" alt="Leather-trimmed backpack product photo"></div>
-          <h3>Leather Backpack</h3>
-          <p class="price">G$7,800</p>
-          <p class="availability">Available in One Size</p>
-        </article>
-        <article class="product-card" data-slug="pearl-cutlery-set">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/cutlery3.jpg" alt="Cutlery set with pearl-style handles in a gift box"></div>
-          <h3>Pearl-Handle Cutlery Set</h3>
-          <p class="price">G$5,850</p>
-          <p class="availability">Available in 4-Piece Set</p>
-        </article>
-      </div>
-    </div>
+    <a href="#shop-sale" data-category="sale" class="btn btn-gold">Shop the sale</a>
+  </div>
+  <div class="deals-grid" id="dealsGrid"></div>
+</section>
+
+<section class="sellband" id="sellOnRegent" aria-labelledby="sellTitle">
+  <div class="sellband-copy">
+    <h2 id="sellTitle">Turn what you don't use into cash</h2>
+    <p>List an item in minutes, ship it with a prepaid label, and get paid fast. No listing fees, ever.</p>
+    <dl class="sell-stats">
+      <div><dt>Listing fees</dt><dd>G$0</dd></div>
+      <div><dt>Average payout</dt><dd>3 Days</dd></div>
+      <div><dt>Active sellers</dt><dd>12,000+</dd></div>
+    </dl>
+    <a href="sell.html" class="btn btn-dark">Start selling</a>
+  </div>
+  <div class="sellband-photo">
+    <img loading="lazy" decoding="async" src="assets/images/hero.jpg" alt="Two people in white trying out VR headsets">
+    <span class="sticker s1">Free pickup available</span>
+    <span class="sticker s2">Ships in 24 hrs</span>
+    <blockquote>
+      <p>"I listed my old VR headset on a Tuesday and it sold by Friday. The payout hit my account three days later."</p>
+      <cite>Aliyah P., Regent seller</cite>
+    </blockquote>
   </div>
 </section>
 
-<section class="section grey" id="prime">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Trending</p>
-        <h2>Electronics</h2>
-      </div>
-      <div class="section-head-actions">
-        <a href="#prime" class="btn btn-dark">View All</a>
-      </div>
-    </div>
-    <div class="product-grid">
-      <article class="product-card" data-slug="smart-security-camera">
-        <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/product-home-security1.jpg" alt="White dome security camera mounted on a tiled wall"></div>
-        <h3>Smart Security Camera</h3>
-        <p class="price">G$7,150</p>
-        <p class="availability">Available in One Size</p>
-      </article>
-      <article class="product-card" data-slug="wireless-headphones">
-        <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/product-headphones-3.jpg" alt="Premium wireless over-ear headphones product photo" style="object-position:50% 65%;"></div>
-        <h3>Wireless Headphones</h3>
-        <p class="price">G$11,700</p>
-        <p class="availability">Available in Over-Ear</p>
-      </article>
-      <article class="product-card" data-slug="camera-drone">
-        <div class="card-img"><span class="tag">New</span><img loading="lazy" decoding="async" src="assets/images/product-drone1.jpg" alt="Camera drone flying against a cloudy sky with mountains below"></div>
-        <h3>4K Camera Drone</h3>
-        <p class="price">G$32,500</p>
-        <p class="availability">Available in One Size</p>
-      </article>
-      <article class="product-card" data-slug="gaming-console-x">
-        <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/product-gaming2.jpg" alt="White gaming console standing upright next to a wireless controller"></div>
-        <h3>Next-Gen Gaming Console</h3>
-        <p class="price">G$39,000</p>
-        <p class="availability">Available in 512GB</p>
-      </article>
-    </div>
+<section class="listed" id="justListed" aria-labelledby="listedTitle">
+  <div class="head">
+    <h2 id="listedTitle">Just listed near you</h2>
+    <div class="carousel-arrows" data-target="#listedGrid"><button data-dir="prev" aria-label="Previous" data-icon="chevLeft"></button><button data-dir="next" aria-label="Next" data-icon="chevRight"></button></div>
   </div>
-  <div class="split-banner banner-prime">
-    <img loading="lazy" decoding="async" src="assets/images/banner-electronics-neon.jpg" alt="Gaming headset glowing in blue and pink neon light next to a laptop">
-    <div class="banner-copy"><a href="#prime" class="btn btn-white">Shop Electronics</a></div>
+  <div class="rail" id="listedGrid" tabindex="0" aria-label="Recently listed items"></div>
+</section>
+
+<section class="spot" aria-labelledby="spotTitle">
+  <div class="spot-art"><img src="assets/images/cut/rucksack.webp" alt="Blue canvas backpack with tan leather straps" loading="lazy"></div>
+  <div class="spot-copy">
+    <h2 id="spotTitle">The bag everyone is saving</h2>
+    <p>A padded 15" laptop sleeve, water-resistant canvas, and enough pockets to carry a full day of essentials.</p>
+    <ul><li>15" laptop sleeve</li><li>Water-resistant</li><li>Rain cover included</li></ul>
+    <div class="spot-buy" data-slug="leather-backpack"><strong>G$7,800</strong><button type="button" class="btn btn-gold" data-quickadd="leather-backpack">Add to cart</button><a href="product.html?id=leather-backpack" class="btn btn-line">See details</a></div>
   </div>
 </section>
 
-<section class="section" id="hybrid">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Trending</p>
-        <h2>Home &amp; Living</h2>
-      </div>
-      <div class="section-head-actions">
-        <a href="#hybrid" class="btn btn-dark">View All</a>
-        <div class="carousel-arrows" data-target="#hybridGrid">
-          <button data-dir="prev" aria-label="Previous" data-icon="chevLeft"></button>
-          <button data-dir="next" aria-label="Next" data-icon="chevRight"></button>
-        </div>
-      </div>
-    </div>
-    <div class="product-grid" id="hybridGrid">
-      <article class="product-card" data-slug="accent-chair">
-        <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/chair-2.jpg" alt="Modern upholstered accent chair product photo"></div>
-        <h3>Modern Accent Chair</h3>
-        <p class="price">G$24,700</p>
-        <p class="availability">Available in One Size</p>
-      </article>
-      <article class="product-card" data-slug="throw-pillow-set">
-        <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/pillow1.jpg" alt="Patterned decorative pillows displayed on a shelf"></div>
-        <h3>Decorative Throw Pillow Set</h3>
-        <p class="price">G$5,200</p>
-        <p class="availability">Available in Set of 4</p>
-      </article>
-      <article class="product-card" data-slug="smart-tv-55">
-        <div class="card-img"><span class="tag sale">25% Off</span><img loading="lazy" decoding="async" src="assets/images/tv1.jpg" alt="Large flat-screen TV on a white media console"></div>
-        <h3>55" 4K Smart TV</h3>
-        <p class="price"><span class="was">G$78,000</span><span class="now">G$58,500</span></p>
-        <p class="availability">Available in 55 in</p>
-      </article>
-      <article class="product-card" data-slug="rattan-accent-chair">
-        <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/pexels-q-w-763920162-33724903.jpg" alt="Rattan-back accent chair with a white cushion in a living room"></div>
-        <h3>Rattan Accent Chair</h3>
-        <p class="price">G$28,600</p>
-        <p class="availability">Available in One Size</p>
-      </article>
-    </div>
+<section class="room" aria-labelledby="roomTitle">
+  <div class="scrunch-media ba-slider" id="baSlider">
+    <img class="ba-img ba-after" loading="lazy" decoding="async" src="assets/images/room-furnished.jpg" alt="Furnished modern living room with mounted TV">
+    <img class="ba-img ba-before" loading="lazy" decoding="async" src="assets/images/room-empty.jpg" alt="Empty unfurnished room" id="baBefore">
+    <span class="ba-label ba-label-before">Before</span>
+    <span class="ba-label ba-label-after">After</span>
+    <div class="ba-handle" id="baHandle" role="slider" tabindex="0" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="ba-handle-arrows">&#10094;&#10095;</span></div>
   </div>
-  <div class="split-banner banner-hybrid">
-    <img loading="lazy" decoding="async" src="assets/images/banner-home-bright.jpg" alt="Bright living room with a purple sofa, green curtains and indoor plants">
-    <span class="big-word">HOME CO.</span>
-    <div class="banner-copy"><a href="#hybrid" class="btn btn-white">Shop Home &amp; Living</a></div>
+  <div class="room-card">
+    <h2 id="roomTitle">Empty room? Sorted.</h2>
+    <p>From smart TVs to accent chairs, furnish the whole space in one order.</p>
+    <a href="#shop-home" data-category="home" class="btn btn-blue">Shop home</a>
   </div>
 </section>
 
-<section class="section grey" id="clean">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Trending</p>
-        <h2>Fashion</h2>
-      </div>
-      <div class="section-head-actions">
-        <a href="#clean" class="btn btn-dark">View All</a>
-        <div class="carousel-arrows" data-target="#cleanGrid">
-          <button data-dir="prev" aria-label="Previous" data-icon="chevLeft"></button>
-          <button data-dir="next" aria-label="Next" data-icon="chevRight"></button>
-        </div>
-      </div>
-    </div>
-    <div class="product-grid" id="cleanGrid">
-      <article class="product-card" data-slug="leather-backpack">
-        <div class="card-img"><span class="tag">New</span><img loading="lazy" decoding="async" src="assets/images/product-backpack-2.jpg" alt="Leather-trimmed backpack product photo"></div>
-        <h3>Leather Backpack</h3>
-        <p class="price">G$7,800</p>
-        <p class="availability">Available in One Size</p>
-      </article>
-      <article class="product-card" data-slug="plaid-oversized-shirt">
-        <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/pexels-mauricio-casas-454804780-20095342.jpg" alt="Model wearing an oversized brown and cream plaid shirt"></div>
-        <h3>Oversized Plaid Shirt</h3>
-        <p class="price">G$4,550</p>
-        <p class="availability">Available in 4 sizes</p>
-      </article>
-      <article class="product-card" data-slug="striped-tie-top">
-        <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/pexels-lara-chara-24037705-7665700.jpg" alt="Model wearing a striped tie-front blouse with denim shorts"></div>
-        <h3>Striped Tie-Front Blouse</h3>
-        <p class="price">G$3,640</p>
-        <p class="availability">Available in 4 sizes</p>
-      </article>
-      <article class="product-card" data-slug="oversized-crewneck">
-        <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/modest-relaxed-healthy-afro-american-woman-has-tender-toothy-smile-enjoys-lovely-day-expresses-positive-emotions.jpg" alt="Woman smiling in an oversized beige crewneck sweatshirt"></div>
-        <h3>Oversized Crewneck Sweatshirt</h3>
-        <p class="price">G$3,900</p>
-        <p class="availability">Available in 6 sizes</p>
-      </article>
-    </div>
+<section class="club" id="athleteClub" aria-labelledby="clubTitle">
+  <div class="club-copy">
+    <h2 id="clubTitle">Join the Rewards Club</h2>
+    <p>Exclusive offers and 10% off your first order.</p>
+    <form id="clubForm" class="club-form">
+      <label class="sr-only" for="clubEmail">Email address</label>
+      <input id="clubEmail" type="email" required placeholder="you@example.com" autocomplete="email">
+      <button class="btn btn-gold" type="submit">Join now</button>
+    </form>
+    <p class="club-done" id="clubDone" hidden>You're in. Use code <b>REGENT10</b> on your first order (demo).</p>
   </div>
-  <div class="split-banner banner-clean">
-    <img loading="lazy" decoding="async" src="assets/images/banner-fashion-pink.jpg" alt="Model in a pink blazer and black top posing against a green train carriage">
-    <span class="mark-r">R</span>
-    <div class="banner-copy"><a href="#clean" class="btn btn-white">Shop Fashion</a></div>
-  </div>
+  <img src="assets/images/cut/sneaker-pair.webp" alt="" class="club-a" loading="lazy"><img src="assets/images/cut/pink-watch.webp" alt="" class="club-b" loading="lazy">
 </section>
-
-<section class="section" id="athleteClub">
-  <div class="athlete-marquee">
-    <div class="athlete-marquee-track">
-      <div class="athlete-copy-slide">
-        <div class="athlete-copy">
-          <h2>Join The Rewards Club</h2>
-          <p>Sign up for the Rewards Club and get exclusive offers &amp; a 10% off code on your first order!</p>
-          <a href="#" class="btn btn-dark">Join Now</a>
-        </div>
-      </div>
-      <figure><img loading="lazy" decoding="async" src="assets/images/pexels-mauricio-casas-454804780-20095342.jpg" alt="Model wearing an oversized brown and cream plaid shirt"></figure>
-      <figure><img loading="lazy" decoding="async" src="assets/images/category-home-living.jpg" alt="Home & Living"></figure>
-      <figure><img loading="lazy" decoding="async" src="assets/images/category-toys.jpg" alt="Toys & Games"></figure>
-      <figure><img loading="lazy" decoding="async" src="assets/images/hero.jpg" alt="Two people wearing VR headsets reaching toward the air"></figure>
-      <figure><img loading="lazy" decoding="async" src="assets/images/hero-smartwatch.jpg" alt="Smartwatch with black display, angled product shot"></figure>
-      <figure><img loading="lazy" decoding="async" src="assets/images/product-headphones.jpg" alt="Black over-ear wireless headphones on a white background"></figure>
-      <div class="athlete-copy-slide" aria-hidden="true">
-        <div class="athlete-copy">
-          <h2>Join The Rewards Club</h2>
-          <p>Sign up for the Rewards Club and get exclusive offers &amp; a 10% off code on your first order!</p>
-          <a href="#" class="btn btn-dark" tabindex="-1">Join Now</a>
-        </div>
-      </div>
-      <figure aria-hidden="true"><img loading="lazy" decoding="async" src="assets/images/pexels-mauricio-casas-454804780-20095342.jpg" alt=""></figure>
-      <figure aria-hidden="true"><img loading="lazy" decoding="async" src="assets/images/category-home-living.jpg" alt=""></figure>
-      <figure aria-hidden="true"><img loading="lazy" decoding="async" src="assets/images/category-toys.jpg" alt=""></figure>
-      <figure aria-hidden="true"><img loading="lazy" decoding="async" src="assets/images/hero.jpg" alt=""></figure>
-      <figure aria-hidden="true"><img loading="lazy" decoding="async" src="assets/images/hero-smartwatch.jpg" alt=""></figure>
-      <figure aria-hidden="true"><img loading="lazy" decoding="async" src="assets/images/product-headphones.jpg" alt=""></figure>
-    </div>
-  </div>
-</section>
-
-<section class="aura-banner">
-  <img loading="lazy" decoding="async" src="assets/images/banner-sale-pink.jpg" alt="Black paper shopping bags scattered on a hot pink background">
-  <div class="aura-copy">
-    <p class="lead"><strong>Super Sale Up To 50% Off!</strong> On selected items. Shop now before the deal ends.</p>
-    <a href="#ladiesPicks" class="btn btn-white">Shop The Sale</a>
-  </div>
-</section>
-
-<section class="section" id="latestDrops">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">New Arrivals</p>
-        <h2>Latest Drops</h2>
-      </div>
-      <div class="carousel-arrows" data-target="#dropsGrid">
-        <button data-dir="prev" aria-label="Previous" data-icon="chevLeft"></button>
-        <button data-dir="next" aria-label="Next" data-icon="chevRight"></button>
-      </div>
-    </div>
-    <div class="tab-underline" data-tabgroup="drops">
-      <button class="active" data-tab="hybrid">Home &amp; Living</button>
-      <button data-tab="aura">Toys &amp; Games</button>
-      <button data-tab="clean">Fashion</button>
-    </div>
-    <div class="product-grid" id="dropsGrid" data-panelgroup="drops">
-      <div data-panel="hybrid" style="display:contents;">
-        <article class="product-card" data-slug="rattan-accent-chair">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/pexels-curtis-adams-1694007-36777527.jpg" alt="Rattan-back accent chair with a white cushion in a living room"></div>
-          <h3>Rattan Accent Chair</h3>
-          <p class="price">G$28,600</p>
-          <p class="availability">Available in One Size</p>
-        </article>
-        <article class="product-card" data-slug="accent-chair">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/category-home-living.jpg" alt="Modern upholstered accent chair product photo"></div>
-          <h3>Modern Accent Chair</h3>
-          <p class="price">G$24,700</p>
-          <p class="availability">Available in One Size</p>
-        </article>
-        <article class="product-card" data-slug="smart-tv-55">
-          <div class="card-img"><span class="tag sale">25% Off</span><img loading="lazy" decoding="async" src="assets/images/tv2.jpg" alt="Large flat-screen TV on a white media console"></div>
-          <h3>55" 4K Smart TV</h3>
-          <p class="price"><span class="was">G$78,000</span><span class="now">G$58,500</span></p>
-          <p class="availability">Available in 55 in</p>
-        </article>
-        <article class="product-card" data-slug="throw-pillow-set">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/pillow2.jpg" alt="Patterned decorative pillows displayed on a shelf"></div>
-          <h3>Decorative Throw Pillow Set</h3>
-          <p class="price">G$5,200</p>
-          <p class="availability">Available in Set of 4</p>
-        </article>
-      </div>
-      <div data-panel="aura" hidden style="display:contents;">
-        <article class="product-card" data-slug="plush-teddy-bear">
-          <div class="card-img"><span class="tag">New</span><img loading="lazy" decoding="async" src="assets/images/teddy-2.jpg" alt="Plush teddy bear product photo"></div>
-          <h3>Plush Teddy Bear</h3>
-          <p class="price">G$3,250</p>
-          <p class="availability">Available in 14 in</p>
-        </article>
-        <article class="product-card" data-slug="rc-rock-crawler">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/rc-car2.jpg" alt="Black remote-control rock crawler truck on grass"></div>
-          <h3>RC Rock Crawler Truck</h3>
-          <p class="price">G$5,850</p>
-          <p class="availability">Available in 1:18 Scale</p>
-        </article>
-        <article class="product-card" data-slug="wooden-number-blocks">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/pexels-duc-anh-nguyen-63701176-8289844.jpg" alt="Colorful wooden number blocks arranged on a table"></div>
-          <h3>Wooden Number Blocks Set</h3>
-          <p class="price">G$2,600</p>
-          <p class="availability">Available in 12-Piece Set</p>
-        </article>
-        <article class="product-card" data-slug="collectible-action-figure">
-          <div class="card-img"><img loading="lazy" decoding="async" src="assets/images/pexels-grigore-scar-2153317134-38250875.jpg" alt="Fully articulated action figure in blue and orange armor posed on a wooden surface"></div>
-          <h3>Collectible Action Figure</h3>
-          <p class="price">G$3,250</p>
-          <p class="availability">Available in 6 in</p>
-        </article>
-      </div>
-      <div data-panel="clean" hidden style="display:contents;">
-        <article class="product-card" data-slug="leather-backpack">
-          <div class="card-img"><span class="tag">New</span><img loading="lazy" decoding="async" src="assets/images/product-backpack.jpg" alt="Leather-trimmed backpack product photo"></div>
-          <h3>Leather Backpack</h3>
-          <p class="price">G$7,800</p>
-          <p class="availability">Available in One Size</p>
-        </article>
-        <article class="product-card" data-slug="plaid-oversized-shirt">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/pexels-lara-chara-24037705-7665700.jpg" alt="Model wearing an oversized brown and cream plaid shirt" style="object-position:65% 35%;"></div>
-          <h3>Oversized Plaid Shirt</h3>
-          <p class="price">G$4,550</p>
-          <p class="availability">Available in 4 sizes</p>
-        </article>
-        <article class="product-card" data-slug="striped-tie-top">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/pexels-mauricio-casas-454804780-20095342.jpg" alt="Model wearing a striped tie-front blouse with denim shorts" style="object-position:50% 25%;"></div>
-          <h3>Striped Tie-Front Blouse</h3>
-          <p class="price">G$3,640</p>
-          <p class="availability">Available in 4 sizes</p>
-        </article>
-        <article class="product-card" data-slug="oversized-crewneck">
-          <div class="card-img"><span class="tag">Bestseller</span><img loading="lazy" decoding="async" src="assets/images/pexels-mauricio-casas-454804780-20095342.jpg" alt="Woman smiling in an oversized beige crewneck sweatshirt"></div>
-          <h3>Oversized Crewneck Sweatshirt</h3>
-          <p class="price">G$3,900</p>
-          <p class="availability">Available in 6 sizes</p>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container scrunch-section">
-    <div class="scrunch-copy">
-      <h2>Home / Tech</h2>
-      <p>Whatever the room, whatever the device — we've got it covered, from smart TVs to accent chairs.</p>
-      <a href="#ladiesPicks" class="btn btn-dark">Shop Now</a>
-    </div>
-    <div class="scrunch-media ba-slider" id="baSlider">
-      <img class="ba-img ba-after" loading="lazy" decoding="async" src="assets/images/room-furnished.jpg" alt="Furnished modern living room with mounted TV">
-      <img class="ba-img ba-before" loading="lazy" decoding="async" src="assets/images/room-empty.jpg" alt="Empty unfurnished room" id="baBefore">
-      <span class="ba-label ba-label-before">Before</span>
-      <span class="ba-label ba-label-after">After</span>
-      <div class="ba-handle" id="baHandle"><span class="ba-handle-arrows">&#10094;&#10095;</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="section grey">
-  <div class="container">
-    <h2 class="collections-head">Our <b>Most Hyped</b> Collections</h2>
-    <div class="collections-grid">
-      <a class="collection-tile" href="#hybrid">
-        <img loading="lazy" decoding="async" src="assets/images/category-home-living.jpg" alt="Home & Living">
-        <span class="tile-label">Home &amp; Living <sup>4</sup></span>
-      </a>
-      <a class="collection-tile" href="#latestDrops">
-        <img loading="lazy" decoding="async" src="assets/images/category-toys.jpg" alt="Toys & Games">
-        <span class="tile-label">Toys &amp; Games <sup>4</sup></span>
-      </a>
-      <a class="collection-tile" href="#clean">
-        <img loading="lazy" decoding="async" src="assets/images/product-backpack.jpg" alt="Fashion">
-        <span class="tile-label">Fashion <sup>4</sup></span>
-      </a>
-      <a class="collection-tile" href="#prime">
-        <img loading="lazy" decoding="async" src="assets/images/product-headphones.jpg" alt="Electronics">
-        <span class="tile-label">Electronics <sup>6</sup></span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="sellOnRegent">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Marketplace</p>
-        <h2>Sell On Regent</h2>
-      </div>
-    </div>
-    <div class="sell-promo-grid">
-      <div class="sell-promo-copy">
-        <h3>Turn What You Don't Use Into Cash</h3>
-        <p>List an item in minutes, ship it with a prepaid label, and get paid fast — no listing fees, ever.</p>
-        <div class="sell-promo-stats">
-          <div><strong>G$0</strong><span>Listing Fees</span></div>
-          <div><strong>3 Days</strong><span>Average Payout</span></div>
-          <div><strong>12,000+</strong><span>Active Sellers</span></div>
-        </div>
-        <a href="sell.html" class="btn btn-dark">Start Selling</a>
-        <blockquote class="sell-quote">
-          <p>"I listed my old camera on a Tuesday and it sold by Friday. The payout hit my account three days later — easier than I expected."</p>
-          <cite>Aliyah P., Regent Seller</cite>
-        </blockquote>
-      </div>
-      <div class="sell-promo-photo">
-        <img loading="lazy" decoding="async" src="assets/images/sell-on-regent.jpg" alt="Two sellers writing shipping labels on packages to send to buyers">
-        <span class="sell-badge sell-badge-1">Free Pickup Available</span>
-        <span class="sell-badge sell-badge-2">Ships In 24 Hrs</span>
-      </div>
-    </div>
-  </div>
-</section>
+</main>
 
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="footer-grid">
+    <div class="footer-lead">
+      <p>Buy it. Love it.<br>Sell it on.</p>
+      <div class="footer-cta"><a href="#shop" class="btn btn-gold">Shop now</a><a href="sell.html" class="btn btn-line">Start selling</a></div>
+    </div>
     <div>
       <h4>Help</h4>
       <a href="#" data-info="contact">Customer Service / FAQ</a>
@@ -519,30 +197,28 @@
       <a href="#" data-info="cancel">Cancel An Order</a>
     </div>
     <div>
-      <h4>About Us</h4>
+      <h4>About</h4>
       <a href="#" data-info="about">About Us</a>
       <a href="#" data-info="sustainability">Sustainability &amp; Responsibility</a>
-    </div>
-    <div>
-      <h4>Information</h4>
       <a href="#" data-info="terms">Terms &amp; Conditions</a>
       <a href="#" data-info="privacy">Privacy Policy</a>
       <a href="#" data-info="cookies">Cookie Policy</a>
     </div>
-    <div class="footer-logo-col">
-      <span class="logo">regent</span>
+    <div>
+      <h4>Follow</h4>
       <div class="footer-social">
-        <a href="#" data-icon="logoIg" aria-label="Instagram"></a>
-        <a href="#" data-icon="logoFb" aria-label="Facebook"></a>
-        <a href="#" data-icon="logoPin" aria-label="Pinterest"></a>
-        <a href="#" data-icon="logoYt" aria-label="YouTube"></a>
+        <a href="#" data-info="social-ig" data-icon="logoIg" aria-label="Instagram"></a>
+        <a href="#" data-info="social-f" data-icon="logoFb" aria-label="Facebook"></a>
+        <a href="#" data-info="social-p" data-icon="logoPin" aria-label="Pinterest"></a>
+        <a href="#" data-info="social-yt" data-icon="logoYt" aria-label="YouTube"></a>
       </div>
     </div>
   </div>
+  <div class="footer-word" aria-hidden="true">regent</div>
   <div class="footer-bottom">© 2026 Fynix Studios. All Rights Reserved.</div>
 </footer>
 
-<button class="chat-fab" aria-label="Chat with us" data-icon="chat"></button>
+<button class="chat-fab" aria-label="Chat with us" data-icon="chat" data-info="contact"></button>
 
 <!-- Cart drawer -->
 <div class="drawer-overlay" id="cartOverlay" hidden>
@@ -552,10 +228,10 @@
       <button class="drawer-close" id="cartClose" data-icon="close" aria-label="Close"></button>
     </div>
     <div class="cart-items" id="cartItems"></div>
-    <p class="no-results" id="cartEmptyMsg" hidden>Your cart is empty. Browse Top Picks to add something.</p>
+    <p class="no-results" id="cartEmptyMsg" hidden>Your cart is empty. Browse the shop to add something.</p>
     <div class="drawer-foot" id="cartFoot">
       <div class="cart-line"><span>Subtotal</span><span id="cartSubtotal">G$0</span></div>
-      <a href="#ladiesPicks" class="btn btn-dark w-full">Checkout</a>
+      <button type="button" class="btn btn-blue w-full" data-info="checkout">Checkout</button>
     </div>
   </aside>
 </div>
@@ -611,8 +287,8 @@
 
 <div class="body-overlay" id="bodyOverlay"></div>
 
-<script src="products.js"></script>
-<script src="script.js?v=7"></script>
+<script src="products.js?v=2"></script>
+<script src="script.js?v=10"></script>
 <script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>

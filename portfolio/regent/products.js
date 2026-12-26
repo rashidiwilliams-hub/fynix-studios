@@ -224,3 +224,39 @@ const PRODUCTS = [
 ];
 
 function findProduct(slug) { return PRODUCTS.find(p => p.slug === slug); }
+
+// ---------- Marketplace details: who is selling, where, and in what condition ----------
+const LISTINGS = {
+  'smart-watch-pro': ['Keisha Tech', 4.9, 'Georgetown', 'New'],
+  'wireless-headphones': ['Andre M.', 4.8, 'Linden', 'Like New', '12 min ago'],
+  'smartphone-128gb': ['Keisha Tech', 4.9, 'Georgetown', 'New'],
+  'camera-drone': ['Ravi S.', 4.7, 'New Amsterdam', 'Like New', '25 min ago'],
+  'smart-security-camera': ['SafeHome GY', 4.8, 'Diamond', 'New'],
+  'gaming-console-x': ['Level Up Games', 4.9, 'Georgetown', 'New'],
+  'accent-chair': ['Casa Bourda', 4.8, 'Georgetown', 'New'],
+  'smart-tv-55': ['Keisha Tech', 4.9, 'Georgetown', 'New'],
+  'throw-pillow-set': ['Casa Bourda', 4.8, 'Georgetown', 'New'],
+  'rattan-accent-chair': ['Shondell P.', 5.0, 'Bartica', 'Good', '1 hr ago'],
+  'leather-backpack': ['Trail & Town', 4.9, 'Lethem', 'New'],
+  'plaid-oversized-shirt': ['Thread Again', 4.7, 'Linden', 'Like New', '2 hrs ago'],
+  'striped-tie-top': ['Thread Again', 4.7, 'Linden', 'New'],
+  'oversized-crewneck': ['Thread Again', 4.7, 'Linden', 'New'],
+  'plush-teddy-bear': ['Little Ones GY', 4.9, 'Anna Regina', 'New'],
+  'rc-rock-crawler': ['Devin K.', 4.6, 'Rose Hall', 'Good', '3 hrs ago'],
+  'wooden-number-blocks': ['Little Ones GY', 4.9, 'Anna Regina', 'New'],
+  'collectible-action-figure': ['Marcus D.', 4.8, 'Georgetown', 'Like New', '4 hrs ago'],
+  'sunglasses-uv400': ['Trail & Town', 4.9, 'Lethem', 'New'],
+  'pearl-cutlery-set': ['Shondell P.', 5.0, 'Bartica', 'Like New', '5 hrs ago'],
+  'running-shoes': ['Fast Lane Kicks', 4.8, 'Georgetown', 'New'],
+  'everyday-makeup-set': ['Glow by Tricia', 4.9, 'Diamond', 'New'],
+  'countertop-microwave': ['Ravi S.', 4.7, 'New Amsterdam', 'Good', 'Yesterday'],
+  'stainless-cookware-set': ['Casa Bourda', 4.8, 'Georgetown', 'New']
+};
+PRODUCTS.forEach(p => {
+  const [seller, sellerRating, area, condition, listed] = LISTINGS[p.slug];
+  Object.assign(p, { seller, sellerRating, area, condition, listed: listed || null });
+});
+
+// Weekend markdowns, alongside the TV
+const MARKDOWNS = { 'wireless-headphones': 9360, 'pearl-cutlery-set': 4390, 'camera-drone': 24375 };
+Object.entries(MARKDOWNS).forEach(([slug, sale]) => { findProduct(slug).salePrice = sale; });

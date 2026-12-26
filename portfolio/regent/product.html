@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
-<body>
-
+<body class="product">
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="top-bar">
   <div class="marquee">
     <span>Free Shipping Over G$13,000</span>
@@ -22,47 +22,40 @@
   </div>
   <a class="club-link" href="index.html#athleteClub">Rewards Club</a>
 </div>
-
 <header class="site-header">
   <div class="header-inner">
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="Main">
       <div class="has-dropdown">
-        <a href="index.html#ladiesPicks">Shop <span data-icon="chevDown"></span></a>
-        <div class="nav-dropdown">
-          <a href="index.html#prime" data-category="Prime">Electronics</a>
-          <a href="index.html#hybrid" data-category="Hybrid">Home &amp; Living</a>
-          <a href="index.html#clean" data-category="Clean">Fashion</a>
-          <a href="index.html#latestDrops" data-category="Aura">Toys &amp; Games</a>
-          <a href="index.html#ladiesPicks" data-category="Accessories">Accessories</a>
-        </div>
+        <a href="index.html#shop">Shop <span data-icon="chevDown"></span></a>
+        <div class="nav-dropdown"><a href="index.html#shop-electronics" data-category="electronics">Electronics</a><a href="index.html#shop-home" data-category="home">Home &amp; Living</a><a href="index.html#shop-fashion" data-category="fashion">Fashion</a><a href="index.html#shop-toys" data-category="toys">Toys &amp; Games</a><a href="index.html#shop-accessories" data-category="accessories">Accessories</a><a href="index.html#shop-beauty" data-category="beauty">Beauty</a><a href="index.html#shop-kitchen" data-category="kitchen">Kitchen</a></div>
       </div>
-      <a href="sell.html">Sell On Regent</a>
-      <a href="index.html#hybrid">Accessories <span data-icon="chevDown"></span></a>
-      <a href="index.html#hybrid">New Arrivals</a>
+      <a href="index.html#deals">Deals</a>
+      <a href="index.html#justListed">Just Listed</a>
+      <a class="nav-sell" href="sell.html">Sell On Regent</a>
     </nav>
-    <a class="logo" href="index.html">regent</a>
+    <a class="logo" href="index.html" aria-label="Regent home">regent</a>
     <div class="header-actions">
-      <div class="region-toggle"><span>EN</span><span>GY</span></div>
       <button aria-label="Search" id="searchBtn" data-icon="search"></button>
       <button aria-label="Account" id="accountBtn" data-icon="person"></button>
       <button aria-label="Wishlist" id="wishlistBtn" data-icon="heart"><span class="wishlist-badge" id="wishlistBadge" hidden>0</span></button>
       <button class="cart-btn" aria-label="Cart" id="cartBtn" data-icon="bag"><span class="cart-badge" id="cartBadge">0</span></button>
+      <a class="btn btn-gold header-sell" href="sell.html">Sell an item</a>
     </div>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
 </header>
-
+<main id="main">
 <div class="breadcrumb">
-  <a href="index.html">Home</a> <span>/</span> <a href="index.html#ladiesPicks" id="crumbCategory">Category</a> <span>/</span> <span id="crumbName">Product</span>
+  <a href="index.html">Home</a> <span>/</span> <a href="index.html#shop" id="crumbCategory">Category</a> <span>/</span> <span id="crumbName">Product</span>
 </div>
 
 <section class="pdp" id="productDetail">
   <div class="pdp-gallery">
-    <img loading="eager" decoding="async" id="productImage" src="" alt="">
+    <div class="pdp-stage"><span class="cond" id="productCondition"></span><img decoding="async" id="productImage" alt=""></div>
     <div class="gallery-thumbs" id="galleryThumbs" hidden></div>
   </div>
   <div class="pdp-info">
-    <span class="pdp-category-tag" id="productCategoryTag"></span>
+    <a class="pdp-category-tag" id="productCategoryTag" href="index.html#shop"></a>
     <h1 id="productName">Product Name</h1>
     <div class="pdp-meta">
       <span class="stars" id="productStars"></span>
@@ -90,8 +83,14 @@
         <span id="qtyValue">1</span>
         <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
       </div>
-      <button type="button" class="btn btn-dark" id="addToCartBtn">Add to Cart</button>
+      <button type="button" class="btn btn-blue" id="addToCartBtn">Add to Cart</button>
       <button type="button" class="pdp-fav" data-icon="heart" aria-label="Add to wishlist"></button>
+    </div>
+
+    <div class="seller-card" id="sellerCard">
+      <span class="seller-avatar" id="sellerAvatar" aria-hidden="true"></span>
+      <div><strong id="sellerName"></strong><span id="sellerMeta"></span></div>
+      <button type="button" class="btn btn-line-dark" id="sellerMsg">Message</button>
     </div>
 
     <p class="pdp-klarna">Pay in 4 interest-free installments with <strong>Klarna</strong>.</p>
@@ -103,14 +102,14 @@
     </ul>
 
     <div class="pdp-tabs">
-      <button type="button" class="pdp-tab-head active" data-tab="fit">Size &amp; Fit</button>
+      <button type="button" class="pdp-tab-head active" data-tab="fit" id="fitTab">Size &amp; Fit</button>
       <div class="pdp-tab-panel active" data-tab-panel="fit">
         <p id="productFitCopy"></p>
-        <p>Care: Machine wash cold with like colors. Do not tumble dry. Do not bleach.</p>
+        <p id="productCare"></p>
       </div>
       <button type="button" class="pdp-tab-head" data-tab="info">Information</button>
       <div class="pdp-tab-panel" data-tab-panel="info">
-        <p>Made from a 4-way stretch performance blend, developed to hold its shape and compression through repeated washes and heavy training.</p>
+        <p id="productInfoCopy"></p>
       </div>
       <button type="button" class="pdp-tab-head" data-tab="shipping">Shipping &amp; Return</button>
       <div class="pdp-tab-panel" data-tab-panel="shipping">
@@ -123,19 +122,21 @@
 
 <section class="feature-callout" id="featureCallout">
   <div>
-    <h3 id="featureTitle"></h3>
+    <h2 id="featureTitle"></h2>
     <p id="featureBody"></p>
   </div>
+  <img id="featureImg" alt="" loading="lazy">
 </section>
 
 <section class="match-with">
-  <div class="container">
-    <h2>Match With</h2>
+  <div>
+    <h2>Match with</h2>
     <div class="product-grid match-grid" id="matchGrid"></div>
   </div>
 </section>
 
 <section class="reviews-block">
+  <h2>What buyers say</h2>
   <div class="reviews-summary">
     <div>
       <div class="rating-big" id="ratingBig">4.7</div>
@@ -153,14 +154,21 @@
 </section>
 
 <section class="related-products">
-  <div class="container">
-    <h2>You Might Also Like</h2>
+  <div>
+    <h2>You might also like</h2>
     <div class="product-grid" id="relatedGrid"></div>
   </div>
 </section>
 
+</main>
+<div class="buybar" id="buyBar"><div><strong id="barName"></strong><span id="barPrice"></span></div><button type="button" class="btn btn-blue" id="barAdd">Add to Cart</button></div>
+
 <footer class="site-footer">
-  <div class="container footer-grid">
+  <div class="footer-grid">
+    <div class="footer-lead">
+      <p>Buy it. Love it.<br>Sell it on.</p>
+      <div class="footer-cta"><a href="index.html#shop" class="btn btn-gold">Shop now</a><a href="sell.html" class="btn btn-line">Start selling</a></div>
+    </div>
     <div>
       <h4>Help</h4>
       <a href="#" data-info="contact">Customer Service / FAQ</a>
@@ -170,30 +178,28 @@
       <a href="#" data-info="cancel">Cancel An Order</a>
     </div>
     <div>
-      <h4>About Us</h4>
+      <h4>About</h4>
       <a href="#" data-info="about">About Us</a>
       <a href="#" data-info="sustainability">Sustainability &amp; Responsibility</a>
-    </div>
-    <div>
-      <h4>Information</h4>
       <a href="#" data-info="terms">Terms &amp; Conditions</a>
       <a href="#" data-info="privacy">Privacy Policy</a>
       <a href="#" data-info="cookies">Cookie Policy</a>
     </div>
-    <div class="footer-logo-col">
-      <span class="logo">regent</span>
+    <div>
+      <h4>Follow</h4>
       <div class="footer-social">
-        <a href="#" data-icon="logoIg" aria-label="Instagram"></a>
-        <a href="#" data-icon="logoFb" aria-label="Facebook"></a>
-        <a href="#" data-icon="logoPin" aria-label="Pinterest"></a>
-        <a href="#" data-icon="logoYt" aria-label="YouTube"></a>
+        <a href="#" data-info="social-ig" data-icon="logoIg" aria-label="Instagram"></a>
+        <a href="#" data-info="social-f" data-icon="logoFb" aria-label="Facebook"></a>
+        <a href="#" data-info="social-p" data-icon="logoPin" aria-label="Pinterest"></a>
+        <a href="#" data-info="social-yt" data-icon="logoYt" aria-label="YouTube"></a>
       </div>
     </div>
   </div>
+  <div class="footer-word" aria-hidden="true">regent</div>
   <div class="footer-bottom">© 2026 Fynix Studios. All Rights Reserved.</div>
 </footer>
 
-<button class="chat-fab" aria-label="Chat with us" data-icon="chat"></button>
+<button class="chat-fab" aria-label="Chat with us" data-icon="chat" data-info="contact"></button>
 
 <!-- Cart drawer -->
 <div class="drawer-overlay" id="cartOverlay" hidden>
@@ -203,10 +209,10 @@
       <button class="drawer-close" id="cartClose" data-icon="close" aria-label="Close"></button>
     </div>
     <div class="cart-items" id="cartItems"></div>
-    <p class="no-results" id="cartEmptyMsg" hidden>Your cart is empty. Browse Top Picks to add something.</p>
+    <p class="no-results" id="cartEmptyMsg" hidden>Your cart is empty. Browse the shop to add something.</p>
     <div class="drawer-foot" id="cartFoot">
       <div class="cart-line"><span>Subtotal</span><span id="cartSubtotal">G$0</span></div>
-      <a href="index.html#ladiesPicks" class="btn btn-dark w-full">Checkout</a>
+      <button type="button" class="btn btn-blue w-full" data-info="checkout">Checkout</button>
     </div>
   </aside>
 </div>
@@ -280,8 +286,8 @@
 
 <div class="body-overlay" id="bodyOverlay"></div>
 
-<script src="products.js"></script>
-<script src="script.js?v=7"></script>
+<script src="products.js?v=2"></script>
+<script src="script.js?v=10"></script>
 <script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>

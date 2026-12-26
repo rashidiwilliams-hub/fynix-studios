@@ -77,31 +77,28 @@ function priceHTML(p) {
     ? `<span class="was">${formatMoney(p.price)}</span><span class="now">${formatMoney(p.salePrice)}</span>`
     : formatMoney(p.price);
 }
-function availabilityText(p) {
-  const sizeCount = p.sizes ? p.sizes.length : 0;
-  const lengthCount = p.lengths ? p.lengths.length : 0;
-  if (lengthCount) return `Available in ${sizeCount} sizes and ${lengthCount} lengths`;
-  return `Available in ${sizeCount} size${sizeCount === 1 ? '' : 's'}`;
-}
+function discount(p) { return p.salePrice ? Math.round((1 - p.salePrice / p.price) * 100) : 0; }
 function productCardHTML(p) {
+  const tag = p.salePrice ? `<span class="tag sale">${discount(p)}% off</span>` : (p.badge ? `<span class="tag">${p.badge}</span>` : '');
   return `
     <article class="product-card" data-slug="${p.slug}">
       <div class="card-img">
-        ${p.badge ? `<span class="tag${p.badge === 'Sale' ? ' sale' : ''}">${p.badge}</span>` : (p.salePrice ? '<span class="tag sale">Sale</span>' : '')}
+        ${tag}
         <img src="${productImage(p)}" alt="${p.alt}" loading="lazy">
-        <button class="fav-btn" data-icon="heart" aria-label="Add to wishlist"></button>
-        <span class="quick-add" data-quickadd="${p.slug}">Quick Add</span>
+        <button type="button" class="fav-btn" data-icon="heart" aria-label="Save ${p.name.replace(/"/g, '&quot;')}"></button>
+        <button type="button" class="quick-add" data-quickadd="${p.slug}">Quick add</button>
       </div>
-      <h3>${p.name}</h3>
-      <p class="price">${priceHTML(p)}</p>
-      <p class="availability">${availabilityText(p)}</p>
+      <div class="card-body">
+        <h3><a href="product.html?id=${p.slug}">${p.name}</a></h3>
+        <p class="price">${priceHTML(p)}</p>
+        <p class="card-seller"><span class="cond">${p.condition}</span><span>${p.seller}, ${p.area}</span></p>
+      </div>
     </article>`;
 }
 function wireProductCards(container) {
   container.querySelectorAll('.product-card[data-slug]').forEach(card => {
-    card.style.cursor = 'pointer';
     card.addEventListener('click', (e) => {
-      if (e.target.closest('.fav-btn') || e.target.closest('[data-quickadd]')) return;
+      if (e.target.closest('.fav-btn, [data-quickadd], a')) return;
       window.location.href = `product.html?id=${card.dataset.slug}`;
     });
   });
@@ -126,33 +123,30 @@ function wireProductCards(container) {
   injectIcons(container);
   syncFavButtons();
 }
-function decorateStaticCards(root) {
-  (root || document).querySelectorAll('.product-card[data-slug]').forEach(card => {
-    if (card.querySelector('.fav-btn')) return;
-    const img = card.querySelector('.card-img');
-    if (!img) return;
-    img.insertAdjacentHTML('beforeend', `<button class="fav-btn" data-icon="heart" aria-label="Add to wishlist"></button><span class="quick-add" data-quickadd="${card.dataset.slug}">Quick Add</span>`);
-  });
-  wireProductCards(root || document);
-}
-
 // ---------- Overlays (cart / wishlist / search / account / info / size chart) ----------
+let lastFocus = null;
 function closeAllOverlays() {
   document.querySelectorAll('.drawer-overlay.open, .modal-overlay.open').forEach(o => o.classList.remove('open'));
   const bodyOverlay = document.getElementById('bodyOverlay');
   if (bodyOverlay) bodyOverlay.classList.remove('open');
   document.body.style.overflow = '';
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  lastFocus = null;
 }
 function openOverlay(id) {
+  const opener = document.activeElement;
   closeAllOverlays();
   const el = document.getElementById(id);
   if (!el) return;
+  lastFocus = opener;
   el.hidden = false;
   void el.offsetWidth;
   el.classList.add('open');
   const bodyOverlay = document.getElementById('bodyOverlay');
   if (bodyOverlay) { bodyOverlay.hidden = false; void bodyOverlay.offsetWidth; bodyOverlay.classList.add('open'); }
   document.body.style.overflow = 'hidden';
+  const close = el.querySelector('.drawer-close, .modal-close');
+  if (close) close.focus({ preventScroll: true });
 }
 
 function renderCartDrawer() {
@@ -242,6 +236,7 @@ function renderSearchResults(query) {
 // ---------- Info modal content (original copy) ----------
 const INFO_CONTENT = {
   contact: { title: 'Contact Us', body: '<p><em>This is a demo storefront built by Fynix Studios to showcase design and development work — no real orders are placed here.</em></p><p>We\'re happy to help with sizing, orders, or anything else.</p><p><strong>Email:</strong> <a href="mailto:core@fynixstudios.com">core@fynixstudios.com</a></p>' },
+  checkout: { title: 'Checkout', body: '<p>This is a demo store, so checkout stops here and nothing is charged. On a live store your customer would pay at this step.</p>' },
   returns: { title: 'Exchanges & Returns', body: '<p>Not the right fit? Return any unworn item within 30 days for a full refund or exchange — no questions asked.</p>' },
   reviews: { title: 'Reviews', body: '<p>Every review on a product page comes from a verified buyer. We publish the good and the mixed alike.</p>' },
   cancel: { title: 'Cancel An Order', body: '<p>Orders can be cancelled free of charge within one hour of purchase. Contact us right away and we\'ll do our best to catch it before it ships.</p>' },
@@ -287,7 +282,98 @@ function renderReviews(product) {
   if (sub) sub.textContent = `Based on ${product.reviews} reviews`;
 }
 
+// ---------- Homepage: shop filters, markdowns, just listed ----------
+const FILTERS = {
+  best: { title: 'Top picks', test: p => p.badge === 'Bestseller' },
+  sale: { title: 'On sale', test: p => p.salePrice },
+  electronics: { title: 'Electronics', test: p => p.category === 'Electronics' },
+  home: { title: 'Home & Living', test: p => p.category === 'Home & Living' },
+  fashion: { title: 'Fashion', test: p => p.category === 'Fashion' },
+  toys: { title: 'Toys & Games', test: p => p.category === 'Toys & Games' },
+  accessories: { title: 'Accessories', test: p => p.category === 'Accessories' },
+  beauty: { title: 'Beauty', test: p => p.category === 'Beauty' },
+  kitchen: { title: 'Kitchen', test: p => p.category === 'Kitchen' },
+  all: { title: 'Everything', test: () => true }
+};
+const categoryKey = name => Object.keys(FILTERS).find(k => FILTERS[k].title === name) || 'all';
+const SHOP_PAGE = 8;
+
+function initShop() {
+  const grid = document.getElementById('shopGrid');
+  if (!grid) return;
+  const chips = document.getElementById('shopFilters');
+  const more = document.getElementById('shopMore');
+  let limit = SHOP_PAGE;
+  let current = 'best';
+
+  const render = () => {
+    const items = PRODUCTS.filter(FILTERS[current].test);
+    grid.innerHTML = items.slice(0, limit).map(productCardHTML).join('');
+    grid.dataset.count = Math.min(items.length, limit);
+    wireProductCards(grid);
+    document.getElementById('shopTitle').textContent = FILTERS[current].title;
+    document.getElementById('shopCount').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+    more.hidden = items.length <= limit;
+    chips.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.filter === current;
+      b.setAttribute('aria-pressed', on);
+      if (on) chips.scrollTo({ left: b.offsetLeft - chips.offsetLeft - 16, behavior: 'smooth' });
+    });
+  };
+  const choose = (key) => { current = key; limit = SHOP_PAGE; render(); };
+
+  chips.addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (b) choose(b.dataset.filter); });
+  more.addEventListener('click', () => { limit = Infinity; render(); });
+
+  // Links such as #shop-fashion open the shop already filtered
+  const fromHash = () => {
+    const key = location.hash.replace('#shop-', '');
+    if (!location.hash.startsWith('#shop-') || !FILTERS[key]) return false;
+    choose(key);
+    document.getElementById('shop').scrollIntoView();
+    return true;
+  };
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#shop-"]');
+    if (!link) return;
+    e.preventDefault();
+    history.pushState(null, '', link.getAttribute('href'));
+    fromHash();
+  });
+  window.addEventListener('popstate', fromHash);
+  render();
+  if (fromHash()) window.addEventListener('load', () => document.getElementById('shop').scrollIntoView(), { once: true });
+
+  const deals = document.getElementById('dealsGrid');
+  deals.innerHTML = PRODUCTS.filter(p => p.salePrice).sort((a, b) => b.price - a.price).map(productCardHTML).join('');
+  wireProductCards(deals);
+
+  const listed = document.getElementById('listedGrid');
+  listed.innerHTML = PRODUCTS.filter(p => p.listed).map(p => productCardHTML(p).replace(/<span class="tag[^>]*>[^<]*<\/span>/, '').replace('<div class="card-img">', `<div class="card-img"><span class="tag time">${p.listed}</span>`)).join('');
+  wireProductCards(listed);
+
+  const cd = document.getElementById('countdown');
+  const tick = () => {
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((7 - now.getDay()) % 7) + 1);
+    let s = Math.max(0, Math.floor((end - now) / 1000));
+    const parts = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+    Object.entries(parts).forEach(([k, v]) => { cd.querySelector(`[data-cd="${k}"]`).textContent = k === 'd' ? v : String(v).padStart(2, '0'); });
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
 // ---------- Product detail page ----------
+const CARE = {
+  Electronics: 'Care: wipe with a dry, soft cloth. Keep away from water and direct heat.',
+  'Home & Living': 'Care: dust weekly and spot clean with a damp cloth. Keep out of direct sun.',
+  Fashion: 'Care: machine wash cold with like colours. Do not bleach or tumble dry.',
+  'Toys & Games': 'Care: wipe clean with a damp cloth and dry fully before storing.',
+  Accessories: 'Care: wipe clean with a soft cloth and store in a dry place.',
+  Beauty: 'Care: close tightly after use and store below 25°C.',
+  Kitchen: 'Care: let it cool, then wash with warm soapy water and a soft sponge.'
+};
 function initProductPage() {
   const detail = document.getElementById('productDetail');
   if (!detail || typeof PRODUCTS === 'undefined') return;
@@ -304,7 +390,22 @@ function initProductPage() {
   document.getElementById('productPrice').innerHTML = priceHTML(product);
   document.getElementById('productCategoryTag').textContent = product.category;
   document.getElementById('productDesc').textContent = product.description;
-  document.getElementById('productFitCopy').textContent = product.description;
+  document.getElementById('productFitCopy').textContent = product.sizes.length > 1 ? `Available in ${product.sizes.join(', ')}.` : `Size: ${product.sizes[0]}.`;
+  document.getElementById('productCare').textContent = product.slug === 'leather-backpack' ? 'Care: wipe with a damp cloth. Condition the leather trim twice a year.' : CARE[product.category];
+  document.getElementById('productInfoCopy').textContent = product.feature.body;
+  document.getElementById('fitTab').textContent = product.category === 'Fashion' || product.slug === 'running-shoes' ? 'Size & Fit' : 'Size & Care';
+  const shopLink = `index.html#shop-${categoryKey(product.category)}`;
+  document.getElementById('crumbCategory').href = shopLink;
+  document.getElementById('productCategoryTag').href = shopLink;
+  document.getElementById('productCondition').textContent = product.condition === 'New' ? 'Brand new' : `${product.condition} condition`;
+  document.getElementById('sellerName').textContent = product.seller;
+  document.getElementById('sellerAvatar').textContent = product.seller.charAt(0);
+  document.getElementById('sellerMeta').textContent = `★ ${product.sellerRating.toFixed(1)}, ${product.area}`;
+  document.getElementById('sellerMsg').addEventListener('click', () => {
+    document.getElementById('infoTitle').textContent = `Message ${product.seller}`;
+    document.getElementById('infoBody').innerHTML = '<p>This is a demo, so no message is sent. On a live marketplace this opens a chat with the seller about this item.</p>';
+    openOverlay('infoModal');
+  });
 
   const mainImg = document.getElementById('productImage');
   mainImg.src = images[0];
@@ -359,6 +460,7 @@ function initProductPage() {
 
   // Size chart modal
   const sizeChartBtn = document.getElementById('sizeChartBtn');
+  if (sizeChartBtn) sizeChartBtn.hidden = product.category !== 'Fashion' || product.sizes.length < 2;
   if (sizeChartBtn) sizeChartBtn.addEventListener('click', () => openOverlay('sizeChartModal'));
   const sizeChartClose = document.getElementById('sizeChartClose');
   if (sizeChartClose) sizeChartClose.addEventListener('click', closeAllOverlays);
@@ -377,6 +479,17 @@ function initProductPage() {
     addBtn.classList.add('added');
     setTimeout(() => { addBtn.textContent = original; addBtn.classList.remove('added'); }, 1400);
   });
+
+  // Phone buy bar: appears once the main button scrolls away
+  const bar = document.getElementById('buyBar');
+  document.getElementById('barName').textContent = product.name;
+  document.getElementById('barPrice').textContent = formatMoney(product.salePrice || product.price);
+  document.getElementById('barAdd').addEventListener('click', (e) => {
+    addBtn.click();
+    e.target.textContent = 'Added ✓';
+    setTimeout(() => { e.target.textContent = 'Add to Cart'; }, 1400);
+  });
+  new IntersectionObserver(([en]) => bar.classList.toggle('show', !en.isIntersecting), { rootMargin: '0px 0px 100000px 0px' }).observe(addBtn);
 
   // Wishlist button
   const pdpFav = document.querySelector('.pdp-fav');
@@ -400,6 +513,7 @@ function initProductPage() {
   if (product.feature) {
     document.getElementById('featureTitle').textContent = product.feature.title;
     document.getElementById('featureBody').textContent = product.feature.body;
+    document.getElementById('featureImg').src = images[1] || images[0];
   } else if (featureSection) { featureSection.hidden = true; }
 
   // Match With: accessories + one other category item
@@ -427,11 +541,8 @@ document.addEventListener('DOMContentLoaded', () => {
   injectIcons(document);
   updateCartBadge();
   updateWishlistBadge();
-  decorateStaticCards(document);
-
-  document.querySelectorAll('.look-card[data-slug]').forEach(card => {
-    card.addEventListener('click', () => { window.location.href = `product.html?id=${card.dataset.slug}`; });
-  });
+  document.querySelectorAll('.spot-buy').forEach(wireProductCards);
+  initShop();
 
   const navToggle = document.getElementById('navToggle');
   const mainNav = document.getElementById('mainNav');
@@ -441,35 +552,12 @@ document.addEventListener('DOMContentLoaded', () => {
       navToggle.setAttribute('aria-expanded', String(open));
     });
   }
-  // Sticky header on scroll (only when the header overlays a hero image)
-  const heroHeader = document.querySelector('.hero .site-header');
-  if (heroHeader) {
-    const toggleSticky = () => heroHeader.classList.toggle('is-sticky', window.scrollY > 80);
-    toggleSticky();
-    window.addEventListener('scroll', toggleSticky);
-  }
-
   // Tap-to-open dropdowns on touch/mobile
   document.querySelectorAll('.has-dropdown > a').forEach(link => {
     link.addEventListener('click', (e) => {
-      if (window.innerWidth > 760) return;
+      if (window.innerWidth > 900) return;
       e.preventDefault();
       link.parentElement.classList.toggle('open');
-    });
-  });
-
-  // Tab toggles (Ladies/Dudes, Hybrid/Aura/Clean)
-  document.querySelectorAll('[data-tabgroup]').forEach(group => {
-    const buttons = group.querySelectorAll('[data-tab]');
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const panelGroup = document.querySelector(`[data-panelgroup="${group.dataset.tabgroup}"]`);
-        if (panelGroup) {
-          panelGroup.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== btn.dataset.tab; });
-        }
-      });
     });
   });
 
@@ -492,6 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const clamped = Math.max(0, Math.min(100, percent));
       baBefore.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
       baHandle.style.left = `${clamped}%`;
+      baHandle.setAttribute('aria-valuenow', Math.round(clamped));
     };
     const moveFromEvent = (e) => {
       const rect = baSlider.getBoundingClientRect();
@@ -508,11 +597,27 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('mouseup', stopDrag);
     window.addEventListener('touchend', stopDrag);
     baSlider.addEventListener('click', moveFromEvent);
+    baHandle.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -5, ArrowRight: 5 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      setSplit(Number(baHandle.getAttribute('aria-valuenow')) + step);
+    });
   }
 
-  // Category filter links (nav dropdown -> homepage sections; no-op if not on homepage)
-  document.querySelectorAll('[data-category]').forEach(link => {
-    link.addEventListener('click', () => { if (mainNav) mainNav.classList.remove('open'); });
+  // Close the phone menu once a link is chosen
+  if (mainNav) mainNav.addEventListener('click', (e) => {
+    if (!e.target.closest('a') || (window.innerWidth <= 900 && e.target.closest('.has-dropdown > a'))) return;
+    mainNav.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  });
+
+  // Rewards club sign-up (demo)
+  const clubForm = document.getElementById('clubForm');
+  if (clubForm) clubForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clubForm.hidden = true;
+    document.getElementById('clubDone').hidden = false;
   });
 
   // Cart drawer
@@ -593,6 +698,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const bodyOverlay = document.getElementById('bodyOverlay');
   if (bodyOverlay) bodyOverlay.addEventListener('click', closeAllOverlays);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllOverlays(); });
+
+  // Chat button waits until the hero is out of the way
+  const fab = document.querySelector('.chat-fab');
+  const hero = document.querySelector('.hero');
+  if (fab && hero) new IntersectionObserver(([en]) => fab.classList.toggle('show', !en.isIntersecting), { rootMargin: '0px 0px -50% 0px' }).observe(hero);
 
   initProductPage();
 });

@@ -1,478 +1,306 @@
-// Feastly — shared ordering dashboard template (order.html?restaurant=<slug>).
-// Reads the slug from the query string and renders that restaurant's menu,
-// branding accent, and delivery info from data.js. One template, eight restaurants.
+// Feastly: ordering page (order.html?restaurant=<slug>). One template, ten kitchens.
 
-let CURRENT_RESTAURANT = null;
-let ACTIVE_CATEGORY = 'All';
-let SEARCH_TERM = '';
-
-const FAKE_CUSTOMERS = ['Jared Williamson', 'Stephanie Altman', 'Marcus Chen', 'Priya Narine', 'Devon Bacchus', 'Aaliyah Fraser'];
-const FAKE_STATUSES = [
-  { label: 'Completed', cls: 'status-completed' },
-  { label: 'Pending', cls: 'status-pending' },
-  { label: 'Preparing', cls: 'status-preparing' }
-];
-const REVIEW_TEMPLATES = [
-  "Exactly what I was craving — will order again.",
-  "Arrived hot and fresh, packed really well.",
-  "Portion size was generous for the price.",
+// Each kitchen's banner colour and plate. "photo" pictures are cropped to a circle.
+const LOOKS = {
+  'golden-spoon': { bg: '#f5a623', cut: 'curry' },
+  'jade-wok': { bg: '#bf3417', cut: 'noodles', dark: true, tall: true },
+  'saffron-house': { bg: '#8f240c', cut: 'butter-chicken', dark: true },
+  'bella-vita': { bg: '#c3cc74', cut: 'pasta' },
+  'smoke-char': { bg: '#5d1a12', cut: 'wings', dark: true },
+  'green-bowl': { bg: '#1d4b33', cut: 'bowl', dark: true },
+  'sweet-crumb': { bg: '#f3cdb6', cut: 'cupcakes', wide: true },
+  'patty-stack': { bg: '#ffd77f', photo: 'patty-stack/cover' },
+  'casa-salsa': { bg: '#e2711d', photo: 'casa-salsa/street-tacos' },
+  'tide-and-net': { bg: '#a9cfc8', cut: 'salmon' }
+};
+const REVIEWERS = ['Jared W.', 'Stephanie A.', 'Marcus C.', 'Priya N.', 'Devon B.', 'Aaliyah F.'];
+const COMMENTS = [
+  'Exactly what I was craving. Will order again.',
+  'Arrived hot and fresh, packed really well.',
+  'Portion size was generous for the price.',
   "One of the best versions of this I've had in Georgetown.",
-  "Great flavor, quick delivery, no complaints.",
-  "A little pricey but worth it for the quality."
+  'Great flavour, quick delivery, no complaints.',
+  'A little pricey but worth it for the quality.'
 ];
-const PROMOTIONS = [
-  { title: '10% Off First Order', desc: "New to this kitchen? Save on your very first order.", code: 'WELCOME10' },
-  { title: 'Free Delivery Over $30', desc: 'Spend $30 or more and delivery is on us.', code: 'FREESHIP30' },
-  { title: '20% Off Weekend Orders', desc: 'Order Friday through Sunday and save 20%.', code: 'WEEKEND20' }
+const OFFERS = [
+  { code: 'WELCOME10', big: '10%', title: 'off your first order', desc: 'New to this kitchen? Start with a little off.', off: sub => sub * 0.1 },
+  { code: 'FREESHIP', big: 'Free', title: 'delivery over G$6,000', desc: 'Spend G$6,000 or more and delivery is on us.', min: 6000, free: true },
+  { code: 'WEEKEND20', big: '20%', title: 'off weekend orders', desc: 'Order Friday to Sunday and save.', off: sub => sub * 0.2, ok: () => [5, 6, 0].includes(new Date().getDay()), why: 'This one works Friday to Sunday' }
 ];
+const $ = id => document.getElementById(id);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-function getQueryParam(name) {
-  return new URLSearchParams(window.location.search).get(name);
+let R, category = 'All', search = '';
+
+// Same kitchen, same reviews on every visit
+const hash = str => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
+
+function renderBanner() {
+  const look = LOOKS[R.slug], banner = $('banner');
+  document.title = `${R.name} — Feastly`;
+  banner.style.setProperty('--hb', look.bg);
+  banner.classList.toggle('dark', !!look.dark);
+  const img = $('restPlate');
+  img.src = look.cut ? `assets/images/cut/${look.cut}.webp` : `assets/images/${look.photo}.jpg`;
+  img.className = look.photo ? 'round' : look.wide ? 'wide' : look.tall ? 'tall' : '';
+  $('restName').textContent = R.name;
+  $('restTagline').textContent = R.tagline;
+  $('restFacts').innerHTML = `<li>${icon('star')} <b>${R.rating.toFixed(1)}</b> (${R.reviews} reviews)</li><li>${icon('clock')} ${R.deliveryTime}</li><li>${icon('pin')} ${R.address}</li>`;
 }
 
-// Simple deterministic hash so the same restaurant always renders the same
-// "fake" order-report rows / order id, instead of reshuffling on every load.
-function hashString(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) >>> 0; }
-  return h;
+/* ---------- Menu ---------- */
+function renderChips() {
+  $('categoryChips').innerHTML = ['All', ...new Set(R.menu.map(d => d.category))].map(c =>
+    `<button type="button" aria-pressed="${c === category}" data-cat="${c}">${c}</button>`).join('');
 }
 
-function addressKey(slug) { return `feastly_address_${slug}`; }
-function settingsKey(slug) { return `feastly_settings_${slug}`; }
-
-function renderIdentity(r) {
-  document.getElementById('pageTitle').textContent = `${r.name} — Feastly`;
-  document.getElementById('restLogo').src = r.cover;
-  document.getElementById('restLogo').alt = r.name;
-  document.getElementById('restName').textContent = r.name;
-  document.getElementById('restCuisine').textContent = r.cuisine;
-  document.getElementById('deliveryAddress').textContent = localStorage.getItem(addressKey(r.slug)) || r.address;
-  document.getElementById('deliveryEta').textContent = `Estimated ${r.deliveryTime}`;
+function renderDishes() {
+  const term = search.trim().toLowerCase();
+  const list = R.menu.filter(d => (category === 'All' || d.category === category) &&
+    (!term || `${d.name} ${d.category} ${d.desc}`.toLowerCase().includes(term)));
+  $('dishCount').textContent = plural(list.length, 'dish').replace('dishs', 'dishes');
+  $('dishGrid').classList.toggle('whole', list.length === 10); // ten dishes: widen two so no row is left short
+  $('dishGrid').innerHTML = list.map(d => `
+    <article class="dish">
+      <div class="dish-photo"><img src="${d.image}" alt="" loading="lazy"><button type="button" class="add" data-add="${d.id}" aria-label="Add ${d.name} to your order">${icon('plus')}</button></div>
+      <div class="dish-row"><h3>${d.name}</h3><strong>${money(d.price)}</strong></div>
+      <p>${d.desc}</p>
+      <span class="score">${icon('star')} ${d.rating.toFixed(1)} <small>(${d.reviews})</small></span>
+    </article>`).join('') ||
+    `<div class="empty"><p>Nothing on the menu matches${term ? ` "${escapeHTML(search.trim())}"` : ''}.</p><button type="button" class="btn btn-line" id="resetMenu">Show the whole menu</button></div>`;
 }
 
-function dishCardHTML(item, slug) {
-  return `
-    <article class="dish-card" data-id="${item.id}">
-      <div class="dc-image"><img src="${item.image}" alt="${item.name}" loading="lazy"></div>
-      <div class="dc-body">
-        <div class="dc-rating">${starsHTML(item.rating)} <span class="rc-count">(${item.reviews})</span></div>
-        <h4>${item.name}</h4>
-        <div class="dc-bottom">
-          <span class="dc-price">$${item.price.toFixed(2)}</span>
-          <button class="dc-add" aria-label="Add ${item.name} to cart" data-add="${item.id}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
-        </div>
-      </div>
-    </article>`;
-}
-
-function renderCategoryChips(r) {
-  const wrap = document.getElementById('categoryChips');
-  const categories = ['All', ...new Set(r.menu.map(i => i.category))];
-  wrap.innerHTML = categories.map(c =>
-    `<button class="category-chip${c === ACTIVE_CATEGORY ? ' active' : ''}" data-cat="${c}">${c}</button>`
-  ).join('');
-  wrap.querySelectorAll('.category-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      ACTIVE_CATEGORY = chip.dataset.cat;
-      wrap.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      renderDishGrid(r);
-    });
+function wireMenu() {
+  $('categoryChips').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    category = b.dataset.cat;
+    $('categoryChips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderDishes();
   });
-}
-
-function renderDishGrid(r) {
-  const grid = document.getElementById('dishGrid');
-  const term = SEARCH_TERM.trim().toLowerCase();
-  const items = r.menu.filter(i => {
-    const matchesCategory = ACTIVE_CATEGORY === 'All' || i.category === ACTIVE_CATEGORY;
-    const matchesSearch = !term || i.name.toLowerCase().includes(term) || i.category.toLowerCase().includes(term) || i.desc.toLowerCase().includes(term);
-    return matchesCategory && matchesSearch;
-  });
-  document.getElementById('dishCountLabel').textContent = `${items.length} dish${items.length === 1 ? '' : 'es'}`;
-  grid.innerHTML = items.length
-    ? items.map(i => dishCardHTML(i, r.slug)).join('')
-    : `<div class="empty-state" style="grid-column: 1/-1;">No dishes match "${SEARCH_TERM}". Try another search.</div>`;
-
-  grid.querySelectorAll('[data-add]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.add;
-      const added = addToCart(r.slug, id);
-      if (added) {
-        btn.classList.add('added');
-        const original = btn.innerHTML;
-        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>';
-        setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = original; }, 900);
-        renderCart(r);
-      }
-    });
-  });
-}
-
-function generateOrderRows(r, count) {
-  const seed = hashString(r.slug);
-  const rows = [];
-  for (let i = 0; i < count; i++) {
-    const s = (seed + i * 97) >>> 0;
-    const customer = FAKE_CUSTOMERS[(s + i) % FAKE_CUSTOMERS.length];
-    const orderNum = 1000 + (s % 8999);
-    const streetNum = 100 + (s % 800);
-    const status = FAKE_STATUSES[(s >>> 3) % FAKE_STATUSES.length];
-    const item = r.menu[(s >>> 5) % r.menu.length];
-    const amount = item.price * (1 + (s % 3));
-    rows.push({ customer, orderNum, address: `${streetNum} ${r.address.split(',')[0].replace(/^\d+\s*/, '')}`, amount, status, item });
-  }
-  return rows;
-}
-
-function renderReports(r) {
-  const rows = generateOrderRows(r, 5);
-  document.getElementById('reportsBody').innerHTML = rows.map(row => `
-    <tr>
-      <td>${row.customer}</td>
-      <td>#${row.orderNum}</td>
-      <td>${row.address}</td>
-      <td>$${row.amount.toFixed(2)}</td>
-      <td><span class="status-pill ${row.status.cls}">${row.status.label}</span></td>
-    </tr>`).join('');
-  const completed = rows.filter(x => x.status.label === 'Completed').length;
-  document.getElementById('reportsSummary').textContent = `${completed}/${rows.length} completed orders`;
-}
-
-function renderCustomers(r) {
-  const rows = generateOrderRows(r, 8);
-  const map = new Map();
-  rows.forEach(row => {
-    const entry = map.get(row.customer) || { orders: 0, total: 0, lastStatus: row.status };
-    entry.orders += 1;
-    entry.total += row.amount;
-    entry.lastStatus = row.status;
-    map.set(row.customer, entry);
-  });
-  const entries = [...map.entries()];
-  document.getElementById('customersBody').innerHTML = entries.map(([name, data]) => `
-    <tr>
-      <td>${name}</td>
-      <td>${data.orders}</td>
-      <td>$${data.total.toFixed(2)}</td>
-      <td><span class="status-pill ${data.lastStatus.cls}">${data.lastStatus.label}</span></td>
-    </tr>`).join('');
-  document.getElementById('customersSummary').textContent = `${entries.length} customers this month`;
-}
-
-function renderReviews(r) {
-  const seed = hashString(r.slug + '-reviews');
-  const dishes = [...r.menu].sort((a, b) => b.rating - a.rating).slice(0, 4);
-  const grid = document.getElementById('reviewsGrid');
-  grid.innerHTML = dishes.map((item, i) => {
-    const s = (seed + i * 53) >>> 0;
-    const reviewer = FAKE_CUSTOMERS[s % FAKE_CUSTOMERS.length];
-    const comment = REVIEW_TEMPLATES[s % REVIEW_TEMPLATES.length];
-    return `
-      <div class="review-card">
-        <div class="rv-head">
-          <strong>${reviewer}</strong>
-          <span class="stars">${starsHTML(item.rating)}</span>
-        </div>
-        <p class="rv-dish">On ${item.name}</p>
-        <p class="rv-comment">"${comment}"</p>
-      </div>`;
-  }).join('');
-  const avg = (dishes.reduce((sum, d) => sum + d.rating, 0) / dishes.length).toFixed(1);
-  document.getElementById('reviewsSummary').textContent = `${avg} average across top dishes`;
-}
-
-function renderPromotions() {
-  const grid = document.getElementById('promoGrid');
-  grid.innerHTML = PROMOTIONS.map(p => `
-    <div class="promo-card-mini">
-      <h3>${p.title}</h3>
-      <p>${p.desc}</p>
-      <div class="promo-code-row">
-        <code>${p.code}</code>
-        <button type="button" class="copy-code-btn" data-code="${p.code}">Copy</button>
-      </div>
-    </div>`).join('');
-  grid.querySelectorAll('.copy-code-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const code = btn.dataset.code;
-      try {
-        await navigator.clipboard.writeText(code);
-        showToast(`Code copied — ${code}`);
-      } catch (e) {
-        showToast(`Your code: ${code}`);
-      }
-    });
-  });
-}
-
-function loadSettings(slug) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(settingsKey(slug)));
-    if (raw && typeof raw === 'object') return raw;
-  } catch (e) {}
-  return { emailNotif: true, smsNotif: false, marketing: false, acceptingOrders: true };
-}
-
-function wireSettings(r) {
-  const settings = loadSettings(r.slug);
-  const map = {
-    setEmailNotif: 'emailNotif',
-    setSmsNotif: 'smsNotif',
-    setMarketing: 'marketing',
-    setAcceptingOrders: 'acceptingOrders'
-  };
-  Object.entries(map).forEach(([id, key]) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.checked = !!settings[key];
-    el.addEventListener('change', () => {
-      const current = loadSettings(r.slug);
-      current[key] = el.checked;
-      localStorage.setItem(settingsKey(r.slug), JSON.stringify(current));
-      showToast('Settings saved');
-    });
-  });
-}
-
-function renderUpcomingReservations(r) {
-  const seed = hashString(r.slug + '-upcoming');
-  const times = ['5:30 PM', '6:00 PM', '6:45 PM', '7:15 PM', '7:30 PM', '8:00 PM', '8:30 PM'];
-  const dayNames = ['Today', 'Tomorrow'];
-  const list = document.getElementById('upcomingReservationsList');
-  const items = [];
-  for (let i = 0; i < 4; i++) {
-    const s = (seed + i * 71) >>> 0;
-    const name = FAKE_CUSTOMERS[(s + i * 3) % FAKE_CUSTOMERS.length];
-    const party = 2 + (s % 6);
-    const dayOffset = (s >>> 4) % 4;
-    const day = dayOffset < dayNames.length ? dayNames[dayOffset] : `In ${dayOffset} days`;
-    const time = times[(s >>> 7) % times.length];
-    items.push({ name, party, day, time });
-  }
-  list.innerHTML = items.map(item => `
-    <div class="upcoming-res-item">
-      <div class="upcoming-res-info">
-        <strong>${item.name}</strong>
-        <span>${item.day} · ${item.time}</span>
-      </div>
-      <span class="upcoming-res-party">${item.party} guests</span>
-    </div>`).join('');
-}
-
-function wireReservations(r) {
-  const form = document.getElementById('reservationForm');
-  const confirmBox = document.getElementById('reservationConfirm');
-  document.getElementById('reservationsSummary').textContent = 'Same-day requests welcome';
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = document.getElementById('resName').value.trim();
-    const party = document.getElementById('resParty').value;
-    const date = document.getElementById('resDate').value;
-    const time = document.getElementById('resTime').value;
-    const dateObj = date ? new Date(`${date}T${time || '19:00'}`) : null;
-    const formatted = dateObj && !isNaN(dateObj)
-      ? dateObj.toLocaleString(undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-      : `${date} at ${time}`;
-    document.getElementById('reservationConfirmText').textContent =
-      `Thanks, ${name}! Your table for ${party} at ${r.name} is requested for ${formatted}. We'll confirm shortly.`;
-    form.hidden = true;
-    confirmBox.hidden = false;
-  });
-  document.getElementById('reservationNewBtn').addEventListener('click', () => {
-    form.reset();
-    document.getElementById('resParty').value = 2;
-    document.getElementById('resTime').value = '19:00';
-    form.hidden = false;
-    confirmBox.hidden = true;
-  });
-}
-
-function wireAddressEditing(r) {
-  const displayRow = document.getElementById('addressDisplayRow');
-  const editRow = document.getElementById('addressEditRow');
-  const input = document.getElementById('addressInput');
-  const addressSpan = document.getElementById('deliveryAddress');
-
-  document.getElementById('changeAddressBtn').addEventListener('click', () => {
-    input.value = addressSpan.textContent;
-    displayRow.hidden = true;
-    editRow.hidden = false;
-    input.focus();
-  });
-  document.getElementById('saveAddressBtn').addEventListener('click', () => {
-    const value = input.value.trim();
-    if (value) {
-      addressSpan.textContent = value;
-      localStorage.setItem(addressKey(r.slug), value);
+  $('menuSearch').addEventListener('input', e => { search = e.target.value; renderDishes(); });
+  $('dishGrid').addEventListener('click', async e => {
+    if (e.target.closest('#resetMenu')) {
+      search = ''; category = 'All'; $('menuSearch').value = '';
+      renderChips(); renderDishes(); $('menuSearch').focus();
+      return;
     }
-    displayRow.hidden = false;
-    editRow.hidden = true;
+    const b = e.target.closest('[data-add]');
+    if (b && await addToCart(R.slug, b.dataset.add)) { flashAdded(b); renderCart(); }
   });
 }
 
-function cartItemHTML(menuItem, qty) {
-  return `
-    <div class="cart-item" data-id="${menuItem.id}">
-      <img src="${menuItem.image}" alt="${menuItem.name}">
-      <div class="ci-info">
-        <div class="ci-name">${menuItem.name}</div>
-        <div class="ci-price">$${menuItem.price.toFixed(2)}</div>
-      </div>
-      <div class="qty-stepper">
-        <button data-step="-1" aria-label="Decrease quantity">−</button>
-        <span>${qty}</span>
-        <button data-step="1" aria-label="Increase quantity">+</button>
-      </div>
-      <div class="ci-line-total">$${(menuItem.price * qty).toFixed(2)}</div>
-    </div>`;
+/* ---------- Cart ---------- */
+const here = cart => cart.restaurant === R.slug;
+
+function totals(cart) {
+  const sub = here(cart) ? cartSubtotal(cart) : 0;
+  const offer = here(cart) ? OFFERS.find(o => o.code === cart.promo) : null;
+  const works = offer && (!offer.min || sub >= offer.min) && (!offer.ok || offer.ok());
+  const fee = sub && cart.fulfillment === 'Delivery' ? (works && offer.free ? 0 : DELIVERY_FEE) : 0;
+  const off = works && offer.off ? Math.round(offer.off(sub)) : 0;
+  return { sub, fee, off, offer, works, total: sub + fee - off };
 }
 
-function renderCart(r) {
-  const cart = loadCart();
-  const list = document.getElementById('cartList');
-  const belongsHere = cart.restaurant === r.slug;
-  const entries = belongsHere ? Object.entries(cart.items) : [];
+function renderCart() {
+  const cart = loadCart(), t = totals(cart), mode = cart.fulfillment || 'Delivery';
+  const lines = here(cart) ? Object.entries(cart.items).map(([id, qty]) => [getDish(R.slug, id), qty]).filter(([d]) => d) : [];
+  const count = lines.reduce((n, [, q]) => n + q, 0);
 
-  if (entries.length === 0) {
-    list.innerHTML = '<div class="cart-empty">Your cart is empty. Add a dish to get started.</div>';
-  } else {
-    list.innerHTML = entries.map(([id, qty]) => {
-      const menuItem = r.menu.find(m => m.id === id);
-      if (!menuItem) return '';
-      return cartItemHTML(menuItem, qty);
-    }).join('');
-    list.querySelectorAll('.cart-item').forEach(row => {
-      const id = row.dataset.id;
-      row.querySelectorAll('[data-step]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const delta = parseInt(btn.dataset.step, 10);
-          const current = loadCart();
-          const newQty = (current.items[id] || 0) + delta;
-          setQty(id, newQty);
-          renderCart(r);
-        });
-      });
-    });
-  }
+  $('cartList').innerHTML = lines.map(([d, qty]) => `
+    <div class="line" data-id="${d.id}">
+      <img src="${d.image}" alt="">
+      <div><h3>${d.name}</h3><strong>${money(d.price * qty)}</strong></div>
+      <div class="qty"><button type="button" data-step="-1" aria-label="${qty === 1 ? 'Remove' : 'One less'} ${d.name}">${icon('minus')}</button><span aria-label="Quantity ${qty}">${qty}</span><button type="button" data-step="1" aria-label="One more ${d.name}">${icon('plus')}</button></div>
+    </div>`).join('') || `<div class="cart-empty"><img src="assets/images/cut/curry.webp" alt=""><p>Your plate is empty.<br>Add a dish to get started.</p></div>`;
 
-  const subtotal = entries.reduce((sum, [id, qty]) => {
-    const menuItem = r.menu.find(m => m.id === id);
-    return sum + (menuItem ? menuItem.price * qty : 0);
-  }, 0);
-  const hasItems = subtotal > 0;
-  const deliveryFee = hasItems ? DELIVERY_FEE : 0;
-  document.getElementById('cartSubtotal').textContent = `$${subtotal.toFixed(2)}`;
-  document.getElementById('cartDeliveryFee').textContent = `$${deliveryFee.toFixed(2)}`;
-  document.getElementById('cartTotal').textContent = `$${(subtotal + deliveryFee).toFixed(2)}`;
-  document.getElementById('placeOrderBtn').disabled = !hasItems;
-  document.getElementById('orderIdLabel').textContent = hasItems ? `Order ID: ${1000 + hashString(r.slug) % 8999}` : '';
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  const address = localStorage.getItem(ADDRESS_KEY);
+  $('whereText').textContent = mode === 'Delivery' ? (address || 'Add your delivery address') : `${mode === 'Dine In' ? 'Eat in at' : 'Pick up from'} ${R.address}`;
+  $('addressChange').hidden = mode !== 'Delivery' || !$('addressForm').hidden;
+  $('addressChange').textContent = address ? 'Change' : 'Add';
+  if (mode !== 'Delivery') closeAddress();
 
-  const itemCount = entries.reduce((sum, [, qty]) => sum + qty, 0);
-  document.getElementById('mobileCartCount').textContent = `${itemCount} item${itemCount === 1 ? '' : 's'}`;
-  document.getElementById('mobileCartSubtotal').textContent = `$${subtotal.toFixed(2)}`;
+  $('sums').hidden = !count;
+  $('sums').innerHTML = `<div><dt>Subtotal</dt><dd>${money(t.sub)}</dd></div>` +
+    (mode === 'Delivery' ? `<div><dt>Delivery</dt><dd>${t.fee ? money(t.fee) : 'Free'}</dd></div>` : '') +
+    (t.offer ? `<div class="promo"><dt>${t.offer.code} <button type="button" id="dropOffer">Remove</button></dt><dd>${!t.works ? `Spend ${money(t.offer.min || 0)}` : t.off ? '−' + money(t.off) : 'Applied'}</dd></div>` : '') +
+    `<div class="total"><dt>Total</dt><dd>${money(t.total)}</dd></div>`;
+  $('placeOrder').disabled = !count;
+  $('placeOrder').textContent = count ? `Place order · ${money(t.total)}` : 'Place order';
+  $('tabCartText').textContent = count ? money(t.total) : 'Cart';
+  $('tabCart').classList.toggle('has-items', count > 0);
+  $('tabCart').setAttribute('aria-label', count ? `Open your order, ${plural(count, 'item')}, ${money(t.total)}` : 'Open your order');
+  // Badges count this kitchen only, so they always match the order shown here
+  document.querySelectorAll('.cart-badge').forEach(b => { b.textContent = count; b.hidden = !count; });
+}
 
-  const fulfillment = (belongsHere && cart.fulfillment) || 'Delivery';
-  document.querySelectorAll('#fulfillmentToggle button').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.mode === fulfillment);
+function closeAddress() { $('addressForm').hidden = true; $('whereText').hidden = false; }
+
+function wireCart() {
+  $('cartList').addEventListener('click', e => {
+    const b = e.target.closest('[data-step]');
+    if (!b) return;
+    const id = b.closest('.line').dataset.id, step = +b.dataset.step;
+    setQty(id, (loadCart().items[id] || 0) + step);
+    renderCart();
+    // Redrawing the list drops keyboard focus: put it back on the same button
+    const row = document.querySelector(`.line[data-id="${id}"] [data-step="${step}"]`);
+    (row || $('cartList').querySelector('[data-step]') || $('cartTitle')).focus?.();
+  });
+  $('modes').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { updateCart({ fulfillment: b.dataset.mode }); renderCart(); }
+  });
+  $('sums').addEventListener('click', e => { if (e.target.id === 'dropOffer') { updateCart({ promo: null }); renderCart(); } });
+  $('addressChange').addEventListener('click', () => {
+    $('addressInput').value = localStorage.getItem(ADDRESS_KEY) || '';
+    $('addressForm').hidden = false; $('whereText').hidden = true; $('addressChange').hidden = true;
+    $('addressInput').focus();
+  });
+  $('addressForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('addressInput').value.trim();
+    if (v) localStorage.setItem(ADDRESS_KEY, v); else localStorage.removeItem(ADDRESS_KEY);
+    closeAddress(); renderCart(); $('addressChange').focus();
+  });
+
+  // On smaller screens the order slides in over the page
+  const cart = $('cart'), drawer = window.matchMedia('(max-width: 1100px)');
+  let from = null;
+  const toggle = open => {
+    if (open && !drawer.matches) { cart.scrollIntoView({ block: 'nearest' }); return; }
+    if (open) from = document.activeElement;
+    cart.classList.toggle('open', open);
+    $('veil').classList.toggle('open', open);
+    document.body.classList.toggle('locked', open);
+    if (open) $('cartClose').focus(); else if (from) { from.focus(); from = null; }
+  };
+  $('tabCart').addEventListener('click', () => toggle(true));
+  $('headCart').addEventListener('click', () => toggle(true));
+  $('cartClose').addEventListener('click', () => toggle(false));
+  $('veil').addEventListener('click', () => toggle(false));
+  drawer.addEventListener('change', () => toggle(false));
+  document.addEventListener('keydown', e => {
+    if (!cart.classList.contains('open')) return;
+    if (e.key === 'Escape') toggle(false);
+    if (e.key === 'Tab') {
+      const f = [...cart.querySelectorAll('button, input')].filter(x => !x.disabled && x.offsetParent);
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+      else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  $('placeOrder').addEventListener('click', () => {
+    const now = loadCart();
+    if (!here(now) || !cartCount(now)) return;
+    const mode = now.fulfillment || 'Delivery';
+    if (mode === 'Delivery' && !localStorage.getItem(ADDRESS_KEY)) {
+      showToast('Add your delivery address first');
+      $('addressChange').click();
+      return;
+    }
+    const number = 1000 + Math.floor(Math.random() * 8999);
+    const next = { 'Delivery': `is on its way. Expect it in ${R.deliveryTime}.`, 'Dine In': 'is being prepared. Your table is waiting.', 'Takeaway': `is being prepared. Pick it up from ${R.address.split(',')[0]}.` }[mode];
+    $('doneText').textContent = `Order #${number} from ${R.name} ${next}`;
+    toggle(false);
+    clearCart(); renderCart();
+    $('doneOverlay').hidden = false;
+    $('doneClose').focus();
+  });
+  const closeDone = () => { $('doneOverlay').hidden = true; };
+  $('doneClose').addEventListener('click', closeDone);
+  $('doneOverlay').addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeDone();
+    if (e.key === 'Tab') { e.preventDefault(); const f = [...$('doneOverlay').querySelectorAll('a, button')]; f[document.activeElement === f[0] ? 1 : 0].focus(); }
   });
 }
 
-function wireFulfillmentToggle(r) {
-  document.querySelectorAll('#fulfillmentToggle button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setFulfillment(btn.dataset.mode);
-      renderCart(r);
-    });
+/* ---------- Reviews, bookings and offers ---------- */
+function renderReviews() {
+  const seed = hash(R.slug);
+  const top = [...R.menu].sort((a, b) => b.rating - a.rating).slice(0, 3);
+  $('reviewsGrid').innerHTML = top.map((d, i) => `
+    <figure>
+      <img src="${d.image}" alt="" loading="lazy">
+      <blockquote>${COMMENTS[(seed + i) % COMMENTS.length]}</blockquote>
+      ${starsHTML(d.rating)}
+      <figcaption><b>${REVIEWERS[(seed + i * 2) % REVIEWERS.length]}</b> on ${d.name}</figcaption>
+    </figure>`).join('');
+  $('reviewsSummary').textContent = `${R.rating.toFixed(1)} out of 5 from ${R.reviews} reviews`;
+}
+
+const BOOK_KEY = 'feastly_bookings';
+const allBookings = () => { try { return JSON.parse(localStorage.getItem(BOOK_KEY)) || []; } catch (e) { return []; } };
+const when = b => new Date(`${b.date}T${b.time}`).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+
+function renderBookings() {
+  const mine = allBookings().filter(b => b.slug === R.slug);
+  $('myBookings').innerHTML = mine.length ? `<h3>Your bookings</h3>${mine.map(b => `<p><span><b>${when(b)}</b>${plural(+b.party, 'guest')}</span><button type="button" data-cancel="${b.id}">Cancel</button></p>`).join('')}` : '';
+}
+
+function wireBookings() {
+  const form = $('bookForm'), today = new Date();
+  $('resDate').min = new Date(today - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const b = { id: Date.now(), slug: R.slug, party: $('resParty').value, date: $('resDate').value, time: $('resTime').value };
+    localStorage.setItem(BOOK_KEY, JSON.stringify([...allBookings(), b]));
+    $('bookDoneText').textContent = `Thanks, ${$('resName').value.trim()}! Your table for ${b.party} at ${R.name} is requested for ${when(b)}.`;
+    form.hidden = true; $('bookDone').hidden = false; $('bookDone').focus();
+    renderBookings();
   });
-}
-
-function wireSearch(r) {
-  const input = document.getElementById('menuSearch');
-  input.addEventListener('input', () => {
-    SEARCH_TERM = input.value;
-    renderDishGrid(r);
+  $('bookAgain').addEventListener('click', () => { form.reset(); form.hidden = false; $('bookDone').hidden = true; $('resName').focus(); });
+  $('myBookings').addEventListener('click', e => {
+    const id = e.target.dataset.cancel;
+    if (!id) return;
+    localStorage.setItem(BOOK_KEY, JSON.stringify(allBookings().filter(b => String(b.id) !== id)));
+    renderBookings(); showToast('Booking cancelled');
   });
+  renderBookings();
 }
 
-function wireSidebarNav() {
-  document.querySelectorAll('[data-scroll]').forEach(el => {
-    el.addEventListener('click', () => {
-      document.querySelectorAll('.side-nav-item').forEach(item => item.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById(el.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-  document.getElementById('switchRestaurantBtn')?.addEventListener('click', () => {
-    window.location.href = 'index.html';
-  });
-}
-
-function wireMobileCartDrawer() {
-  const rail = document.getElementById('appRail');
-  const backdrop = document.getElementById('railBackdrop');
-  const openCart = () => { rail.classList.add('open'); backdrop.classList.add('open'); };
-  const closeCart = () => { rail.classList.remove('open'); backdrop.classList.remove('open'); };
-  document.getElementById('mobileCartBar').addEventListener('click', openCart);
-  document.getElementById('railCloseBtn').addEventListener('click', closeCart);
-  backdrop.addEventListener('click', closeCart);
-}
-
-function closeMobileCart() {
-  document.getElementById('appRail').classList.remove('open');
-  document.getElementById('railBackdrop').classList.remove('open');
-}
-
-function wirePlaceOrder(r) {
-  document.getElementById('placeOrderBtn').addEventListener('click', () => {
+function wireOffers() {
+  $('offerGrid').innerHTML = OFFERS.map(o => `
+    <article><strong>${o.big}</strong><h3>${o.title}</h3><p>${o.desc}</p><button type="button" class="btn btn-ink" data-offer="${o.code}">Use ${o.code}</button></article>`).join('');
+  $('offerGrid').addEventListener('click', e => {
+    const o = OFFERS.find(x => x.code === e.target.dataset.offer);
+    if (!o) return;
     const cart = loadCart();
-    if (cart.restaurant !== r.slug || cartCount(cart) === 0) return;
-    const orderNumber = 1000 + Math.floor(Math.random() * 8999);
-    document.getElementById('confirmOrderNumber').textContent = `#${orderNumber}`;
-    document.getElementById('confirmRestName').textContent = r.name;
-    document.getElementById('confirmEta').textContent = r.deliveryTime;
-    closeMobileCart();
-    document.getElementById('confirmOverlay').hidden = false;
-    clearCart();
-    renderCart(r);
-  });
-
-  document.getElementById('confirmCloseBtn').addEventListener('click', () => {
-    document.getElementById('confirmOverlay').hidden = true;
-  });
-  document.getElementById('confirmBrowseBtn').addEventListener('click', () => {
-    window.location.href = 'index.html';
+    if (!here(cart) || !cartCount(cart)) return showToast('Add a dish first, then use your offer');
+    if (o.ok && !o.ok()) return showToast(o.why);
+    if (o.free && cart.fulfillment !== 'Delivery') return showToast('This one is for delivery orders');
+    updateCart({ promo: o.code }); renderCart();
+    const t = totals(loadCart());
+    showToast(t.works ? `${o.code} added to your order` : `Spend ${money(o.min - t.sub)} more to unlock ${o.code}`);
   });
 }
 
-function initOrderPage() {
-  const slug = getQueryParam('restaurant');
-  const r = slug ? getRestaurant(slug) : null;
+function wireTabs() {
+  const links = [...document.querySelectorAll('.tabs a')];
+  const secs = links.map(a => document.querySelector(a.hash));
+  const mark = () => {
+    const line = innerHeight * 0.4, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    let at = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) at = i; });
+    if (end) at = secs.length - 1;
+    links.forEach((a, i) => { a.classList.toggle('on', i === at); if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+}
 
-  if (!r) {
-    document.getElementById('appShell').style.display = 'none';
-    document.getElementById('pickRestaurantOverlay').hidden = false;
+document.addEventListener('DOMContentLoaded', () => {
+  R = getRestaurant(new URLSearchParams(location.search).get('restaurant'));
+  if (!R) {
+    $('orderPage').hidden = true;
+    document.querySelector('.tabs').hidden = true;
+    $('headCart').hidden = true;
+    $('pickOverlay').hidden = false;
     return;
   }
-
-  CURRENT_RESTAURANT = r;
-  renderIdentity(r);
-  renderCategoryChips(r);
-  renderDishGrid(r);
-  renderReviews(r);
-  renderPromotions();
-  renderCart(r);
-  wireFulfillmentToggle(r);
-  wireSearch(r);
-  wireSidebarNav();
-  renderUpcomingReservations(r);
-  wireReservations(r);
-  wireAddressEditing(r);
-  wirePlaceOrder(r);
-  wireMobileCartDrawer();
-}
-
-document.addEventListener('DOMContentLoaded', initOrderPage);
+  renderBanner();
+  renderChips(); renderDishes(); wireMenu();
+  wireCart(); renderCart();
+  renderReviews(); wireBookings(); wireOffers(); wireTabs();
+});

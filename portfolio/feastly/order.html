@@ -8,217 +8,129 @@
 <meta name="description" content="Ordering page of Feastly, a food ordering site for Georgetown's kitchens. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=30">
 <meta name="robots" content="noindex, follow">
 </head>
-<body>
+<body class="order">
+<a class="skip-link" href="#menu">Skip to menu</a>
 
-<div class="app-shell" id="appShell">
-  <aside class="app-sidebar">
-    <a class="side-logo" href="index.html" aria-label="Feastly home"><img src="assets/images/logo-mark.png?v=1" alt="" width="534" height="442"></a>
-    <nav class="side-nav">
-      <button type="button" class="side-nav-item active" data-scroll="dashboardTop">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        <span class="side-label">Dashboard</span>
-      </button>
-      <button type="button" class="side-nav-item" data-scroll="menuSection">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-        <span class="side-label">Menu</span>
-      </button>
-      <button type="button" class="side-nav-item" data-scroll="reservationsSection">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/></svg>
-        <span class="side-label">Reservations</span>
-      </button>
-      <button type="button" class="side-nav-item" data-scroll="reviewsSection">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg>
-        <span class="side-label">Reviews</span>
-      </button>
-      <button type="button" class="side-nav-item" data-scroll="promotionsSection">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
-        <span class="side-label">Promotions</span>
-      </button>
-    </nav>
-    <a class="side-nav-item side-back" href="index.html">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      <span class="side-label">Restaurants</span>
-    </a>
-  </aside>
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="index.html" aria-label="Feastly home"><span class="brand-mark"></span>Feastly</a>
+  <nav class="tabs" aria-label="This kitchen">
+    <a href="#menu" class="on"><span data-i="plate"></span>Menu</a>
+    <a href="#reviews"><span data-i="chat"></span>Reviews</a>
+    <a href="#book"><span data-i="table"></span>Book</a>
+    <a href="#offers"><span data-i="tag"></span>Offers</a>
+    <button type="button" class="tab-cart" id="tabCart"><span data-i="bag"></span><span id="tabCartText">Cart</span><b class="cart-badge" hidden>0</b></button>
+  </nav>
+  <div class="header-actions">
+    <a class="btn btn-line switch" href="index.html#restaurants"><span data-i="back"></span> All kitchens</a>
+    <button type="button" class="cart-link" id="headCart" aria-label="Open your order" data-i="bag"><span class="cart-badge" hidden>0</span></button>
+  </div>
+</header>
 
-  <main class="app-main">
-    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Order from Feastly</h1>
-    <div class="dashboard-topbar" id="dashboardTop">
-      <a class="restaurant-identity" href="index.html" id="restaurantIdentity" style="cursor:pointer;">
-        <img id="restLogo" src="" alt="">
-        <div>
-          <div class="ri-name" id="restName">Restaurant</div>
-          <div class="ri-cuisine" id="restCuisine">Cuisine</div>
-        </div>
-      </a>
-      <div class="search-bar">
-        <input type="text" id="menuSearch" placeholder="Search this menu — dishes, categories...">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      </div>
-      <button class="switch-restaurant-btn" id="switchRestaurantBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M4.5 15a8 8 0 0 0 14.5 3.4M19.5 9A8 8 0 0 0 5 5.6"/></svg>
-        Switch Restaurant
-      </button>
+<main id="orderPage">
+<section class="banner" id="banner" aria-labelledby="restName">
+  <div class="banner-copy">
+    <h1 id="restName">Kitchen</h1>
+    <p id="restTagline"></p>
+    <ul id="restFacts"></ul>
+  </div>
+  <img id="restPlate" src="data:," alt="">
+</section>
+
+<div class="order-grid">
+  <section id="menu" class="menu" aria-labelledby="menuTitle">
+    <div class="menu-head">
+      <h2 id="menuTitle">Menu</h2>
+      <label class="search"><span data-i="search"></span><span class="sr-only">Search this menu</span><input type="search" id="menuSearch" placeholder="Search this menu"></label>
     </div>
+    <div class="chips" id="categoryChips" role="group" aria-label="Filter the menu"></div>
+    <p class="sr-only" id="dishCount" aria-live="polite"></p>
+    <div class="dishes" id="dishGrid"></div>
+  </section>
 
-    <section id="menuSection">
-      <div class="section-head-row">
-        <h2>Menu</h2>
-        <span class="muted-link" id="dishCountLabel"></span>
-      </div>
-      <div class="category-chips" id="categoryChips"></div>
-      <div class="dish-grid" id="dishGrid"></div>
-    </section>
-
-    <section id="reservationsSection">
-      <div class="section-head-row">
-        <h2>Reservations</h2>
-        <span class="muted-link" id="reservationsSummary"></span>
-      </div>
-      <div class="reservation-layout">
-        <div class="reservation-panel">
-          <form id="reservationForm" class="reservation-form">
-            <div class="form-row">
-              <div class="form-field"><label>Name</label><input type="text" id="resName" required placeholder="Your name"></div>
-              <div class="form-field"><label>Party Size</label><input type="number" id="resParty" min="1" max="20" value="2" required></div>
-            </div>
-            <div class="form-row">
-              <div class="form-field"><label>Date</label><input type="date" id="resDate" required></div>
-              <div class="form-field"><label>Time</label><input type="time" id="resTime" value="19:00" required></div>
-            </div>
-            <div class="form-field"><label>Notes (optional)</label><textarea id="resNotes" rows="2" placeholder="Allergies, occasion, seating preference..."></textarea></div>
-            <button type="submit" class="place-order-btn">Request Table</button>
-          </form>
-          <div id="reservationConfirm" class="reservation-confirm" hidden>
-            <div class="check-badge">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-            </div>
-            <h3>Table requested!</h3>
-            <p id="reservationConfirmText"></p>
-            <button type="button" class="switch-restaurant-btn" id="reservationNewBtn">Make Another Reservation</button>
-          </div>
-        </div>
-        <div class="reservation-side-card">
-          <h3>Upcoming reservations</h3>
-          <div id="upcomingReservationsList"></div>
-        </div>
-        <div class="reservation-side-card">
-          <h3>Reservation policy</h3>
-          <ul class="reservation-policy-list">
-            <li>Tables held for 15 minutes past reservation time.</li>
-            <li>Parties of 8+ require 24 hours notice.</li>
-            <li>Cancel or reschedule any time before arrival.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="reviewsSection">
-      <div class="section-head-row">
-        <h2>Reviews</h2>
-        <span class="muted-link" id="reviewsSummary"></span>
-      </div>
-      <div class="reviews-grid" id="reviewsGrid"></div>
-    </section>
-
-    <section id="promotionsSection">
-      <div class="section-head-row">
-        <h2>Promotions</h2>
-        <span class="muted-link">Active offers</span>
-      </div>
-      <div class="promo-grid" id="promoGrid"></div>
-    </section>
-
-  </main>
-
-  <aside class="app-rail" id="appRail">
-    <button type="button" class="rail-close-btn" id="railCloseBtn" aria-label="Close cart">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </button>
-    <div class="delivery-card">
-      <div class="dcard-head">
-        <span>Delivery Address</span>
-        <button class="change-btn" id="changeAddressBtn">Change</button>
-      </div>
-      <div class="dcard-row" id="addressDisplayRow">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        <span id="deliveryAddress">Address</span>
-      </div>
-      <div class="dcard-row address-edit-row" id="addressEditRow" hidden>
-        <input type="text" id="addressInput" class="address-input" placeholder="Enter delivery address">
-        <button type="button" class="change-btn" id="saveAddressBtn">Save</button>
-      </div>
-      <div class="dcard-row">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        <span id="deliveryEta">ETA</span>
-      </div>
+  <aside class="cart" id="cart" aria-labelledby="cartTitle">
+    <div class="cart-head"><h2 id="cartTitle">Your order</h2><button type="button" class="cart-close" id="cartClose" aria-label="Close your order" data-i="close"></button></div>
+    <div class="modes" id="modes" role="group" aria-label="How would you like it?">
+      <button type="button" data-mode="Delivery">Delivery</button><button type="button" data-mode="Dine In">Dine in</button><button type="button" data-mode="Takeaway">Takeaway</button>
     </div>
-
-    <div class="fulfillment-toggle" id="fulfillmentToggle">
-      <button data-mode="Delivery" class="active">Delivery</button>
-      <button data-mode="Dine In">Dine In</button>
-      <button data-mode="Takeaway">Takeaway</button>
+    <div class="where" id="where">
+      <span data-i="pin"></span>
+      <p id="whereText"></p>
+      <button type="button" id="addressChange">Change</button>
+      <form id="addressForm" hidden><label class="sr-only" for="addressInput">Delivery address</label><input id="addressInput" type="text" autocomplete="street-address" placeholder="Your delivery address"><button type="submit" class="btn btn-ink">Save</button></form>
     </div>
-
-    <div class="cart-head">
-      <h3>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-        Cart
-      </h3>
-      <span class="order-id" id="orderIdLabel"></span>
-    </div>
-
     <div class="cart-list" id="cartList"></div>
-
-    <div class="cart-summary">
-      <div class="row"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
-      <div class="row"><span>Delivery Charge</span><span id="cartDeliveryFee">$2.50</span></div>
-      <div class="row total"><span>Total</span><span id="cartTotal">$0.00</span></div>
-    </div>
-    <button class="place-order-btn" id="placeOrderBtn" disabled>Place Order</button>
+    <dl class="sums" id="sums"></dl>
+    <button type="button" class="btn btn-red place" id="placeOrder">Place order</button>
   </aside>
 </div>
 
-<div class="rail-backdrop" id="railBackdrop"></div>
-<button type="button" class="mobile-cart-bar" id="mobileCartBar">
-  <span class="mobile-cart-bar-info">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-    <span id="mobileCartCount">0 items</span>
-  </span>
-  <span id="mobileCartSubtotal">$0.00</span>
-</button>
+<section class="section reviews" id="reviews" aria-labelledby="reviewsTitle">
+  <div class="head"><h2 id="reviewsTitle">What people <em>say</em></h2><p id="reviewsSummary"></p></div>
+  <div class="review-grid" id="reviewsGrid"></div>
+</section>
 
-<div class="overlay" id="confirmOverlay" hidden>
-  <div class="confirm-card">
-    <div class="check-badge">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+<section class="section book" id="book" aria-labelledby="bookTitle">
+  <div class="book-side">
+    <h2 id="bookTitle">Save me <em>a table</em></h2>
+    <p>Same-day requests are welcome.</p>
+    <ul>
+      <li>Tables are held for 15 minutes past your time.</li>
+      <li>Parties of 8 or more need 24 hours notice.</li>
+      <li>Cancel or reschedule any time before you arrive.</li>
+    </ul>
+    <div id="myBookings"></div>
+  </div>
+  <div class="book-card">
+    <form id="bookForm">
+      <label>Name<input type="text" id="resName" required autocomplete="name" placeholder="Your name"></label>
+      <label>Guests<input type="number" id="resParty" min="1" max="20" value="2" required></label>
+      <label>Date<input type="date" id="resDate" required></label>
+      <label>Time<input type="time" id="resTime" value="19:00" required></label>
+      <label class="full">Notes (optional)<textarea id="resNotes" rows="2" placeholder="Allergies, occasion, where you'd like to sit"></textarea></label>
+      <button type="submit" class="btn btn-red full">Request table</button>
+    </form>
+    <div id="bookDone" class="book-done" tabindex="-1" hidden>
+      <span class="tick" data-i="check"></span>
+      <h3>Table requested!</h3>
+      <p id="bookDoneText"></p>
+      <button type="button" class="btn btn-line" id="bookAgain">Make another booking</button>
     </div>
-    <h3>Order placed!</h3>
-    <p>Your order <span class="order-number" id="confirmOrderNumber">#0000</span> from <span id="confirmRestName"></span> is on its way. Estimated arrival <span id="confirmEta"></span>.</p>
-    <div class="confirm-actions">
-      <button class="secondary" id="confirmBrowseBtn">Browse More</button>
-      <button class="primary" id="confirmCloseBtn">Done</button>
-    </div>
+  </div>
+</section>
+
+<section class="section offers" id="offers" aria-labelledby="offersTitle">
+  <h2 id="offersTitle">A little <em>off the top</em></h2>
+  <div class="offer-grid" id="offerGrid"></div>
+</section>
+</main>
+
+<footer class="order-foot"><p>© 2026 Feastly. Concept build by Fynix Studios — a portfolio demo, not a live ordering service.</p></footer>
+<div class="veil" id="veil"></div>
+
+<div class="overlay" id="doneOverlay" hidden>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+    <span class="tick" data-i="check"></span>
+    <h3 id="doneTitle">Order placed!</h3>
+    <p id="doneText"></p>
+    <div class="popup-actions"><a class="btn btn-line" href="index.html#restaurants">Browse kitchens</a><button type="button" class="btn btn-red" id="doneClose">Done</button></div>
   </div>
 </div>
 
-<div class="overlay" id="pickRestaurantOverlay" hidden>
-  <div class="confirm-card">
-    <h3>Pick a restaurant</h3>
-    <p>This link didn't specify a restaurant. Head back to the browse page to choose one.</p>
-    <div class="confirm-actions">
-      <a class="primary" href="index.html" style="flex:1; display:flex; align-items:center; justify-content:center; text-decoration:none;">Browse Restaurants</a>
-    </div>
+<div class="overlay" id="pickOverlay" hidden>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <h3 id="pickTitle">Pick a kitchen</h3>
+    <p>Choose one of our ten kitchens to see its menu.</p>
+    <div class="popup-actions"><a class="btn btn-red" href="index.html#restaurants">Browse kitchens</a></div>
   </div>
 </div>
 
-<script src="data.js?v=4"></script>
-<script src="cart.js?v=3"></script>
-<script src="order.js?v=6"></script>
+<script src="data.js?v=5"></script>
+<script src="cart.js?v=4"></script>
+<script src="order.js?v=7"></script>
 <script src="../../assets/js/demo-bar.js?v=5" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
