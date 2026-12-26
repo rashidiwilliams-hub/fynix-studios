@@ -23,57 +23,58 @@
 
 .bd-card {
   flex: none; display: flex; flex-direction: column; width: clamp(340px, 30vw, 520px); overflow: hidden;
-  --bd-ink: var(--tp-heading-primary); --bd-soft: var(--tp-text-2); --bd-chip: rgba(255, 255, 255, 0.09); --bd-btn: var(--tp-heading-primary); --bd-btn-ink: var(--tp-common-white);
+  --bd-ink: var(--tp-heading-primary); --bd-soft: var(--tp-text-2); --bd-accent: var(--fx-accent);
   border: 1px solid var(--fx-line); border-radius: 28px; background: var(--fx-card); color: var(--bd-ink); scroll-snap-align: start; transition: background 0.35s ease, border-color 0.35s ease;
 }
-body:not(.theme-dark) .bd-card { --bd-chip: rgba(0, 0, 0, 0.07); }
 .bd-card.is-active, body:not(.theme-dark) .bd-card.is-active {
-  --bd-ink: #14151a; --bd-soft: #14151a; --bd-chip: #fff; --bd-btn: #14151a; --bd-btn-ink: #fff;
+  --bd-ink: #14151a; --bd-soft: #14151a; --bd-accent: #14151a; /* orange on orange would vanish */
   border-color: #ff5a26; background: #ff5a26;
 }
 
 .bd-info { container-type: inline-size; flex: 1; display: flex; flex-direction: column; padding: 24px 26px 22px; }
-.bd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.bd-tag { padding: 8px 14px; border-radius: 999px; background: var(--bd-chip); font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--bd-ink); }
-.bd-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bd-chip); color: var(--bd-ink); transition: background 0.35s ease, color 0.35s ease; }
-.bd-card.is-active .bd-icon { background: #14151a; color: #fff; }
+.bd-top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.bd-tag { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.35; text-transform: uppercase; color: var(--bd-accent); }
+.bd-more { flex: none; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--bd-soft); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.bd-more:hover { color: var(--bd-accent); }
 .bd-title { margin: 26px 0 0; white-space: nowrap; font-size: min(9.3cqw, 42px); /* the longest name fits on one line */ font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; color: var(--bd-ink); }
 .bd-text { margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: var(--bd-ink); text-wrap: pretty; }
 .bd-list { margin: 14px 0 0; padding: 0; list-style: none; }
 .bd-list li { position: relative; padding: 3px 0 3px 20px; font-size: 14px; line-height: 1.4; color: var(--bd-soft); }
-.bd-list li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.bd-list li::before { content: ""; position: absolute; left: 0; top: 10px; width: 6px; height: 6px; background: var(--bd-accent); }
 .bd-omi { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12px; line-height: 1.3; color: var(--bd-soft); }
 .bd-omi img { width: auto; height: 26px; }
 body.theme-dark .bd-card:not(.is-active) .bd-omi img { filter: invert(1); }
-.bd-price { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
+.bd-price { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 18px; }
 .bd-price p { margin: 0; font-size: 13px; line-height: 1.3; color: var(--bd-soft); }
-.bd-price strong { display: block; color: var(--bd-ink); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.bd-price strong { display: block; white-space: nowrap; color: var(--bd-ink); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .bd-price small { font-size: 13px; font-weight: 600; letter-spacing: 0; }
-.bd-price a { padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--bd-ink); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 
 /* Blueprint and finished work, two equal squares side by side */
-.bd-shot { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 26px; }
+.bd-shot { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 26px 26px; }
 .bd-shot img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: center top; border-radius: 12px; }
-.bd-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 26px 22px; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--bd-ink); }
-.bd-cta:hover { color: var(--bd-ink); }
-.bd-cta i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bd-btn); color: var(--bd-btn-ink); font-size: 18px; font-style: normal; transition: transform 0.25s ease; }
-.bd-cta:hover i { transform: translateX(3px); }
+.bd-cta { flex: none; padding: 12px; border: 1px solid var(--bd-accent); border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; color: var(--bd-accent); transition: background 0.25s ease, color 0.25s ease; }
+.bd-cta:hover, .bd-cta:focus-visible { background: var(--bd-accent); color: #fff; }
+/* Narrow cards: the button takes its own row, and every label gets the same two-line space so titles line up */
+@container (max-width: 374px) {
+  .bd-top { min-height: 36px; }
+  .bd-more { font-size: 13px; }
+  .bd-price { flex-direction: column; align-items: stretch; }
+  .bd-cta { padding: 14px 16px; font-size: 14px; }
+}
 
 .bd-nav button:focus-visible, .bd-track:focus-visible { outline: 2px solid #ff5a26; outline-offset: 3px; }
-.bd-card a:focus-visible { outline: 2px solid var(--bd-ink); outline-offset: -4px; border-radius: 14px; }
+.bd-card a:focus-visible { outline: 2px solid var(--bd-ink); outline-offset: 3px; }
 
 @media (max-width: 767px) {
   .bd-navrow { position: static; margin-top: 18px; }
   .bd-nav button { width: 46px; height: 46px; }
   .bd-track { gap: 12px; margin-top: 16px; }
   .bd-card { width: min(84vw, 340px); border-radius: 24px; }
-  .bd-shot { margin: 0 20px; }
+  .bd-shot { margin: 0 20px 20px; }
   .bd-info { padding: 20px 20px 18px; }
   .bd-title { margin-top: 20px; }
   .bd-list { display: none; } /* full lists are on the packages page */
-  .bd-price a { padding: 12px 0; }
-  .bd-cta { padding: 16px 20px 18px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bd-card, .bd-cta i, .bd-icon { transition: none; }
+  .bd-card, .bd-cta { transition: none; }
 }
