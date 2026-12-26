@@ -1,5 +1,5 @@
-/* Homepage portfolio slider. Going forward, the chosen card grows to fill the stage;
-   going back, the current project shrinks into the first card. */
+/* Homepage portfolio slider. Going forward, the chosen card (a website screenshot) grows to
+   fill the stage as the full-size website; going back plays the same in reverse. */
 (function () {
   var root = document.querySelector('.sc');
   if (!root) return;
@@ -14,20 +14,27 @@
   var DELAY = 6000;
   var loaded = {};
 
+  // Desktop or phone capture of the real website, to suit the screen
+  var phone = window.matchMedia('(max-width: 767px)');
+  function shot(i) { return 'assets/images/showcase/' + slides[i].dataset.site + (phone.matches ? '-m' : '') + '.webp'; }
+
   function load(i) {
     if (!loaded[i]) {
       var img = new Image();
-      img.src = slides[i].dataset.src;
+      img.src = shot(i);
       loaded[i] = img.decode ? img.decode().catch(function () {}) : Promise.resolve();
     }
     return loaded[i];
   }
   function layer(i) {
-    var img = document.createElement('img');
+    var site = document.createElement('div'), img = document.createElement('img'), shade = document.createElement('div');
+    site.className = 'sc-site';
+    shade.className = 'sc-shade';
     img.alt = '';
-    img.src = slides[i].dataset.src;
-    img.style.objectPosition = slides[i].dataset.pos;
-    return img;
+    img.src = shot(i);
+    site.appendChild(img);
+    site.appendChild(shade);
+    return site;
   }
   // Cards that sit past the right edge must not take keyboard focus
   function syncCards() {
@@ -40,11 +47,11 @@
     });
   }
   function firstSlotRect() {
-    var s = stage.getBoundingClientRect(), d = deck.getBoundingClientRect();
+    var s = media.getBoundingClientRect(), d = deck.getBoundingClientRect();
     return { left: d.left - s.left, top: d.top - s.top, width: cards[0].offsetWidth, height: d.height };
   }
-  function box(r, radius, pos) {
-    return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: radius + 'px', objectPosition: pos };
+  function box(r, radius) {
+    return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: radius + 'px' };
   }
 
   function render(prev, back) {
@@ -80,12 +87,12 @@
   }
 
   function move(to, back) {
-    var prev = active, stageBox = { left: 0, top: 0, width: stage.clientWidth, height: stage.clientHeight };
+    var prev = active, stageBox = { left: 0, top: 0, width: media.clientWidth, height: media.clientHeight };
     var old = media.lastElementChild, next = layer(to), card = cards[to];
     var animate = !reduced.matches && next.animate;
     var small, cardRect;
     if (!back) {
-      var s = stage.getBoundingClientRect(), c = card.getBoundingClientRect();
+      var s = media.getBoundingClientRect(), c = card.getBoundingClientRect();
       cardRect = { left: c.left - s.left, top: c.top - s.top, width: c.width, height: c.height };
     }
     var hadFocus = document.activeElement === card;
@@ -99,13 +106,22 @@
     if (back) {
       media.insertBefore(next, old);
       flying = old; small = firstSlotRect();
-      frames = [box(stageBox, 0, slides[prev].dataset.pos), box(small, 12, slides[prev].dataset.cardPos)];
+      frames = [box(stageBox, 0), box(small, 12)];
     } else {
       media.appendChild(next);
       flying = next;
-      frames = [box(cardRect, 12, slides[to].dataset.cardPos), box(stageBox, 0, slides[to].dataset.pos)];
+      frames = [box(cardRect, 12), box(stageBox, 0)];
     }
-    var anim = flying.animate(frames, { duration: 850, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'both' });
+    var timing = { duration: 850, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'both' };
+    var anim = flying.animate(frames, timing);
+    // The website screenshot travels with the full-size one and fades out (or in, going back)
+    var ghost = cards[back ? prev : to].querySelector('img').cloneNode();
+    ghost.className = 'sc-ghost';
+    ghost.loading = 'eager';
+    flying.insertBefore(ghost, flying.lastElementChild);
+    ghost.animate({ opacity: back ? [0, 1] : [1, 0] }, timing);
+    // The dark lower fade arrives with the website, so the growing card stays visible
+    flying.lastElementChild.animate({ opacity: back ? [1, 0] : [0, 1] }, timing);
     moving = function () {
       moving = null;
       anim.onfinish = null;
@@ -155,11 +171,20 @@
 
   new IntersectionObserver(function (entries) {
     inView = entries[entries.length - 1].isIntersecting;
-    if (inView) { root.classList.add('is-ready'); load(1); }
+    if (inView) {
+      root.classList.add('is-ready');
+      load((active + 1) % n);
+      cards.forEach(function (c) { c.querySelector('img').loading = 'eager'; });
+    }
     schedule();
   }, { threshold: 0.45 }).observe(stage);
 
   window.addEventListener('resize', syncCards);
+  phone.addEventListener('change', function () {
+    loaded = {};
+    if (moving) moving();
+    media.replaceChildren(layer(active));
+  });
   setPaused(paused);
   render(-1, false);
 })();

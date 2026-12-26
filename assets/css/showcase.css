@@ -1,33 +1,32 @@
-/* Homepage portfolio: full-screen slider. The active project fills the stage and
+/* Homepage portfolio: full-screen slider. The active website fills the stage and
    the upcoming projects wait as cards on the right (see showcase.js). */
-.sc { margin-top: 110px; color: #fff; }
-#portfolio.sc { scroll-margin-top: 0; }
+#portfolio.sc { padding-bottom: 0; }
+#portfolio .tp-blog-heading { margin-bottom: 56px; }
 .sc .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sc-stage {
-  --card-w: clamp(170px, 15.2vw, 300px);
+  --card-w: clamp(190px, 17.6vw, 350px);
   --card-gap: clamp(14px, 1.6vw, 28px);
   --pad: clamp(28px, 4.6vw, 88px);
   --ease: cubic-bezier(0.65, 0, 0.2, 1);
-  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  --strip: 64px; /* row of project names above the website */
+  position: relative; isolation: isolate; color: #fff; display: flex; flex-direction: column;
   height: 100vh; height: 100svh; min-height: 640px; max-height: 1100px;
   overflow: hidden; overflow: clip; background: #111;
 }
-.sc-media, .sc-scrim { position: absolute; inset: 0; }
-.sc-media { z-index: -2; }
-.sc-media img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.sc-scrim {
-  z-index: -1; pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.44) 32%, rgba(0, 0, 0, 0) 66%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 34%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 20%);
+.sc-media { position: absolute; inset: var(--strip) 0 0; }
+.sc-site { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+.sc-shade { position: absolute; inset: 0; }
+.sc-media { z-index: -2; overflow: hidden; overflow: clip; }
+.sc-media img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center top; }
+.sc-shade {
+  /* The top of the website stays clear; the lower part darkens behind the title and cards */
+  background: linear-gradient(0deg, #0b0b0b 0%, #0b0b0b 34%, rgba(11, 11, 11, 0.93) 46%, rgba(11, 11, 11, 0.5) 56%, rgba(11, 11, 11, 0) 68%);
 }
 
-/* Top row: section name and project names */
-.sc-top { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 26px var(--pad) 0; }
-.sc-heading { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.2; color: #fff; white-space: nowrap; }
-.sc-tabs { display: flex; gap: clamp(14px, 1.7vw, 30px); }
-.sc-tab { position: relative; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 1.2; color: rgba(255, 255, 255, 0.86); white-space: nowrap; cursor: pointer; }
+/* Top row: project names */
+.sc-top { display: flex; align-items: center; justify-content: center; height: var(--strip); padding: 0 var(--pad); background: #0b0b0b; }
+.sc-tabs { display: flex; gap: clamp(18px, 2.6vw, 48px); }
+.sc-tab { position: relative; padding: 10px 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 1.2; color: rgba(255, 255, 255, 0.86); white-space: nowrap; cursor: pointer; }
 .sc-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: #ff5a26; transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease); }
 .sc-tab:hover, .sc-tab.is-active { color: #fff; }
 .sc-tab.is-active::after { transform: scaleX(1); }
@@ -51,7 +50,7 @@
 .sc.is-ready .sc-slide.is-active > .sc-open { animation-delay: 0.5s; }
 @keyframes sc-rise { from { opacity: 0; transform: translateY(34px); } }
 
-.sc-deck { position: relative; height: calc(var(--card-w) * 1.5); }
+.sc-deck { position: relative; height: calc(var(--card-w) * 1200 / 1014); } /* the shape of the website screenshots, so none of the page is cropped */
 .sc-card {
   position: absolute; left: 0; top: 0; width: var(--card-w); height: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
   background: #222; font: inherit; text-align: left; color: #fff; cursor: pointer; box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38);
@@ -60,10 +59,10 @@
 }
 .sc-card.is-jump { transition: none; }
 .sc-card.is-hidden { visibility: hidden; }
-.sc-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.sc-card img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.5s ease; }
 .sc-card:hover img { transform: scale(1.04); }
-.sc-card::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0)); }
-.sc-card-text { position: absolute; z-index: 1; left: 16px; right: 12px; bottom: 18px; }
+/* Near-solid behind the words so the label never mixes with text in the screenshot */
+.sc-card-text { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 46px 12px 16px 16px; background: linear-gradient(0deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.94) calc(100% - 40px), rgba(10, 10, 10, 0) 100%); }
 .sc-card-text::before { content: ""; display: block; width: 16px; height: 2px; margin-bottom: 8px; background: #fff; }
 .sc-card small { display: block; margin-bottom: 5px; font-size: 12px; line-height: 1.25; }
 .sc-card strong { display: block; font-family: "Helvetica Black", "Helvetica", sans-serif; font-size: clamp(17px, 1.45vw, 26px); font-weight: 400; line-height: 1.02; letter-spacing: -0.02em; text-transform: uppercase; }
@@ -88,19 +87,19 @@
 .sc-count { min-width: 1.3em; font-family: "Helvetica Black", "Helvetica", sans-serif; font-size: 40px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .sc :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-@media (max-width: 1099px) { .sc-tabs { display: none; } }
-@media (min-width: 768px) and (max-height: 760px) { .sc-stage { --card-w: clamp(150px, 13vw, 200px); } .sc-title { font-size: clamp(38px, 4.4vw, 64px); } }
+@media (max-width: 1023px) { .sc-stage { --strip: 0px; } .sc-top { display: none; } }
+@media (min-width: 768px) and (max-height: 760px) { .sc-stage { --card-w: clamp(170px, 16vw, 240px); } .sc-title { font-size: clamp(38px, 4.4vw, 64px); } }
 
 @media (max-width: 767px) {
-  .sc { margin-top: 48px; }
-  .sc-stage { --card-w: 128px; --card-gap: 12px; --pad: 20px; min-height: 620px; max-height: 860px; touch-action: pan-y; }
-  .sc-scrim { background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.62) 55%, rgba(0, 0, 0, 0) 88%), linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 18%); }
+  #portfolio .tp-blog-heading { margin-bottom: 8px; }
+  .sc-stage { --card-w: 158px; --card-gap: 12px; --pad: 20px; min-height: 620px; max-height: 860px; touch-action: pan-y; }
+  .sc-shade { background: linear-gradient(0deg, #0b0b0b 0%, #0b0b0b 48%, rgba(11, 11, 11, 0.93) 60%, rgba(11, 11, 11, 0.5) 67%, rgba(11, 11, 11, 0) 76%); }
   .sc-main { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 24px; }
   .sc-title { font-size: clamp(36px, 12vw, 52px); }
   .sc-desc { margin-top: 12px; font-size: 15px; }
   .sc-open { margin-top: 16px; }
   .sc-deck { margin-left: var(--pad); }
-  .sc-card-text { left: 10px; right: 8px; bottom: 12px; }
+  .sc-card-text { padding: 40px 8px 12px 10px; }
   .sc-card small { display: none; }
   .sc-card strong { font-size: 15px; }
   .sc-controls { gap: 10px; padding: 18px 76px 24px var(--pad); }
