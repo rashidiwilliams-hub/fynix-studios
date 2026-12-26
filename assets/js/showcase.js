@@ -1,5 +1,5 @@
-/* Homepage portfolio slider. Going forward, the chosen card (a website screenshot) grows to
-   fill the stage as the full-size website; going back plays the same in reverse. */
+/* Homepage portfolio slider. The chosen card (a website screenshot) grows across into the
+   large website panel; going back, the current website shrinks into the first card. */
 (function () {
   var root = document.querySelector('.sc');
   if (!root) return;
@@ -7,16 +7,14 @@
   var one = function (s) { return root.querySelector(s); };
   var stage = one('.sc-stage'), media = one('.sc-media'), deck = one('.sc-deck');
   var slides = all('.sc-slide'), cards = all('.sc-card'), tabs = all('.sc-tab');
-  var play = one('.sc-play'), bar = one('.sc-progress i'), count = one('.sc-count'), live = one('.sc-live');
+  var play = one('.sc-play'), bar = one('.sc-progress i'), count = one('.sc-count b'), live = one('.sc-live');
   var n = slides.length, active = 0, moving = null, request = 0, timer = null;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var paused = reduced.matches, inView = false, hovering = false, focused = false;
   var DELAY = 6000;
   var loaded = {};
 
-  // Desktop or phone capture of the real website, to suit the screen
-  var phone = window.matchMedia('(max-width: 767px)');
-  function shot(i) { return 'assets/images/showcase/' + slides[i].dataset.site + (phone.matches ? '-m' : '') + '.webp'; }
+  function shot(i) { return 'assets/images/showcase/' + slides[i].dataset.site + '.webp'; }
 
   function load(i) {
     if (!loaded[i]) {
@@ -27,28 +25,25 @@
     return loaded[i];
   }
   function layer(i) {
-    var site = document.createElement('div'), img = document.createElement('img'), shade = document.createElement('div');
+    var site = document.createElement('img');
     site.className = 'sc-site';
-    shade.className = 'sc-shade';
-    img.alt = '';
-    img.src = shot(i);
-    site.appendChild(img);
-    site.appendChild(shade);
+    site.alt = '';
+    site.src = shot(i);
     return site;
   }
-  // Cards that sit past the right edge must not take keyboard focus
+  // Cards that sit past the edge of the slider must not take keyboard focus
   function syncCards() {
-    var right = stage.getBoundingClientRect().right, box = deck.getBoundingClientRect();
+    var width = deck.clientWidth;
     var step = cards[0].offsetWidth * 1.1; // card plus its gap
     cards.forEach(function (c) {
-      var off = c.classList.contains('is-hidden') || box.left + c.style.getPropertyValue('--slot') * step + step * 0.4 > right;
+      var off = c.classList.contains('is-hidden') || c.style.getPropertyValue('--slot') * step + step * 0.4 > width;
       c.tabIndex = off ? -1 : 0;
       if (off) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
     });
   }
   function firstSlotRect() {
-    var s = media.getBoundingClientRect(), d = deck.getBoundingClientRect();
-    return { left: d.left - s.left, top: d.top - s.top, width: cards[0].offsetWidth, height: d.height };
+    var s = media.getBoundingClientRect(), d = deck.getBoundingClientRect(), img = cards[0].querySelector('img');
+    return { left: d.left - s.left, top: d.top - s.top, width: img.offsetWidth, height: img.offsetHeight };
   }
   function box(r, radius) {
     return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: radius + 'px' };
@@ -92,7 +87,7 @@
     var animate = !reduced.matches && next.animate;
     var small, cardRect;
     if (!back) {
-      var s = media.getBoundingClientRect(), c = card.getBoundingClientRect();
+      var s = media.getBoundingClientRect(), c = card.querySelector('img').getBoundingClientRect();
       cardRect = { left: c.left - s.left, top: c.top - s.top, width: c.width, height: c.height };
     }
     var hadFocus = document.activeElement === card;
@@ -102,26 +97,18 @@
 
     if (!animate) { media.replaceChildren(next); cards[prev].classList.remove('is-hidden'); return; }
 
-    var flying, frames;
+    var flying, frames, radius = parseFloat(getComputedStyle(old).borderTopLeftRadius) || 0;
     if (back) {
       media.insertBefore(next, old);
       flying = old; small = firstSlotRect();
-      frames = [box(stageBox, 0), box(small, 12)];
+      frames = [box(stageBox, radius), box(small, 12)];
     } else {
       media.appendChild(next);
       flying = next;
-      frames = [box(cardRect, 12), box(stageBox, 0)];
+      frames = [box(cardRect, 12), box(stageBox, radius)];
     }
     var timing = { duration: 850, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'both' };
     var anim = flying.animate(frames, timing);
-    // The website screenshot travels with the full-size one and fades out (or in, going back)
-    var ghost = cards[back ? prev : to].querySelector('img').cloneNode();
-    ghost.className = 'sc-ghost';
-    ghost.loading = 'eager';
-    flying.insertBefore(ghost, flying.lastElementChild);
-    ghost.animate({ opacity: back ? [0, 1] : [1, 0] }, timing);
-    // The dark lower fade arrives with the website, so the growing card stays visible
-    flying.lastElementChild.animate({ opacity: back ? [1, 0] : [0, 1] }, timing);
     moving = function () {
       moving = null;
       anim.onfinish = null;
@@ -152,13 +139,15 @@
   tabs.forEach(function (t, i) { t.addEventListener('click', function () { go(i, i === (active - 1 + n) % n, true); }); });
 
   // Hold the slideshow while someone is reading, choosing or tabbing through it
-  [one('.sc-copy'), deck, one('.sc-tabs')].forEach(function (el) {
+  [one('.sc-slides'), deck, one('.sc-tabs'), media].forEach(function (el) {
     el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
     el.addEventListener('pointerleave', function () { hovering = false; schedule(); });
   });
   root.addEventListener('focusin', function (e) { focused = e.target.matches(':focus-visible'); schedule(); });
   root.addEventListener('focusout', function () { focused = false; schedule(); });
   document.addEventListener('visibilitychange', schedule);
+
+  media.addEventListener('click', function () { slides[active].querySelector('.sc-open').click(); });
 
   // Swipe
   var startX = 0, startY = 0;
@@ -171,6 +160,7 @@
 
   new IntersectionObserver(function (entries) {
     inView = entries[entries.length - 1].isIntersecting;
+    document.body.classList.toggle('sc-in-view', inView);
     if (inView) {
       root.classList.add('is-ready');
       load((active + 1) % n);
@@ -180,11 +170,6 @@
   }, { threshold: 0.45 }).observe(stage);
 
   window.addEventListener('resize', syncCards);
-  phone.addEventListener('change', function () {
-    loaded = {};
-    if (moving) moving();
-    media.replaceChildren(layer(active));
-  });
   setPaused(paused);
   render(-1, false);
 })();
