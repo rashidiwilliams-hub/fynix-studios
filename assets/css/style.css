@@ -2307,16 +2307,13 @@ body:not(.theme-dark) .fx-statbar { background: none; }
   .tp-portfolio-6-item.is-featured .fx-shots { aspect-ratio: 100 / 80; }
 }
 
-/* Client feature: one block of copy beside three 16:9 website previews, stepping down */
-.tp-portfolio-6-item.is-featured .fx-shots { aspect-ratio: 100 / 76.4; }
-.tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot { width: 54%; aspect-ratio: 16 / 9; border-radius: 16px; }
-.tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot:nth-child(2) { left: 23%; top: 30.1%; z-index: 1; }
-.tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot:last-child { z-index: 2; }
-.tp-featured-copy h2.tp-featured-title { font-size: clamp(27px, 9.2cqw, 56px); }
-.tp-featured-copy > p { max-width: none; margin-bottom: 0; }
-.tp-featured-client { font-weight: 600; color: var(--tp-heading-primary); }
-.tp-featured-client:hover { text-decoration: underline; text-underline-offset: 4px; }
-.tp-featured-copy .fx-statbar { margin: 26px 0; }
+/* Client feature: homepage and crop guides share a left edge, the catalogue sits over both, shifted right */
+.tp-portfolio-6-item.is-featured .fx-shots { aspect-ratio: 100 / 75.6; }
+.tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot { width: 61%; aspect-ratio: 16 / 9; border-radius: 16px; }
+.tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot:nth-child(2) { left: 39%; top: 27.3%; z-index: 2; }
+.tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot:last-child { left: 0; right: auto; z-index: 1; }
+.tp-featured-copy .fx-card-head { padding-bottom: 0; border-bottom: 0; }
+.tp-featured-copy .fx-statbar { margin: 0 0 24px; }
 @media (min-width: 768px) {
   .tp-featured-copy .fx-statbar { grid-template-columns: repeat(3, auto); gap: 0 14px; }
   .tp-featured-copy .fx-statbar li, .tp-featured-copy .fx-statbar li:last-child { padding: 13px 0 0; }
@@ -2324,7 +2321,7 @@ body:not(.theme-dark) .fx-statbar { background: none; }
   @container (max-width: 370px) { .tp-featured-copy .fx-statbar li > div, .tp-featured-copy .fx-statbar small { display: block; } }
 }
 @media (max-width: 767px) {
-  .tp-featured-copy .fx-statbar { margin: 18px 0; }
+  .tp-featured-copy .fx-statbar { margin: 4px 0 18px; }
   .tp-portfolio-6-item.is-featured .fx-shots .tp-featured-shot { border-radius: 10px; }
 }
 
