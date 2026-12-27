@@ -88,18 +88,17 @@
         ]
       }
     </script>
-    <!-- Mobile-only preloads: LCP hero slide + brand fonts (media-gated so desktop never fetches the hidden mobile carousel) -->
-    <link rel="preload" as="image" media="(max-width: 767px)" href="assets/images/carousel/carousel-01-m.jpg?v=2" imagesrcset="assets/images/carousel/carousel-01-m.jpg?v=2 560w, assets/images/carousel/carousel-01.jpg?v=3 900w" imagesizes="(max-width: 480px) 62vw, 50vw" fetchpriority="high" />
+    <!-- Brand font preloads -->
     <link rel="preload" as="font" type="font/woff2" href="assets/font/HelveticaNeueRoman.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="assets/font/HelveticaNeueBlack.woff2" crossorigin />
     <link rel="shortcut icon" href="assets/images/favicon.png" />
     <link rel="stylesheet" href="assets/vendor/swiper/swiper-bundle.min.css" />
     <link rel="stylesheet" href="assets/css/style.css?v=233" />
+    <link rel="stylesheet" href="assets/css/hero.css?v=24" />
     <link rel="stylesheet" href="assets/css/bundles.css?v=12" />
     <link rel="stylesheet" href="assets/css/showcase.css?v=13" />
   </head>
   <body class="theme-dark tp-themed">
-    <a class="skip-link" href="#main">Skip to content</a>
     <canvas
       class="tp-cursor-trail"
       id="cursor-trail"
@@ -183,23 +182,10 @@
 
     <main id="main">
       <!-- Hero -->
-      <section class="tp-hero" id="home">
-        <!-- ARCHIVED: Vanta.NET black/orange network background.
-             Restore by deleting the smoke canvas below, un-commenting this
-             div plus the archived scripts near the end of body, and
-             removing assets/js/hero-smoke.js's <script> tag.
-        <div class="tp-hero-vanta tp-hero-bg-layer" id="hero-vanta-bg" aria-hidden="true"></div>
-        -->
-        <canvas
-          class="tp-hero-bg-layer"
-          id="hero-smoke-bg"
-          aria-hidden="true"
-        ></canvas>
+      <section class="tp-hero fx-hero" id="home">
+        <canvas class="tp-hero-bg-layer fx-smoke" id="hero-smoke-bg" aria-hidden="true"></canvas>
+        <canvas class="tp-hero-bg-layer" id="hero-particles" aria-hidden="true"></canvas>
         <div class="container container-1800 tp-hero-topbar" role="banner">
-          <div class="tp-hero-meta tp-hero-meta-left">
-            <p>Trusted By Brands</p>
-            <p>Across Retail, Fashion, Agriculture &amp; More</p>
-          </div>
           <a class="tp-hero-logo" href="index.html">
             <img
               width="900"
@@ -225,377 +211,41 @@
           </div>
         </div>
 
-        <h1 class="tp-hero-title container container-1800">
-          <span>One Studio</span>
-          <span>Every System</span>
-        </h1>
-
-        <div class="tp-hero-bottom">
-          <nav
-            class="tp-hero-nav container container-1800"
-            aria-label="Our services"
-            id="services"
-          >
-            <div class="tp-hero-nav-track">
-              <div class="tp-hero-nav-track-inner">
-                <a href="services/web-design.html"><em>01</em>Web Design</a>
-                <a href="services/development.html"
-                  ><em>02</em>App Development</a
-                >
-                <a href="services/branding.html"
-                  ><em>03</em>Branding & Marketing</a
-                >
-                <a href="services/ecommerce.html"><em>04</em>E-Commerce</a>
-                <a href="services/dashboards.html"
-                  ><em>05</em>Saas & Dashboards</a
-                >
-                <a href="services/support.html"
-                  ><em>06</em>Automation & Support</a
-                >
-
-                <a
-                  class="tp-hero-nav-clone"
-                  href="services/web-design.html"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  ><em>01</em>Web Design</a
-                >
-                <a
-                  class="tp-hero-nav-clone"
-                  href="services/development.html"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  ><em>02</em>App Development</a
-                >
-                <a
-                  class="tp-hero-nav-clone"
-                  href="services/branding.html"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  ><em>03</em>Branding & Marketing</a
-                >
-                <a
-                  class="tp-hero-nav-clone"
-                  href="services/ecommerce.html"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  ><em>04</em>E-Commerce</a
-                >
-                <a
-                  class="tp-hero-nav-clone"
-                  href="services/dashboards.html"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  ><em>05</em>Saas & Dashboards</a
-                >
-                <a
-                  class="tp-hero-nav-clone"
-                  href="services/support.html"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  ><em>06</em>Automation & Support</a
-                >
-              </div>
-            </div>
+        <div class="fx-hero-space" id="hero-shape-space">
+          <!-- Same links as the live service card below, for screen readers, keyboards and search.
+               hero-particles.js reads the service names from here. -->
+          <nav class="fx-services-list" id="services" aria-label="Our services">
+            <a href="services/web-design.html" data-note="A stronger first impression that makes you easy to reach.">Web Design</a>
+            <a href="services/development.html" data-note="Custom apps and software built around how you work.">App Development</a>
+            <a href="services/branding.html" data-note="Logos, social content and print that make you recognisable.">Branding &amp; Marketing</a>
+            <a href="services/ecommerce.html" data-note="Online stores and WhatsApp catalogues that take orders.">E-Commerce</a>
+            <a href="services/dashboards.html" data-note="Records, reports and daily workflows in one system.">Saas &amp; Dashboards</a>
+            <a href="services/support.html" data-note="Less repetitive admin, and platforms that run smoothly.">Automation &amp; Support</a>
           </nav>
-
-          <div class="tp-hero-carousel" aria-hidden="true">
-            <div class="tp-carousel-track">
-              <div class="tp-carousel-track-inner">
-                <img
-                  width="900"
-                  height="900"
-                  src="assets/images/carousel/carousel-01.jpg?v=3"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-02.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-03.jpg?v=3"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-04.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-05.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-06.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-07.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-08.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-09.jpg?v=3"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-10.jpg?v=2"
-                  alt=""
-                />
-
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-01.jpg?v=3"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-02.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-03.jpg?v=3"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-04.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-05.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-06.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-07.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-08.jpg?v=2"
-                  alt=""
-                />
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-09.jpg?v=3"
-                  alt=""
-                />
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-10.jpg?v=2"
-                  alt=""
-                />
-              </div>
-            </div>
-          </div>
-
-          <div class="tp-hero-carousel-mobile swiper" aria-hidden="true">
-            <div class="swiper-wrapper">
-              <div class="swiper-slide">
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy" fetchpriority="high"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-01.jpg?v=3" srcset="assets/images/carousel/carousel-01-m.jpg?v=2 560w, assets/images/carousel/carousel-01.jpg?v=3 900w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-02.jpg?v=2" srcset="assets/images/carousel/carousel-02-m.jpg?v=1 560w, assets/images/carousel/carousel-02.jpg?v=2 1200w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-03.jpg?v=3" srcset="assets/images/carousel/carousel-03-m.jpg?v=2 560w, assets/images/carousel/carousel-03.jpg?v=3 1200w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-04.jpg?v=2" srcset="assets/images/carousel/carousel-04-m.jpg?v=1 560w, assets/images/carousel/carousel-04.jpg?v=2 900w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-05.jpg?v=2" srcset="assets/images/carousel/carousel-05-m.jpg?v=1 560w, assets/images/carousel/carousel-05.jpg?v=2 900w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-06.jpg?v=2" srcset="assets/images/carousel/carousel-06-m.jpg?v=1 560w, assets/images/carousel/carousel-06.jpg?v=2 900w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-07.jpg?v=2" srcset="assets/images/carousel/carousel-07-m.jpg?v=1 560w, assets/images/carousel/carousel-07.jpg?v=2 1200w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="1200"
-                  height="1200"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-08.jpg?v=2" srcset="assets/images/carousel/carousel-08-m.jpg?v=1 560w, assets/images/carousel/carousel-08.jpg?v=2 1200w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-09.jpg?v=3" srcset="assets/images/carousel/carousel-09-m.jpg?v=1 560w, assets/images/carousel/carousel-09.jpg?v=3 900w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-              <div class="swiper-slide">
-                <img
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  src="assets/images/carousel/carousel-10.jpg?v=2" srcset="assets/images/carousel/carousel-10-m.jpg?v=1 560w, assets/images/carousel/carousel-10.jpg?v=2 900w" sizes="(max-width: 480px) 62vw, 50vw"
-                  alt=""
-                />
-              </div>
-            </div>
-            <div class="swiper-pagination"></div>
-          </div>
         </div>
-      </section>
 
-      <!-- Credibility strip -->
-      <section class="fx-cred" aria-label="Why choose Fynix">
-        <div class="container container-1800">
-          <p class="fx-cred-lead">
-            Based in Guyana. Working locally and internationally.
-          </p>
-          <ul class="fx-cred-grid">
-            <li>
-              <strong>6 years</strong><span>of professional experience</span>
-            </li>
-            <li>
-              <strong>About 3 days</strong
-              ><span>for a typical standard website*</span>
-            </li>
-            <li>
-              <strong>From 48 hours</strong
-              ><span>for standard graphic design*</span>
-            </li>
-            <li><strong>8</strong><span>interactive demonstrations</span></li>
-          </ul>
-          <p class="fx-cred-note">
-            *Timelines depend on scope, assets, approvals and availability.
-          </p>
+        <div class="fx-hero-foot container container-1800">
+          <div class="fx-hero-intro">
+            <h1 class="tp-hero-title">
+              <span>One Studio</span>
+              <span>Every System</span>
+            </h1>
+            <p>Websites, software and branding for businesses in Guyana and beyond.</p>
+            <a class="fx-pill" href="https://wa.me/5927135786" target="_blank" rel="noopener"><span>Let's talk</span><i aria-hidden="true">&rarr;</i></a>
+          </div>
+
+          <div class="fx-ring-stage" id="hero-ring-stage" aria-hidden="true">
+            <div class="fx-ring" id="hero-ring"></div>
+          </div>
+
+          <!-- Names the service the particles are showing; hero-particles.js fills it from the #services links -->
+          <div class="fx-service-card" id="hero-service-card" aria-hidden="true">
+            <a tabindex="-1">
+              <strong>6 services</strong>
+              <p>Everything your business needs online, under one roof.</p>
+              <span>View service &rarr;</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -1344,33 +994,10 @@
     </footer>
 
     <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
-    <!-- ARCHIVED: Vanta.NET hero background (black/orange network). Un-comment
-         to restore, and see the matching div comment near the top of <main>.
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.net.min.js"></script>
-    <script>
-      (function () {
-        if (!window.VANTA) return;
-        var heroVanta = VANTA.NET({
-          el: "#hero-vanta-bg",
-          mouseControls: true,
-          touchControls: true,
-          gyroControls: false,
-          minHeight: 200.0,
-          minWidth: 200.0,
-          scale: 1.0,
-          scaleMobile: 1.0,
-          showDots: false,
-          color: 0xff6600,
-          backgroundColor: 0x000000,
-        });
-        window.addEventListener("beforeunload", function () {
-          if (heroVanta && heroVanta.destroy) heroVanta.destroy();
-        });
-      })();
-    </script>
-    -->
-    <script src="assets/js/hero-smoke.js?v=2"></script>
+    <script src="assets/js/hero-logo-points.js?v=1"></script>
+    <script src="assets/js/hero-particles.js?v=18"></script>
+    <script src="assets/js/hero-ring.js?v=3"></script>
+    <script src="assets/js/hero-smoke.js?v=5"></script>
     <script src="assets/js/main.js?v=16"></script>
     <script src="assets/js/showcase.js?v=5" defer></script>
     <script src="assets/js/bundles.js?v=4" defer></script>

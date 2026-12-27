@@ -179,6 +179,10 @@
     },
   };
 
+  var targetPalette = document.body.classList.contains("theme-dark")
+    ? PALETTES.dark
+    : PALETTES.light;
+
   var config = {
     speed: 0.12,
     scale: 1.5,
@@ -188,14 +192,10 @@
     contrast: 1.5,
     softness: 0.55,
     mouseStrength: 0.7,
-    bg: PALETTES.dark.bg.slice(),
-    color1: PALETTES.dark.color1.slice(),
-    color2: PALETTES.dark.color2.slice(),
+    bg: targetPalette.bg.slice(),
+    color1: targetPalette.color1.slice(),
+    color2: targetPalette.color2.slice(),
   };
-
-  var targetPalette = document.body.classList.contains("theme-dark")
-    ? PALETTES.dark
-    : PALETTES.light;
 
   function lerpColor(current, target, amt) {
     for (var i = 0; i < 3; i++) {
@@ -208,6 +208,7 @@
       targetPalette = document.body.classList.contains("theme-dark")
         ? PALETTES.dark
         : PALETTES.light;
+      if (reduceMotion) redrawStill();
     });
     themeObserver.observe(document.body, {
       attributes: true,
@@ -218,7 +219,7 @@
   var heroEl = canvas.parentElement;
   var mouse = { x: 0.5, y: 0.6, tx: 0.5, ty: 0.6 };
   var running = true;
-  var startTime = performance.now();
+  var clock = 0, lastTick = 0;
 
   // Mobile / reduced-motion budget (desktop rendering is unchanged):
   // - phones render the soft smoke at ~0.65x resolution (the canvas is
@@ -230,7 +231,7 @@
 
   function resize() {
     var rect = heroEl.getBoundingClientRect();
-    var dpr = mobileMQ.matches ? 0.65 : Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = mobileMQ.matches ? 0.65 : 1;   // soft smoke: extra pixels cost a lot and add nothing visible
     var w = Math.max(1, Math.floor(rect.width * dpr));
     var h = Math.max(1, Math.floor(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -240,7 +241,16 @@
     }
   }
 
-  window.addEventListener("resize", resize);
+  // The still frame has no loop to update it, so repaint after a theme or size change.
+  function redrawStill() {
+    ["bg", "color1", "color2"].forEach(function (k) { config[k] = targetPalette[k].slice(); });
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", function () {
+    resize();
+    if (reduceMotion) redrawStill();
+  });
   resize();
 
   heroEl.addEventListener("pointermove", function (e) {
@@ -265,7 +275,10 @@
     if (mobileMQ.matches && now - lastDraw < 33) return;
     lastDraw = now;
 
-    var t = (now - startTime) / 1000;
+    var tick = Math.min((now - lastTick) / 1000, 0.1);
+    lastTick = now;
+    clock += tick;
+    var t = clock;
     mouse.x += (mouse.tx - mouse.x) * 0.04;
     mouse.y += (mouse.ty - mouse.y) * 0.04;
 
