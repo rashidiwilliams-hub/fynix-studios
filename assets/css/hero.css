@@ -103,7 +103,9 @@ body.theme-dark .fx-hero { --fx-hero-bg: #000000; }
   .fx-service-card { width: min(100% - 34px, 222px); margin-right: 34px; }   /* clear of the section dots */
   .fx-service-card a { padding: 14px 16px; border-radius: 16px; }
   .fx-service-card strong { font-size: 18px; }
-  .fx-service-card p { margin: 6px 0 8px; font-size: 13px; }
+  .fx-service-card p { min-height: 4.5em; margin: 6px 0 8px; font-size: 13px; }   /* the longest note takes three lines here */
+  .fx-hero-intro .fx-pill { gap: 8px; padding-left: 14px; font-size: 13px; white-space: nowrap; }
+  .fx-hero-intro .fx-pill i { width: 32px; height: 32px; font-size: 16px; }
 }
 
 /* Light theme: white glass, and link orange dark enough to read */
