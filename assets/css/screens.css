@@ -1,0 +1,31 @@
+/* Homepage screen transitions (screens.js): each section holds still while its surface breaks into fine particles,
+   uncovering the next one underneath. Active only while <html> has .fx-screens. */
+.fx-screen { display: contents; }
+.fx-screens main { display: contents; }   /* so a finished section can stay pinned behind the footer too */
+.fx-screens .fx-screen {
+  display: flow-root; position: sticky; top: var(--top, 0px); margin-top: -100vh;
+  background: var(--tp-common-white) var(--grain-image) 0 0 / 180px 180px; background-blend-mode: overlay; min-height: 100vh;
+}
+.fx-screens main > .fx-screen:first-child { margin-top: 0; }
+.fx-screens .fx-screen > :first-child { position: sticky; top: 0; }
+.fx-screens .fx-screen > :first-child:not(.fx-hero) { min-height: 100vh; align-content: center; }   /* the hero keeps its own height, clear of phone browser bars */
+.fx-screens .fx-screen::after { content: ""; display: block; height: var(--hold, 0px); }   /* scroll room between two sections */
+
+/* The surface crumbles away: screens.js draws the frames as one sheet (8 across, 4 down) and moves it a frame at a time with --at */
+.fx-screens .fx-screen.is-leaving {
+  -webkit-mask: var(--fx-sheet) var(--at) / 800% 400vh no-repeat; mask: var(--fx-sheet) var(--at) / 800% 400vh no-repeat;
+}
+.fx-screen.is-spent { pointer-events: none; }
+.fx-screen.is-gone { clip-path: inset(100%); pointer-events: none; }
+
+.fx-ruler { position: fixed; top: 0; left: 0; width: 0; height: 100vh; visibility: hidden; pointer-events: none; }
+.fx-warm { position: fixed; bottom: 0; left: 0; z-index: 19; width: 1px; height: 1px; background: #000; pointer-events: none; will-change: transform;
+  -webkit-mask: var(--fx-sheet) 0 0 / 800vw 400vh no-repeat; mask: var(--fx-sheet) 0 0 / 800vw 400vh no-repeat; }
+.fx-particles { position: fixed; top: 0; left: 0; z-index: 20; width: 100%; height: 100vh; pointer-events: none; visibility: hidden; }
+.fx-particles.is-on { visibility: visible; }
+.fx-veil { position: fixed; inset: 0; z-index: 22; background: var(--tp-common-white); opacity: 0; pointer-events: none; transition: opacity .24s ease; }
+.fx-veil.is-on { opacity: 1; }
+.fx-screen > :focus { outline: none; }
+
+/* The finished portfolio stays pinned out of sight, so it must not keep hiding the back-to-top button */
+.fx-screens:not([data-screen="portfolio"]) .sc-in-view .back-to-top-wrapper { opacity: 1; pointer-events: auto; }

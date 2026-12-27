@@ -1,4 +1,4 @@
-// Image ring: cards fly out of the phoenix explosion into a tilted 3D ring that spins and can be dragged.
+// Image ring: cards fly out of the opening burst into a tilted 3D ring that spins and can be dragged.
 (() => {
 const stage=document.getElementById('hero-ring-stage'), ring=document.getElementById('hero-ring'), COUNT=20;
 if(!stage||!ring) return;

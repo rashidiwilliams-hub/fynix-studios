@@ -18,7 +18,6 @@
 .omi-filter { padding: 9px 18px; border: 1px solid var(--tp-border-soft); background: transparent; color: var(--tp-heading-primary); font: inherit; font-size: 14px; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
 .omi-filter:hover { border-color: var(--tp-heading-primary); }
 .omi-filter.is-active { background: var(--tp-heading-primary); color: var(--tp-common-black, #000); border-color: var(--tp-heading-primary); }
-body:not(.theme-dark) .omi-filter.is-active { color: #fff; }
 .omi-filter:focus-visible { outline: 2px solid #ff5a26; outline-offset: 2px; }
 
 .omi-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }

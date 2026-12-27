@@ -163,25 +163,12 @@
     uniforms[name] = gl.getUniformLocation(program, name);
   });
 
-  // Brand palettes: dark theme = near-black backdrop with ember-orange smoke;
-  // light theme = white backdrop with a warmer, deeper rust/amber smoke so it
-  // still reads clearly against white.
-  var PALETTES = {
-    dark: {
-      bg: [0.02, 0.01, 0.008],
-      color1: [0.72, 0.24, 0.03],
-      color2: [1.0, 0.55, 0.16],
-    },
-    light: {
-      bg: [1.0, 1.0, 1.0],
-      color1: [0.82, 0.36, 0.08],
-      color2: [0.96, 0.62, 0.28],
-    },
+  // Near-black backdrop with ember-orange smoke
+  var palette = {
+    bg: [0.02, 0.01, 0.008],
+    color1: [0.72, 0.24, 0.03],
+    color2: [1.0, 0.55, 0.16],
   };
-
-  var targetPalette = document.body.classList.contains("theme-dark")
-    ? PALETTES.dark
-    : PALETTES.light;
 
   var config = {
     speed: 0.12,
@@ -192,29 +179,10 @@
     contrast: 1.5,
     softness: 0.55,
     mouseStrength: 0.7,
-    bg: targetPalette.bg.slice(),
-    color1: targetPalette.color1.slice(),
-    color2: targetPalette.color2.slice(),
+    bg: palette.bg,
+    color1: palette.color1,
+    color2: palette.color2,
   };
-
-  function lerpColor(current, target, amt) {
-    for (var i = 0; i < 3; i++) {
-      current[i] += (target[i] - current[i]) * amt;
-    }
-  }
-
-  if ("MutationObserver" in window) {
-    var themeObserver = new MutationObserver(function () {
-      targetPalette = document.body.classList.contains("theme-dark")
-        ? PALETTES.dark
-        : PALETTES.light;
-      if (reduceMotion) redrawStill();
-    });
-    themeObserver.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-  }
 
   var heroEl = canvas.parentElement;
   var mouse = { x: 0.5, y: 0.6, tx: 0.5, ty: 0.6 };
@@ -241,9 +209,8 @@
     }
   }
 
-  // The still frame has no loop to update it, so repaint after a theme or size change.
+  // The still frame has no loop to update it, so repaint after a size change.
   function redrawStill() {
-    ["bg", "color1", "color2"].forEach(function (k) { config[k] = targetPalette[k].slice(); });
     requestAnimationFrame(frame);
   }
 
@@ -282,9 +249,6 @@
     mouse.x += (mouse.tx - mouse.x) * 0.04;
     mouse.y += (mouse.ty - mouse.y) * 0.04;
 
-    lerpColor(config.bg, targetPalette.bg, 0.05);
-    lerpColor(config.color1, targetPalette.color1, 0.05);
-    lerpColor(config.color2, targetPalette.color2, 0.05);
 
     gl.uniform2f(uniforms.uResolution, canvas.width, canvas.height);
     gl.uniform1f(uniforms.uTime, t);

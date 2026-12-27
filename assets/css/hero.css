@@ -1,7 +1,7 @@
 /* Home hero: particle shapes (hero-particles.js) above a 3D image ring (hero-ring.js).
    Loads after style.css and builds on the shared .tp-hero rules. */
 .fx-hero {
-  --fx-hero-bg: #ffffff;
+  --fx-hero-bg: #000000;
   min-height: max(640px, 100vh);
   min-height: max(640px, 100svh);
   isolation: isolate;
@@ -9,7 +9,6 @@
   padding: 28px 0 clamp(20px, 3.6vh, 40px);
   justify-content: flex-start;
 }
-body.theme-dark .fx-hero { --fx-hero-bg: #000000; }
 .fx-hero .tp-hero-bg-layer { pointer-events: none; }
 /* Behind the explosion flash and the particles. The eased fade melts the smoke into the next section. */
 .fx-hero .fx-smoke {
@@ -108,15 +107,10 @@ body.theme-dark .fx-hero { --fx-hero-bg: #000000; }
   .fx-hero-intro .fx-pill i { width: 32px; height: 32px; font-size: 16px; }
 }
 
-/* Light theme: white glass, and link orange dark enough to read */
-body:not(.theme-dark) .fx-service-card a { border-color: rgba(12, 12, 12, .12); background: linear-gradient(140deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .42) 60%, rgba(255, 255, 255, .62)); box-shadow: inset 0 1px 0 #fff, 0 16px 40px rgba(120, 50, 20, .14); }
-body:not(.theme-dark) .fx-service-card a[href]:hover { border-color: rgba(12, 12, 12, .32); }
-body:not(.theme-dark) .fx-service-card span { color: #b8330c; }
-body:not(.theme-dark) .fx-hero-intro p { color: #4a4742; }
 
 @media (prefers-reduced-motion: reduce) { .fx-service-card :is(strong, p, span) { transition: none; } }
 
-/* Flash and shockwave when the phoenix explodes; hero-particles.js sets --bx/--by */
+/* Flash and shockwave of the opening burst; hero-particles.js sets --bx/--by */
 .fx-hero::before, .fx-hero::after { content: ""; position: absolute; left: var(--bx, 50%); top: var(--by, 35%); width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; opacity: 0; pointer-events: none; }
 .fx-hero::before { background: radial-gradient(circle, #ffb27a 0, #ff7434 8%, rgba(255, 90, 38, .45) 24%, rgba(255, 90, 38, 0) 62%); }
 .fx-hero::after { background: radial-gradient(circle, transparent 65%, rgba(255, 140, 80, .4) 68.6%, transparent 69.8%); }

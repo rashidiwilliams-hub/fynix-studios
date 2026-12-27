@@ -37,6 +37,7 @@
     sections.forEach(function (s, idx) { if (s.getBoundingClientRect().top <= line) current = idx; });
     var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
     if (atBottom) current = sections.length - 1;
+    if (window.FX_SCREENS && window.FX_SCREENS.on) current = window.FX_SCREENS.index();   // homepage sections are pinned while they change over
     links.forEach(function (a, idx) {
       var on = idx === current;
       a.classList.toggle('is-active', on);

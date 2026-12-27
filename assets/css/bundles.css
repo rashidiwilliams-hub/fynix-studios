@@ -26,12 +26,10 @@
   --bd-ink: var(--tp-heading-primary); --bd-soft: var(--tp-text-2); --bd-accent: var(--fx-accent);
   border: 1px solid var(--fx-line); border-radius: 28px; background: var(--fx-card); color: var(--bd-ink); scroll-snap-align: start; transition: background 0.12s ease-out, border-color 0.12s ease-out;
 }
-.bd-card.is-active, body:not(.theme-dark) .bd-card.is-active {
+.bd-card.is-active {
   --bd-ink: #14151a; --bd-soft: #55565c; --bd-accent: #d9480f; /* the darker orange reads better on white */
   border-color: #fff; background: #fff;
 }
-/* The light page is white too, so the active card needs an outline there */
-body:not(.theme-dark) .bd-card.is-active { border-color: var(--fx-line-strong, rgba(0, 0, 0, 0.3)); }
 
 .bd-info { container-type: inline-size; flex: 1; display: flex; flex-direction: column; padding: 24px 26px 22px; }
 .bd-top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }

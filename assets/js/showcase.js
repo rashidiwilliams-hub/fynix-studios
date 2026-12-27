@@ -123,7 +123,10 @@
   function schedule() {
     clearTimeout(timer);
     if (paused || !inView || hovering || focused || document.hidden) return;
-    timer = setTimeout(function () { go(active + 1, false, false); }, DELAY);
+    timer = setTimeout(function () {
+      if (window.FX_SCREENS && !window.FX_SCREENS.shows(root)) return schedule();   // covered by another section
+      go(active + 1, false, false);
+    }, DELAY);
   }
   function setPaused(v) {
     paused = v;

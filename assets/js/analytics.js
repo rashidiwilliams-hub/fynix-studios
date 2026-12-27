@@ -125,6 +125,14 @@
     window.addEventListener(ev, function () { lastActivity = Date.now(); }, { passive: true });
   });
 
+  // Homepage screen transitions keep hidden sections pinned in place, so ask which one is really showing
+  function onScreen(el) { return !window.FX_SCREENS || window.FX_SCREENS.shows(el); }
+  function markSeen(st) {
+    if (st.seen) return;
+    st.seen = true;
+    send('section_view', base({ section: st.label }));
+  }
+
   var io = null;
   function setupObserver() {
     var before = targets.length;
@@ -136,10 +144,7 @@
         if (!st) return;
         var big = e.intersectionRect.height >= window.innerHeight * 0.4;
         st.active = e.isIntersecting && (e.intersectionRatio >= 0.3 || big);
-        if (st.active && !st.seen) {
-          st.seen = true;
-          send('section_view', base({ section: st.label }));
-        }
+        if (st.active && onScreen(e.target)) markSeen(st);
       });
     }, { threshold: [0, 0.3, 0.6, 1] });
     for (var i = before; i < targets.length; i++) io.observe(targets[i]);
@@ -150,7 +155,7 @@
     if (document.hidden || Date.now() - lastActivity > 30000) return;
     for (var i = 0; i < targets.length; i++) {
       var st = targets[i].__fx;
-      if (st.active) st.ms += 1000;
+      if (st.active && onScreen(targets[i])) { markSeen(st); st.ms += 1000; }
     }
   }, 1000);
 
