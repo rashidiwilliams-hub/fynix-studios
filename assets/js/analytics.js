@@ -91,7 +91,7 @@
 
   function labelFor(el) {
     if (el.getAttribute('data-analytics')) return el.getAttribute('data-analytics');
-    if (el.classList.contains('tp-package-card') || el.classList.contains('bd-card')) {
+    if (el.classList.contains('tp-package-card') || el.classList.contains('bd-card') || el.classList.contains('pk-card')) {
       var h = el.querySelector('.tp-portfolio-6-item-title, h3, h2');
       return 'package:' + clean(h && h.textContent);
     }
@@ -107,7 +107,7 @@
   var targets = [];
   var seenLabels = {};
   function collect() {
-    var nodes = document.querySelectorAll('main section, body > section, section[id], .tp-package-card, .bd-card, .tp-package-feature');
+    var nodes = document.querySelectorAll('main section, body > section, section[id], .tp-package-card, .bd-card, .pk-card, .tp-package-feature');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.__fx) continue;
@@ -175,7 +175,7 @@
 
   // ---- Click tracking -----------------------------------------------------
   function packageContext(el) {
-    var card = el.closest('.tp-package-card, .bd-card');
+    var card = el.closest('.tp-package-card, .bd-card, .pk-card');
     if (card) {
       var h = card.querySelector('.tp-portfolio-6-item-title, h3');
       return clean(h && h.textContent);

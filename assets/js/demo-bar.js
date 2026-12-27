@@ -16,7 +16,7 @@
   var m = location.pathname.match(/\/portfolio\/([^\/]+)\//);
   var key = m ? m[1] : '';
   var info = INFO[key] || { name: 'this demo', kind: 'Demonstration site', text: 'Products, figures, testimonials, accounts and checkout are simulated.' };
-  var back = '../../index.html#portfolio';
+  var back = '../../index.html#work';
   var wa = 'https://wa.me/5927135786?text=' + encodeURIComponent("Hi Fynix Studios, I saw the " + info.name + " demo and I'd like something like it for my business.");
   var seenKey = 'fxd-seen-' + key;
   var seen = false;

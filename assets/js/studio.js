@@ -1,4 +1,4 @@
-/* studio.html: scroll scenes, menus, carousel, FAQ and the WhatsApp question bar */
+/* Homepage: scroll scenes, menus, carousel, FAQ and the WhatsApp question bar */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,20 +117,29 @@
     qs.forEach((o) => { const on = o === q && open; o.setAttribute('aria-expanded', on); o.closest('.faq-item').querySelector('.faq-a').inert = !on; });
   }));
 
-  /* Work names roll over in the strip, one cell at a time */
-  if (!still) {
-    const reels = $$('.cell-reel'); let k = 0;
-    setInterval(() => {
-      const r = reels[k++ % reels.length]; r.classList.add('is-rolling');
-      setTimeout(() => { r.append(r.firstElementChild); r.classList.remove('is-rolling'); }, 900);
-    }, 1500);
-  }
-
   /* Question bar opens WhatsApp with the question filled in */
+  const chat = (text, from) => {
+    window.fxTrack?.('whatsapp_click', { link_text: from, section: from });
+    open('https://wa.me/5927135786?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  };
   $('.ask').addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.currentTarget.elements.q, v = f.value.trim(); if (!v) return f.focus();
-    open('https://wa.me/5927135786?text=' + encodeURIComponent(v), '_blank', 'noopener');
+    chat(v, 'question bar');
   });
+
+  /* Quote builder writes the WhatsApp message as options are tapped */
+  const qb = $('.qb'), qbMsg = $('.qb-msg');
+  const qbText = () => {
+    const d = new FormData(qb), need = d.getAll('need'), last = need.pop();
+    const want = last ? `I need ${need.length ? need.join(', ') + ' and ' : ''}${last}.` : "I'd like a quote.";
+    return ['Hi Fynix, ' + want, ...['budget', 'start'].filter((k) => d.get(k)).map((k) => d.get(k) + '.')].join(' ');
+  };
+  qb.addEventListener('change', () => { qbMsg.textContent = qbText(); });
+  qb.addEventListener('submit', (e) => { e.preventDefault(); chat(qbText(), 'quote builder'); });
+
+  /* Section names from the previous homepage, so old links and bookmarks still land in the right place */
+  const moved = { '#client-work': '#work', '#portfolio': '#work', '#our-packages': '#packages', '#bundles': '#packages', '#how-it-works': '#process' }[location.hash];
+  if (moved) location.replace(moved);
 
   /* Georgetown time */
   const clock = $('.clock b'), fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Guyana', hour: '2-digit', minute: '2-digit' });

@@ -64,162 +64,162 @@
 # force = true makes the redirect win even though the files still exist in the repo.
 [[redirects]]
   from = "/portfolio/tastehaven-restaurant"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/tastehaven-restaurant/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/tastehaven%20restaurant"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/tastehaven%20restaurant/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/lunora-fashion"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/lunora-fashion/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/lunora%20fashion"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/lunora%20fashion/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/quickbite"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/quickbite/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/nightshade-cocktail-co"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/nightshade-cocktail-co/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/nightshade%20cocktail%20co"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/nightshade%20cocktail%20co/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/rum-me"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/rum-me/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/rum%20me"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/rum%20me/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/592-hub"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/592-hub/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/592%20hub"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/592%20hub/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ember-restaurant"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ember-restaurant/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ember%20restaurant"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ember%20restaurant/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ethnic-heritage"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ethnic-heritage/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ethnic%20heritage"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/ethnic%20heritage/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/eclipse"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 [[redirects]]
   from = "/portfolio/eclipse/*"
-  to = "/#portfolio"
+  to = "/#work"
   status = 301
   force = true
 
