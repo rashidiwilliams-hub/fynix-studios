@@ -73,7 +73,7 @@
           '</ul>' +
           '<div class="sm-card-foot">' +
             '<p class="sm-price">' + priceHtml(p) + '</p>' +
-            '<a class="sm-btn sm-btn--' + (featured ? 'solid' : 'line') + '" data-cta="package" data-package="' + p.id + '" href="' + wa(p.id) + '" target="_blank" rel="noopener">' + WA + esc(p.cta) + '</a>' +
+            '<a class="btn' + (featured ? '' : ' btn-line') + '" data-cta="package" data-package="' + p.id + '" href="' + wa(p.id) + '" target="_blank" rel="noopener">' + WA + esc(p.cta) + '</a>' +
           '</div>' +
         '</article>'
       );
@@ -131,7 +131,7 @@
 
   // ---- Add-ons ----------------------------------------------------------------
   var addHost = document.getElementById('sm-addons');
-  if (addHost) addHost.innerHTML = C.addons.map(function (a) { return '<li>' + CHECK + '<span>' + esc(a) + '</span></li>'; }).join('');
+  if (addHost) addHost.innerHTML = C.addons.map(function (a) { return '<li class="tag">' + esc(a) + '</li>'; }).join('');
 
   // ---- Sample content calendar -----------------------------------------------
   var calHost = document.getElementById('sm-cal-grid');
@@ -188,14 +188,10 @@
     } catch (e) {}
   }, true);
 
-  document.addEventListener('toggle', function (ev) {
-    try {
-      var d = ev.target;
-      if (!d || d.tagName !== 'DETAILS' || !d.closest('#faq')) return;
-      var s = d.querySelector('summary');
-      track('social_faq_interaction', { faq_question: ((s && s.textContent) || '').replace(/\s+/g, ' ').trim().slice(0, 80), faq_action: d.open ? 'open' : 'close' });
-    } catch (e) {}
-  }, true);
+  document.addEventListener('click', function (ev) {
+    var q = ev.target.closest && ev.target.closest('#faq .faq-q');
+    if (q) track('social_faq_interaction', { faq_question: q.textContent.trim().slice(0, 80), faq_action: q.getAttribute('aria-expanded') === 'true' ? 'open' : 'close' });
+  });
 
   track('social_package_view', { page_title: document.title });
 
