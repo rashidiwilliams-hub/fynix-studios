@@ -21,15 +21,56 @@
   $$('video').forEach((v) => vio.observe(v));
 
   /* Scroll scenes */
-  const zone = $('.work-zone'), track = $('.work-track'), overlay = $('.sv'), art = $('.sv-art'), rows = $$('.sv-list li'), bar = $('.work-progress i');
+  const zone = $('.work-zone'), overlay = $('.sv'), art = $('.sv-art'), rows = $$('.sv-list li');
+  const sites = $$('.wk-site'), items = $$('.wk-item'), cards = $$('.wk-card'), deck = $('.wk-deck'), nextUp = $('.wk-next'), sitesBox = $('.wk-sites');
+  const bar = $('.wk-bar i'), count = $('.wk-count b'), [back, on] = $$('.wk-ctrl button');
   const frame = $('.reel-frame'), marquee = $('.mq-track'), after = $('.after-light');
-  const HOLD = 336, ROW = 200;
-  let move = 0, cur = null, mq = 0, last = 0, setW = 0;
+  const HOLD = 336, ROW = 200, N = sites.length, wk = $('.wk'), panel = $('.wk-panel');
+  // scroll distance per project, and how long the last one stays before the services layer; shorter (pace) for thumbs
+  let pace = 1, STEP = 900, move = 0, end = 0, seats = 3;
+  let cur = null, active = -1, slot = null, mq = 0, last = 0, setW = 0;
   const measure = () => {
-    move = Math.max(0, track.scrollWidth - track.clientWidth);
-    zone.style.height = innerHeight + move + 1100 + rows.length * ROW + HOLD + 'px';
-    setW = marquee.scrollWidth / 2;
+    pace = innerWidth < 768 || innerHeight < 560 ? .6 : innerWidth < 1000 ? .8 : 1;
+    STEP = 900 * pace; move = (N - 1) * STEP; end = move + 700 * pace;
+    wk.style.setProperty('--ratio', (panel.offsetHeight / panel.offsetWidth).toFixed(4));
+    seats = +getComputedStyle($('.wk-side')).getPropertyValue('--seats') || 3;
+    const a = sitesBox.getBoundingClientRect(), b = deck.getBoundingClientRect(), w = cards[0].offsetWidth;
+    slot = { x: b.left - a.left, y: b.top - a.top, w, k: w / a.width };
+    zone.style.setProperty('--travel', end + (1100 + rows.length * ROW + HOLD) * pace + 'px');
+    setW = marquee.scrollWidth / 2; drawn = null;
   };
+  /* The next card grows over the current website, in step with the scroll the whole way */
+  let drawn = null;
+  const projects = (d) => {
+    const raw = clamp(d / STEP, 0, N - 1), base = Math.floor(raw), t = raw - base;
+    const f = base + (still ? Math.round(t) : t * t * (3 - 2 * t)), gap = slot.w + 16;
+    sites.forEach((el, i) => {
+      const k = i - f, g = clamp(k), seat = Math.max(0, k - 1), a = k < 0 ? 1 : clamp(seats - seat), seen = k > -1 && a > 0;
+      el.style.visibility = seen ? 'visible' : 'hidden'; if (!seen) return;
+      const scale = 1 + (slot.k - 1) * g, x = slot.x * g + seat * gap;
+      el.style.transform = `translate3d(${x}px,${slot.y * g}px,0) scale(${scale})`;
+      el.style.borderRadius = 8 / scale + 'px'; el.style.opacity = a; el.style.zIndex = k > 0 && k < 1 ? 1 : 0; el.classList.toggle('is-rising', k > .01 && k < .99);
+      cards[i].style.transform = `translate3d(${(k - 1) * gap}px,0,0)`;
+    });
+    cards.forEach((c, i) => { const k = i - f, a = k < 1 ? clamp(k * 3 - 2) : clamp(seats + 1 - k); c.style.opacity = a; c.style.visibility = a > .05 ? 'visible' : 'hidden'; });
+    // the invitation after the last project widens to fill whatever space the cards leave
+    const seat = N - f - 1, room = clamp(seats - seat, 0, seats);
+    nextUp.style.transform = `translate3d(${seat * gap}px,0,0)`; nextUp.style.width = Math.max(1, room) * gap - 16 + 'px';
+    nextUp.style.opacity = clamp(room); nextUp.style.visibility = room > .05 ? 'visible' : 'hidden';
+    items.forEach((el, i) => {
+      const k = i - f, a = clamp(1 - Math.abs(k) * 2.4);
+      el.style.opacity = a; el.style.visibility = a ? 'visible' : 'hidden'; el.style.transform = `translate3d(${k * 60}px,0,0)`;
+    });
+    bar.style.transform = `scaleX(${(f + 1) / N})`;
+    const now = Math.round(f); if (now === active) return; active = now;
+    sites.forEach((el, i) => el.classList.toggle('is-on', i === now));
+    count.textContent = now + 1; back.disabled = now === 0; on.disabled = now === N - 1;
+  };
+  const goTo = (i) => scrollTo({ top: zone.offsetTop + clamp(i, 0, N - 1) * STEP, behavior: still ? 'auto' : 'smooth' });
+  cards.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
+  back.addEventListener('click', () => goTo(active - 1)); on.addEventListener('click', () => goTo(active + 1));
+  // load every website before its card starts to grow
+  new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); $$('img', sitesBox).forEach((m) => { m.loading = 'eager'; }); } }, { rootMargin: '1500px 0px' }).observe(zone);
   const tick = (now) => {
     const dt = Math.min(50, now - last); last = now;
     const y = scrollY, vh = innerHeight;
@@ -39,17 +80,18 @@
     // showreel grows to full column width
     const fr = frame.parentElement.getBoundingClientRect();
     frame.style.transform = `scale(${still ? 1 : .92 + .08 * clamp((vh - fr.top) / (vh * .9))})`;
-    // horizontal work track, then the services layer
-    const d = y - zone.offsetTop, target = clamp(d, 0, move);
-    if (cur === null || still || Math.abs(target - cur) > innerWidth * 2) cur = target; else cur += (target - cur) * (1 - Math.exp(-dt / 90));
-    track.style.transform = `translate3d(${-cur}px,0,0)`;
-    bar.style.transform = `scaleX(${move ? cur / move : 0})`;
-    const o = clamp((d - move + 200) / 420);
+    // projects, then the services layer; both follow the smoothed scroll so a fast flick never skips the last project
+    const target = clamp(y - zone.offsetTop, -1, zone.offsetHeight);
+    if (cur === null || still || Math.abs(target - cur) > innerWidth * 3) cur = target; else cur += (target - cur) * (1 - Math.exp(-dt / 150));
+    if (Math.abs(target - cur) < .1) cur = target;
+    const d = cur; if (d !== drawn) { projects(d); drawn = d; }
+    const e = (d - end) / pace, o = clamp(e / 420);
     overlay.style.opacity = o; overlay.style.visibility = o ? 'visible' : 'hidden'; overlay.classList.toggle('is-live', o > .9);
-    art.style.setProperty('--draw', clamp((d - move - 230) / 560));
-    rows.forEach((r, i) => r.style.setProperty('--p', ease(clamp((d - move - 800 - i * ROW) / 330))));
+    art.style.setProperty('--draw', clamp((e - 430) / 560));
+    rows.forEach((r, i) => r.style.setProperty('--p', ease(clamp((e - 800 - i * ROW) / 330))));
+    root.classList.toggle('is-work', y > zone.offsetTop - vh * .45 && o < .6);
     // cream while the second half of the work is on screen
-    root.classList.toggle('is-light', d > 1050 && after.getBoundingClientRect().top > 70);
+    root.classList.toggle('is-light', d > move / 2 && after.getBoundingClientRect().top > 70);
     root.classList.toggle('is-stuck', y > 40);
     if (!still) { mq = (mq + dt * .055) % setW; marquee.style.transform = `translate3d(${-mq}px,0,0)`; }
     requestAnimationFrame(tick);
@@ -57,29 +99,19 @@
   measure(); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure);
   requestAnimationFrame(tick);
 
-  /* Keyboard users: bring a focused project or service into view */
-  track.addEventListener('focusin', (e) => {
-    const p = e.target.closest('.panel'); if (!p || !e.target.matches(':focus-visible')) return;
-    track.parentElement.scrollLeft = 0;
-    scrollTo({ top: zone.offsetTop + clamp(p.offsetLeft - (innerWidth - p.offsetWidth) / 2, 0, move) });
-  });
+  /* Keyboard users: bring a focused service into view */
   overlay.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) scrollTo({ top: zone.offsetTop + zone.offsetHeight - innerHeight }); });
 
-  /* Project screenshots */
-  $$('.panel').forEach((p) => {
-    const shots = $$('.shot', p), thumbs = $$('.thumb', p);
-    thumbs.forEach((t, i) => t.addEventListener('click', () => {
-      shots.forEach((s, k) => s.classList.toggle('is-on', k === i));
-      thumbs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    }));
-  });
+  /* Touch screens: a stage shows its picture while it is around the middle of the screen */
+  const sio = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-seen', e.isIntersecting)), { rootMargin: '-28% 0px -28% 0px' });
+  $$('.stage').forEach((el) => sio.observe(el));
 
   /* Label that follows the mouse over a project */
   const cursor = $('.cursor');
   if (matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', (e) => {
       cursor.style.translate = `${e.clientX}px ${e.clientY}px`;
-      const t = e.target.closest?.('[data-cursor]'); cursor.classList.toggle('is-on', !!t && !e.target.closest('.thumbs'));
+      const t = e.target.closest?.('[data-cursor]'); cursor.classList.toggle('is-on', !!t);
       if (t) cursor.firstElementChild.textContent = t.dataset.cursor;
     }, { passive: true });
   }
@@ -94,13 +126,34 @@
   };
   tops.forEach((b) => {
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(b.dataset.menu); });
-    b.addEventListener('click', (e) => show(e.detail === 0 && b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.menu));
+    b.addEventListener('click', (e) => show((e.detail === 0 || e.pointerType === 'touch') && b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.menu));
   });
   $$('.nav-links a').forEach((a) => a.addEventListener('pointerenter', () => show(null)));
   nav.addEventListener('pointerleave', () => { timer = setTimeout(() => show(null), 160); });
   nav.addEventListener('pointerenter', () => clearTimeout(timer));
   nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) show(null); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { const b = tops.find((t) => t.getAttribute('aria-expanded') === 'true'); show(null); b?.focus(); } });
+
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !nav.contains(e.target)) show(null); });
+
+  /* Phone and tablet menu, built from the same links */
+  const burger = $('.burger'), sheet = $('.sheet'), wa = $('.nav-right .btn');
+  [...$('.nav-links').children].forEach((item) => {
+    if (item.matches('a')) { sheet.append(item.cloneNode(true)); return; }
+    const box = document.createElement('details'), sum = document.createElement('summary'); box.name = 'menu';
+    sum.innerHTML = item.innerHTML; box.append(sum, ...$$('a', panes.find((p) => p.dataset.pane === item.dataset.menu)).map((a) => a.cloneNode(true))); sheet.append(box);
+  });
+  const about = document.createElement('a'), gap = document.createElement('div'), quote = wa.cloneNode(true);
+  about.href = '#about'; about.textContent = 'About'; gap.className = 'sheet-gap'; quote.className = 'btn btn-lg'; quote.textContent = 'Get a quote on WhatsApp'; sheet.append(about, gap, quote);
+  const menu = (open) => {
+    if (open) sheet.style.setProperty('--sheet', innerHeight - nav.getBoundingClientRect().bottom + 'px');
+    nav.classList.toggle('is-menu', open); root.classList.toggle('is-menu-open', open); sheet.inert = !open;
+    burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+  };
+  burger.addEventListener('click', () => menu(!nav.classList.contains('is-menu')));
+  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-menu')) { menu(false); burger.focus(); } });
+  matchMedia('(min-width: 1000px)').addEventListener('change', () => menu(false));
 
   /* Package carousel */
   const pk = $('.pk-track'), [prev, next] = $$('.pk-nav button');
@@ -141,7 +194,4 @@
   const moved = { '#client-work': '#work', '#portfolio': '#work', '#our-packages': '#packages', '#bundles': '#packages', '#how-it-works': '#process' }[location.hash];
   if (moved) location.replace(moved);
 
-  /* Georgetown time */
-  const clock = $('.clock b'), fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Guyana', hour: '2-digit', minute: '2-digit' });
-  const setClock = () => { clock.textContent = fmt.format(new Date()); }; setClock(); setInterval(setClock, 15000);
 })();

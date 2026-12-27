@@ -9,7 +9,7 @@
   const R = Math.random, DEPTH = 34, raw = atob(window.STUDIO_LOGO), n = raw.length / 3, N = 52000;
   const pos = new Float32Array(N * 3), rnd = new Float32Array(N * 4).map(R);
   for (let i = 0; i < N; i++) {
-    const j = (i % n) * 3, low = raw.charCodeAt(j + 2), x = raw.charCodeAt(j) * 4 + (low & 3), y = raw.charCodeAt(j + 1) * 2 + (low >> 2 & 1), edge = low & 8;
+    const j = (i * 7919 % n) * 3, low = raw.charCodeAt(j + 2), x = raw.charCodeAt(j) * 4 + (low & 3), y = raw.charCodeAt(j + 1) * 2 + (low >> 2 & 1), edge = low & 8;
     // outline points run front to back and give the letters their sides; the rest sit on the front face
     const z = edge ? (R() < .45 ? .5 : R() - .5) * DEPTH : DEPTH / 2, soft = edge ? .7 : 2.2;
     pos.set([x + (R() - .5) * soft - 446, 200 - y + (R() - .5) * soft, z], i * 3);
@@ -46,13 +46,14 @@
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  let dpr = 1, cx = 0, cy = 0, scale = 1, p = still ? 1 : 0, time = 0, last = 0, push = 0, mx = -9999, my = -9999, over = false, visible = true;
+  let count = N, dpr = 1, cx = 0, cy = 0, scale = 1, p = still ? 1 : 0, time = 0, last = 0, push = 0, mx = -9999, my = -9999, over = false, visible = true;
   // Centred across the page, in the space between the navigation and the headline
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2); const W = hero.clientWidth, H = hero.clientHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
+    if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) { canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height); }
     const top = 65, bottom = hero.querySelector('h1').getBoundingClientRect().top - hero.getBoundingClientRect().top;
-    cx = W / 2; cy = (top + bottom) / 2; scale = Math.min((bottom - top) * .77 / 376, W * .62 / 864);
+    cx = W / 2; cy = (top + bottom) / 2; scale = Math.min((bottom - top) * .77 / 376, W * (W < 768 ? .84 : W < 1000 ? .74 : .62) / 864);
+    count = Math.round(N * Math.min(1, Math.max(.4, scale / .72)));   // fewer particles on a small logo, so the letters stay crisp
     if (still) draw();
   }
   function draw() {
@@ -63,7 +64,7 @@
     const end = (x) => (c * x - s * DEPTH / 2) * 1300 / (1300 - (s * x + c * DEPTH / 2)), drift = (end(432) + end(-432)) / 2 * scale;
     gl.uniform1f(U.yaw, yaw);
     gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.centre, (cx - drift) * dpr, cy * dpr); gl.uniform2f(U.mouse, mx * dpr, my * dpr);
-    gl.drawArrays(gl.POINTS, 0, N);
+    gl.drawArrays(gl.POINTS, 0, count);
   }
   addEventListener('resize', resize); document.fonts?.ready.then(resize); resize();
   if (still) return;
