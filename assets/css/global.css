@@ -17,6 +17,13 @@
 .week li:last-child { border-bottom: 1px solid var(--line-2); }
 .week p { margin-top: 48px; font-size: 24px; line-height: 1.35; letter-spacing: -.02em; }
 
+/* The spreadsheet beside the system that replaces it */
+.week .swap { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; }
+.swap img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line-2); }
+.swap figcaption { margin-top: 14px; font-size: 16px; line-height: 1.4; color: #c9c6bf; }
+.week .swap-note { margin-top: 24px; font-size: 15px; letter-spacing: 0; color: #a5a29c; }
+.swap-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
 /* Five stages */
 .stage-row-5 .stage:is(:hover, :focus-visible) { flex-grow: 2; }
 .stage-row-5 .stage img, .stage-row-5 .stage:last-child img { width: auto; height: 270px; top: 36%; }
@@ -69,6 +76,7 @@
   .week { padding: 8px 0 136px; }
   .week li { padding: 22px 0; font-size: 23px; }
   .week p { margin-top: 32px; font-size: 18px; }
+  .week .swap { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 40px; }
   .stage-row-5 .stage { padding: 22px var(--pad); align-items: flex-start; }
   .stage-row-5 .stage img, .stage-row-5 .stage:last-child img { width: 76px; height: 84px; }
   .stage-row-5 .stage div { margin-left: 20px; right: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
