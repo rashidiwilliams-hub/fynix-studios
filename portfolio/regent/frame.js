@@ -41,8 +41,3 @@ document.addEventListener('click', e => {
   }
 });
 drawHead();
-// The shared demo toolbar has its own wording, so say what this demo does
-window.addEventListener('load', () => {
-  const note = $('#fx-demo-note');
-  if (note) note.querySelector('p').innerHTML = '<strong>Demonstration site.</strong> One marketplace where anyone can buy and anyone can sell. List something and it goes live straight away. Nothing is charged.';
-});
