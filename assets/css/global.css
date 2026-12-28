@@ -1,0 +1,80 @@
+/* Homepage, pricing and shared additions. Loads after studio.css and pages.css. */
+
+/* Hero */
+.hero-kick { margin-bottom: 16px; font-size: 16px; line-height: 1.4; color: #c9c6bf; animation: fade 1s 1.7s var(--out) backwards; }
+/* The logo particles stop above the heading's box, so the box also covers the small line */
+.hero h1 { margin-top: -40px; padding-top: 40px; }
+.stages .head { gap: 40px; }
+@media (min-width: 1000px) and (max-width: 1199px) { .hero h1 { font-size: 50px; } .hero-side { width: 290px; } }
+
+/* Services strip: the small line is a full sentence here */
+.cell { height: 176px; white-space: normal; }
+.cell small { max-width: 190px; text-wrap: balance; }
+
+/* Does this sound like your week? */
+.week { background: #181818; padding: 24px 0 252px; }
+.week li { padding: 30px 0; border-top: 1px solid var(--line-2); font-size: 34px; line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.week li:last-child { border-bottom: 1px solid var(--line-2); }
+.week p { margin-top: 48px; font-size: 24px; line-height: 1.35; letter-spacing: -.02em; }
+
+/* Five stages */
+.stage-row-5 .stage:is(:hover, :focus-visible) { flex-grow: 2; }
+.stage-row-5 .stage img, .stage-row-5 .stage:last-child img { width: auto; height: 270px; top: 36%; }
+.stage-row-5 .stage div { left: 28px; bottom: 32px; width: 340px; }
+.stage-row-5 .stage h3 { font-size: 38px; }
+
+/* Our note on the Caribbean Chemicals design */
+.note { padding: 140px 0 0; }
+.note .wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 64px; }
+.note blockquote { max-width: 860px; }
+.note p { font-size: 34px; line-height: 1.22; letter-spacing: -.03em; text-wrap: pretty; }
+.note footer { margin-top: 24px; font-size: 15.2px; color: var(--mute); }
+.note .btn { flex: none; }
+
+/* Three prices */
+@media (min-width: 1000px) { .pk-3 .pk-card { flex-basis: 33.3334%; padding-inline: 40px; } .pk-3 .pk-card:last-child { border-right: 0; } .pk-3 .pk-nav { display: none; } }
+.pk-card b { font-size: 17px; color: var(--ink); }
+.pk-local, .price-fine { margin-top: 32px; text-align: center; font-size: 15.2px; color: var(--mute); }
+.pk-local a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.pk-local a:hover { color: #ff7a45; }
+.price-fine { margin: 0; padding: 32px 0; }
+.kick.is-pick { color: #ff7a45; }
+
+/* Quote form and closing call */
+@media (min-width: 1200px) { .qb .h2 { font-size: 45px; } }
+.call { position: relative; z-index: 1; max-width: 660px; }
+.call p { margin-top: 16px; max-width: 560px; font-size: 17px; color: #d6d2ca; }
+.call-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+/* Narrower or touch screens: the five stages become a list, with the text always showing */
+@media (max-width: 1199px), (hover: none) {
+  .stage-row-5 { flex-direction: column; height: auto; min-height: 0; }
+  .stage-row-5 .stage { flex: none; height: auto; min-height: 150px; display: flex; align-items: center; padding: 22px 32px; }
+  .stage-row-5 .stage + .stage { border-top: 1px solid var(--line); }
+  .stage-row-5 .stage::after { content: none; }
+  .stage-row-5 .stage img, .stage-row-5 .stage:last-child img { position: static; flex: none; width: 110px; height: 106px; object-fit: contain; translate: none; scale: 1; opacity: 1; }
+  .stage-row-5 .stage div { position: static; flex: 1; width: auto; margin-left: 36px; display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 24px; }
+  .stage-row-5 .stage h3 { font-size: 34px; }
+  .stage-row-5 .stage p { grid-template-rows: 1fr; opacity: 1; font-size: 16px; }
+  .stage-row-5 .stage p span::before { content: none; }
+}
+@media (max-width: 999px) {
+  .hero-kick { margin-bottom: 12px; font-size: 15px; }
+  .week li, .note p { font-size: 28px; }
+  .note .wrap { flex-direction: column; align-items: flex-start; gap: 32px; }
+}
+@media (max-width: 767px) {
+  .hero h1 { font-size: clamp(34px, 10.6vw, 60px); }
+  .cell { height: 132px; }
+  .week { padding: 8px 0 136px; }
+  .week li { padding: 22px 0; font-size: 23px; }
+  .week p { margin-top: 32px; font-size: 18px; }
+  .stage-row-5 .stage { padding: 22px var(--pad); align-items: flex-start; }
+  .stage-row-5 .stage img, .stage-row-5 .stage:last-child img { width: 76px; height: 84px; }
+  .stage-row-5 .stage div { margin-left: 20px; right: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .stage-row-5 .stage h3 { font-size: 28px; }
+  .note { padding-top: 88px; }
+  .note p { font-size: 24px; }
+  .call-btns .btn { width: 100%; height: 50px; }
+  .call p { font-size: 16px; }
+}
