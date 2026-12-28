@@ -45,8 +45,8 @@ h1, h2, h3 { font-weight: 400; }
 .tag-main { background: var(--fill-2); border: 1px solid var(--line-2); height: 40px; }
 
 /* Loader. Leaves by itself, even without JavaScript */
-.loader { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #070707; animation: gone .7s 1.65s var(--out) forwards; }
-.loader img { width: 170px; clip-path: inset(0 86% 0 0); animation: word .8s .55s var(--out) forwards, dim .3s 1.45s forwards; }
+.loader { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #070707; animation: gone .35s .75s var(--out) forwards; }
+.loader img { width: 170px; clip-path: inset(0 86% 0 0); animation: word .5s .1s var(--out) forwards, dim .2s .65s forwards; }
 @keyframes word { to { clip-path: inset(0); } }
 @keyframes dim { to { opacity: 0; } }
 @keyframes gone { to { opacity: 0; visibility: hidden; } }
@@ -101,12 +101,12 @@ h1, h2, h3 { font-weight: 400; }
 .hero h1 { font-size: 72px; line-height: 1.02; letter-spacing: -.04em; }
 .hero h1 span { display: block; }
 .hero h1 > span { overflow: hidden; padding-bottom: 6px; margin-bottom: -6px; }
-.hero h1 > span > span { animation: rise 1.2s 1.75s var(--out) backwards; }
-.hero h1 > span + span > span { animation-delay: 1.85s; }
+.hero h1 > span > span { animation: rise 1.2s .85s var(--out) backwards; }
+.hero h1 > span + span > span { animation-delay: .95s; }
 @keyframes rise { from { transform: translateY(110%); } }
 @keyframes fade { from { opacity: 0; transform: translateY(14px); } }
-.hero-actions { display: flex; gap: 16px; margin-top: 34px; animation: fade 1s 2.1s var(--out) backwards; }
-.hero-side { width: 320px; font-size: 14px; line-height: 1.4; color: #c9c6bf; animation: fade 1s 2.2s var(--out) backwards; }
+.hero-actions { display: flex; gap: 16px; margin-top: 34px; animation: fade 1s 1.2s var(--out) backwards; }
+.hero-side { width: 320px; font-size: 14px; line-height: 1.4; color: #c9c6bf; animation: fade 1s 1.3s var(--out) backwards; }
 
 /* Strip of work names */
 #services { scroll-margin-top: 90px; }
@@ -328,7 +328,7 @@ h1, h2, h3 { font-weight: 400; }
 
 /* Question bar */
 @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.ask { position: fixed; z-index: 40; left: 50%; bottom: 24px; translate: -50% 0; width: 460px; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 19px; border-radius: 99px; border: 1px solid transparent; background: linear-gradient(#141414, #141414) padding-box, conic-gradient(from var(--a), rgba(243, 241, 236, .16) 78%, var(--orange) 94%, rgba(243, 241, 236, .16)) border-box; animation: spin 6s linear infinite, fade 1s 2.4s var(--out) backwards; }
+.ask { position: fixed; z-index: 40; left: 50%; bottom: 24px; translate: -50% 0; width: 460px; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 19px; border-radius: 99px; border: 1px solid transparent; background: linear-gradient(#141414, #141414) padding-box, conic-gradient(from var(--a), rgba(243, 241, 236, .16) 78%, var(--orange) 94%, rgba(243, 241, 236, .16)) border-box; animation: spin 6s linear infinite, fade 1s 1.5s var(--out) backwards; }
 @keyframes spin { to { --a: 360deg; } }
 .is-light .ask { background: linear-gradient(#fff, #fff) padding-box, linear-gradient(rgba(20, 21, 26, .12), rgba(20, 21, 26, .12)) border-box; }
 .ask > img { width: 19px; filter: invert(1) hue-rotate(180deg); }

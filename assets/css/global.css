@@ -1,7 +1,7 @@
 /* Homepage, pricing and shared additions. Loads after studio.css and pages.css. */
 
 /* Hero */
-.hero-kick { margin-bottom: 16px; font-size: 16px; line-height: 1.4; color: #c9c6bf; animation: fade 1s 1.7s var(--out) backwards; }
+.hero-kick { margin-bottom: 16px; font-size: 16px; line-height: 1.4; color: #c9c6bf; animation: fade 1s .8s var(--out) backwards; }
 /* The logo particles stop above the heading's box, so the box also covers the small line */
 .hero h1 { margin-top: -40px; padding-top: 40px; }
 .stages .head { gap: 40px; }

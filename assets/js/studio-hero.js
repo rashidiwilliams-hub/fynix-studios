@@ -99,7 +99,7 @@
   new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; }).observe(hero);
   hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; over = e.pointerType !== 'touch'; });
   hero.addEventListener('pointerleave', () => { over = false; });
-  const START = performance.now() + 1500;   // begins as the loader clears
+  const START = performance.now() + 600;   // begins as the loader clears
   requestAnimationFrame(function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .05); last = now;
     if (!visible || now < START) return;
