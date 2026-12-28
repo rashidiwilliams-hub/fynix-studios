@@ -9,7 +9,7 @@
     'flowspace': { name: 'Flowspace', kind: 'Team productivity dashboard concept', text: 'Projects, tasks and team activity in one workspace. Businesses could adapt this for project tracking, internal task management or team reporting. All data shown is sample data.', modal: true },
     'relentless-fitness': { name: 'Relentless Fitness', kind: 'Fitness studio website concept', text: 'Testimonials, membership statistics and business details are sample content.' },
     'guyana-bites': { name: 'Guyana Bites', kind: 'Editorial website concept', text: 'A food, tourism and lifestyle publication. Articles and details are sample content.' },
-    'lux-rentals': { name: 'Lux Rentals', kind: 'Fleet management dashboard concept', text: 'Manage vehicles, rentals, customers, maintenance, damage reports and finances in one place. All vehicles, customers and figures are sample data.', modal: true },
+    'lux-rentals': { name: 'Lux Rentals', kind: 'Fleet management dashboard concept', text: 'A customer asks for a car on WhatsApp. Turn the message into a rental, then see the car, the customer and the money update themselves. All data is sample data, and Lux Rentals is not affiliated with any carmaker.', modal: true, task: { label: 'Try It', href: 'index.html#request' } },
     'regent': { name: 'Regent', kind: 'Marketplace concept', text: 'Buying, selling, listings and payments are simulated. No real transactions take place.' },
     'sungrove': { name: 'Sungrove', kind: 'Juice brand website concept', text: 'Flavors, prices, reviews and the cart are sample content. No real drinks are sold here.' }
   };
@@ -57,8 +57,9 @@
   note.setAttribute('aria-label', 'About this demonstration');
   note.innerHTML = '<span class="fxd-kind">' + info.kind + '</span>' +
     '<p><strong>Demonstration site.</strong> ' + info.text + '</p>' +
-    '<p>Want something like this for your business? Customized around your brand and requirements.</p>' +
-    '<div class="fxd-row"><a class="fxd-primary" href="' + wa + '" target="_blank" rel="noopener">Get a Quote</a><button type="button" id="fxd-close">' + (info.modal ? 'Enter the demo' : 'Got it') + '</button></div>';
+    (info.task ? '' : '<p>Want something like this for your business? Customized around your brand and requirements.</p>') +
+    '<div class="fxd-row">' + (info.task ? '<a class="fxd-primary" id="fxd-task" href="' + info.task.href + '">' + info.task.label + '</a>' : '<a class="fxd-primary" href="' + wa + '" target="_blank" rel="noopener">Get a Quote</a>') +
+    '<button type="button" id="fxd-close">' + (info.task ? 'Look Around' : info.modal ? 'Enter the demo' : 'Got it') + '</button></div>';
   var veil = document.createElement('div'); veil.id = 'fx-demo-veil'; veil.hidden = true;
   document.body.appendChild(veil); document.body.appendChild(note); document.body.appendChild(bar);
   var btn = document.getElementById('fxd-info'), closeBtn = document.getElementById('fxd-close');
@@ -73,6 +74,8 @@
   }
   btn.addEventListener('click', function () { if (note.hidden) openNote(false); else closeNote(); });
   closeBtn.addEventListener('click', function () { closeNote(); btn.focus(); });
+  var task = document.getElementById('fxd-task');
+  if (task) task.addEventListener('click', closeNote);
   veil.addEventListener('click', closeNote);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !note.hidden) { closeNote(); btn.focus(); } });
   // First visit in this browser session: explain what the demo is before visitors use it

@@ -6,11 +6,11 @@
 <title>Maintenance Reports — Lux Rentals</title>
 <meta name="description" content="Maintenance reports view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -39,33 +39,34 @@
   </div>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=10"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=20"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  renderChrome('maintenance-reports', 'Service history, cost, and next-due scheduling across the fleet.');
+  renderChrome('maintenance-reports', 'What was serviced, what it cost and what is due next.');
   document.getElementById('mrSearchBox').innerHTML = `${ICONS.search}<input id="mrSearch" type="text" aria-label="Search service records" placeholder="Search by vehicle or service type…">`;
   const countOf = s => MAINTENANCE_REPORTS.filter(m => s === 'All' || m.status === s).length;
   document.getElementById('mrStatusChips').innerHTML = chipsHTML(['All', 'In Progress', 'Completed'], countOf);
 
-  const totalCost = MAINTENANCE_REPORTS.reduce((s, m) => s + m.cost, 0);
+  const totalCost = MAINTENANCE_REPORTS.reduce((s, m) => s + (m.cost || 0), 0), costed = MAINTENANCE_REPORTS.filter(m => m.cost !== null).length;
   document.getElementById('mrStats').innerHTML =
     statCard(ICONS.financials, 'Total Spend', moneyShort(totalCost), `${MAINTENANCE_REPORTS.length} service records`) +
-    statCard(ICONS.wrench, 'In Progress', countOf('In Progress'), 'active service tickets') +
-    statCard(ICONS.check, 'Completed', countOf('Completed'), 'closed this cycle') +
-    statCard(ICONS.card, 'Avg. Cost', moneyShort(totalCost / MAINTENANCE_REPORTS.length), 'per service ticket');
+    statCard(ICONS.wrench, 'In Progress', countOf('In Progress'), 'repairs under way') +
+    statCard(ICONS.check, 'Completed', countOf('Completed'), 'back in service') +
+    statCard(ICONS.card, 'Avg. Cost', moneyShort(totalCost / costed), 'per service');
 
   function rowHTML(m) {
     const vehicle = getVehicle(m.slug);
     return `
       <tr>
-        <td><div class="cell-vehicle">${vehicle ? `<img src="${vehicle.images[0]}" alt="">` : ''}<div class="name">${m.vehicle}</div></div></td>
+        <td><div class="cell-vehicle">${vehicle ? `<img src="${vehicle.thumb}" alt="">` : ''}<div class="name">${m.vehicle}</div></div></td>
         <td data-label="Service">${m.serviceType}</td>
         <td data-label="Date">${m.date}</td>
-        <td data-label="Cost">${money(m.cost)}</td>
+        <td data-label="Cost">${m.cost === null ? 'Not quoted yet' : money(m.cost)}</td>
         <td data-label="Next due">${m.nextDue}</td>
         <td data-label="Status"><span class="badge badge-${slugifyBadge(m.status)}">${m.status}</span></td>
-        <td>${vehicle ? `<a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${vehicle.slug}" aria-label="View ${m.vehicle}">View</a>` : ''}</td>
+        <td class="row-actions">${m.status === 'In Progress' ? `<button class="btn btn-primary btn-sm" data-repair="${m.slug}" aria-label="Finish the repair on ${m.vehicle}">Finish Repair</button>` : ''}${vehicle ? `<a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${vehicle.slug}" aria-label="View ${m.vehicle}">View</a>` : ''}</td>
       </tr>`;
   }
   function render() {
@@ -74,12 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = MAINTENANCE_REPORTS.filter(m => (!q || m.vehicle.toLowerCase().includes(q) || m.serviceType.toLowerCase().includes(q)) && (status === 'All' || m.status === status));
     document.getElementById('mrTableBody').innerHTML = rows.length ? rows.map(rowHTML).join('') : `<tr><td colspan="7" class="table-empty">No maintenance records match your filters.</td></tr>`;
   }
+  document.getElementById('mrTableBody').addEventListener('click', e => { const b = e.target.closest('[data-repair]'); if (b) openRepairModal(b.dataset.repair); });
   document.getElementById('mrSearch').addEventListener('input', render);
   setupChips('mrStatusChips', render);
   render();
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=6" defer></script>
+<script src="../../assets/js/demo-bar.js?v=8" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

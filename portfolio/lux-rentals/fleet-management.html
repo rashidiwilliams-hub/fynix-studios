@@ -6,11 +6,11 @@
 <title>Fleet Management — Lux Rentals</title>
 <meta name="description" content="Fleet management view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -28,26 +28,20 @@
         <select class="pill-select" id="fmCategory" aria-label="Category"></select>
         <div class="search-box" id="fmSearchBox"></div>
       </div>
-      <section class="panel table-panel" aria-label="Vehicles">
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead><tr><th>Vehicle</th><th>Category</th><th>Year</th><th>Daily Rate</th><th>Status</th><th>Mileage</th><th>Plate</th><th><span hidden>Open</span></th></tr></thead>
-            <tbody id="fmTableBody"></tbody>
-          </table>
-        </div>
-      </section>
+      <div class="fleet-grid" id="fmGrid"></div>
     </main>
   </div>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=10"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=20"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  renderChrome('fleet-management', 'Filter, search, and audit every vehicle Lux Rentals operates.');
+  renderChrome('fleet-management', 'Every car, who has it and when it is due back.');
   document.getElementById('pageActions').innerHTML = `<button class="btn btn-primary" id="newRentalBtn">${ICONS.plus}New Rental</button>`;
   document.getElementById('newRentalBtn').addEventListener('click', () => openNewRentalModal());
-  document.getElementById('fmSearchBox').innerHTML = `${ICONS.search}<input id="fmSearch" type="text" aria-label="Search the fleet" placeholder="Search by name, category or plate…">`;
+  document.getElementById('fmSearchBox').innerHTML = `${ICONS.search}<input id="fmSearch" type="text" aria-label="Search the fleet" placeholder="Search by car, color, plate or renter…">`;
 
   const categories = ['All', ...new Set(FLEET.map(v => v.category))];
   document.getElementById('fmCategory').innerHTML = categories.map(c => `<option value="${c}">${c === 'All' ? 'All categories' : c}</option>`).join('');
@@ -59,25 +53,21 @@ document.addEventListener('DOMContentLoaded', () => {
     statCard(ICONS.fleet, 'Fleet Size', FLEET.length, `${categories.length - 1} categories`) +
     statCard(ICONS.financials, 'Avg. Daily Rate', money(avgRate), 'across active listings') +
     statCard(ICONS.car, 'Total Mileage', numFmt(totalMileage), 'combined odometer') +
-    statCard(ICONS.wrench, 'Needs Attention', FLEET.filter(v => v.partsOverview.some(p => p.condition === 'Needs Attention')).length, 'vehicles with flagged parts');
+    statCard(ICONS.wrench, 'Flagged Cars', FLEET.filter(v => v.partsOverview.some(p => p.condition !== 'Good')).length, 'with a part to fix or watch');
 
-  const rowHTML = v => `
-      <tr>
-        <td><div class="cell-vehicle"><img src="${v.images[0]}" alt=""><div class="name">${v.name}</div></div></td>
-        <td data-label="Category">${v.category}</td>
-        <td data-label="Year">${v.year}</td>
-        <td data-label="Daily rate">${money(v.dailyRate)}</td>
-        <td data-label="Status"><span class="badge badge-${slugifyBadge(v.status)}">${v.status}</span></td>
-        <td data-label="Mileage">${numFmt(v.mileage)} mi</td>
-        <td data-label="Plate"><span class="plate">${v.plate}</span></td>
-        <td><a class="btn btn-ghost btn-sm" href="rental-overview.html?id=${v.slug}" aria-label="View ${v.name}">View</a></td>
-      </tr>`;
+  const cardHTML = v => `
+      <a class="fleet-card" href="rental-overview.html?id=${v.slug}">
+        <div class="fleet-top"><div><h2>${v.name}</h2><p>${v.year} ${v.category} ${paintHTML(v)}</p></div><span class="badge badge-${slugifyBadge(v.status)}">${v.status}</span></div>
+        <div class="fleet-photo"><img src="${v.images[0]}" alt="${v.alt}"></div>
+        <p class="fleet-who">${whoHasIt(v) || (v.status === 'Maintenance' ? 'In the workshop' : 'Ready to go out')}</p>
+        <div class="fleet-foot"><span class="plate">${v.plate}</span><span>${numFmt(v.mileage)} mi</span><b>${moneyShort(v.dailyRate)}<small>/day</small></b></div>
+      </a>`;
   function render() {
     const q = document.getElementById('fmSearch').value.trim().toLowerCase();
     const cat = document.getElementById('fmCategory').value;
     const status = activeChip('fmStatusChips');
-    const rows = FLEET.filter(v => (!q || [v.name, v.category, v.plate].some(t => t.toLowerCase().includes(q))) && (cat === 'All' || v.category === cat) && (status === 'All' || v.status === status));
-    document.getElementById('fmTableBody').innerHTML = rows.length ? rows.map(rowHTML).join('') : `<tr><td colspan="8" class="table-empty">No vehicles match your filters.</td></tr>`;
+    const rows = FLEET.filter(v => (!q || [v.name, v.color, v.category, v.plate, whoHasIt(v)].some(t => t.toLowerCase().includes(q))) && (cat === 'All' || v.category === cat) && (status === 'All' || v.status === status));
+    document.getElementById('fmGrid').innerHTML = rows.length ? rows.map(cardHTML).join('') : `<div class="empty-state">${ICONS.search}<p>No vehicles match your filters.</p></div>`;
   }
   document.getElementById('fmSearch').addEventListener('input', render);
   document.getElementById('fmCategory').addEventListener('change', render);
@@ -85,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=6" defer></script>
+<script src="../../assets/js/demo-bar.js?v=8" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

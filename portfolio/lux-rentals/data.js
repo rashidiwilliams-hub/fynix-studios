@@ -1,428 +1,360 @@
-// Lux Rentals — shared fleet + customer data.
+// Lux Rentals: shared fleet and customer data.
 // rental-overview.html reads ?id=<slug> against FLEET, like a product-detail template.
+// Every date is a number of days from today (-3 is three days ago), so the demo always looks current.
+// store.js works out every status, total and history from the rentals below. Do not type totals in here.
+// Rules the sample data keeps: no car or customer is in two places at once, and every repair matches its damage report.
 
-const PART_NAMES = ['Roof', 'Hood', 'Doors', 'Windows', 'Boot', 'Headlights', 'Rearlights', 'Bumpers', 'Mirrors', 'Rims', 'Paint Job'];
+// Set avatar to a picture path (for example 'assets/images/avatar-ryan-lisbon.jpg') to replace the initials.
+const USER = { name: 'Ryan Lisbon', role: 'Fleet Manager', avatar: 'assets/images/avatar-ryan-lisbon.jpg' };
+
+const PART_NAMES = ['Roof', 'Hood', 'Doors', 'Windows', 'Trunk', 'Headlights', 'Tail Lights', 'Bumpers', 'Mirrors', 'Rims', 'Paint Job'];
 
 function buildParts(overrides) {
   overrides = overrides || {};
   return PART_NAMES.map(function (part) {
-    const o = overrides[part];
+    const o = overrides[part] || {};
     return {
       part: part,
-      condition: (o && o.condition) || 'Good',
-      note: (o && o.note) || 'Inspected at last turnaround — no visible wear, chips, or misalignment.'
+      condition: o.condition || 'Good',
+      note: o.note || 'Checked at the last return. No visible wear, chips or misalignment.',
+      photo: o.photo || ''
     };
   });
 }
 
+// rentals: [customer, first day, number of days, 'open' or 'unpaid' when it applies]
 const FLEET = [
   {
-    slug: 'voss-suv-elite',
-    name: 'Ember Coupe',
+    slug: 'toyota-gr-supra',
+    name: 'Toyota GR Supra',
     category: 'Sports Coupe',
-    year: 2025,
-    dailyRate: 219,
-    status: 'Available',
-    mileage: 8420,
+    color: 'Red',
+    paint: '#c8161d',
+    year: 2021,
+    dailyRate: 240,
+    mileage: 18400,
     plate: 'LUX-1042',
-    images: ['assets/images/voss-suv-elite.jpg?v=3'],
-    alt: 'Red Ember Coupe parked in a lot lined with shops',
-    revenue: { currentRentalRevenue: 1533.00, duration: 7, returnDate: 'September 19, 2026', quarterLabel: '2026 Q3', quarterRevenue: 9840.50, defaultPayments: 0, maintenanceCost: 1120 },
-    priorRentals: [
-      { customerName: 'Daniel Cross', avatar: 'assets/images/avatar-daniel-cross.jpg', returnDate: '9.2.26', status: 'Cleared', amount: 1533.00 },
-      { customerName: 'Priya Nair', avatar: 'assets/images/avatar-priya-nair.jpg', returnDate: '8.14.26', status: 'Cleared', amount: 987.00 },
-      { customerName: 'Marcus Reed', avatar: 'assets/images/avatar-marcus-reed.jpg', returnDate: '7.29.26', status: 'Cleared', amount: 1204.50 },
-      { customerName: 'Jasmine Boyd', avatar: 'assets/images/avatar-jasmine-boyd.jpg', returnDate: '7.11.26', status: 'Pending', amount: 657.00 },
-      { customerName: 'Kenji Oyama', avatar: 'assets/images/avatar-kenji-oyama.jpg', returnDate: '6.25.26', status: 'Cleared', amount: 876.00 }
-    ],
-    partsOverview: buildParts({
-      Windows: { condition: 'Fair', note: 'Minor pitting on the front windshield from highway debris — does not obstruct view.' }
-    })
-  },
-  {
-    slug: 'sterling-gt-coupe',
-    name: 'Blaze Sport Sedan',
-    category: 'Sports Sedan',
-    year: 2026,
-    dailyRate: 430.13,
-    status: 'Rented',
-    mileage: 3110,
-    plate: 'LUX-2287',
-    images: ['assets/images/sterling-gt-coupe.jpg?v=3'],
-    alt: 'Orange Blaze Sport Sedan parked outdoors near a cabin at sunset',
-    revenue: { currentRentalRevenue: 430.13, duration: 14, returnDate: 'November 11, 2026', quarterLabel: '2026 Q3', quarterRevenue: 12496.05, defaultPayments: 520, maintenanceCost: 4900 },
-    priorRentals: [
-      { customerName: 'Renita Williams', avatar: 'assets/images/avatar-amara-okoye.jpg', returnDate: '8.4.26', status: 'Cleared', amount: 2000.00 },
-      { customerName: 'Victoria Lee', avatar: 'assets/images/avatar-sofia-marin.jpg', returnDate: '9.6.26', status: 'Cleared', amount: 480.00 },
-      { customerName: 'Natalia Musk', avatar: 'assets/images/avatar-linda-hayes.jpg', returnDate: '9.23.26', status: 'Pending', amount: 640.00 },
-      { customerName: 'Caleb Stone', avatar: 'assets/images/avatar-rafael-costa.jpg', returnDate: '10.2.26', status: 'Cleared', amount: 1200.00 },
-      { customerName: 'Andre Lucas', avatar: 'assets/images/avatar-andre-lucas.jpg', returnDate: '7.10.26', status: 'Cleared', amount: 1290.39 }
-    ],
-    partsOverview: buildParts({
-      Bumpers: { condition: 'Needs Attention', note: 'Hairline scuff on the front splitter from a low approach angle — flagged for cosmetic touch-up.' },
-      'Paint Job': { condition: 'Fair', note: 'Light swirl marks under direct light; due for a maintenance detail pass.' }
-    })
-  },
-  {
-    slug: 'meridian-cabrio',
-    name: 'Meridian Cabrio',
-    category: 'Convertible',
-    year: 2024,
-    dailyRate: 268,
-    status: 'Available',
-    mileage: 14990,
-    plate: 'LUX-3355',
-    images: ['assets/images/meridian-cabrio.jpg?v=2'],
-    alt: 'White Meridian Cabrio convertible with the top down in a parking area',
-    revenue: { currentRentalRevenue: 1876.00, duration: 7, returnDate: 'September 21, 2026', quarterLabel: '2026 Q3', quarterRevenue: 8320.00, defaultPayments: 0, maintenanceCost: 980 },
-    priorRentals: [
-      { customerName: 'Sofia Marin', avatar: 'assets/images/avatar-sofia-marin.jpg', returnDate: '8.28.26', status: 'Cleared', amount: 1876.00 },
-      { customerName: 'Andre Lucas', avatar: 'assets/images/avatar-andre-lucas.jpg', returnDate: '8.9.26', status: 'Cleared', amount: 804.00 },
-      { customerName: 'Kenji Oyama', avatar: 'assets/images/avatar-kenji-oyama.jpg', returnDate: '7.22.26', status: 'Cleared', amount: 1340.00 },
-      { customerName: 'Amara Okoye', avatar: 'assets/images/avatar-amara-okoye.jpg', returnDate: '7.5.26', status: 'Cleared', amount: 1072.00 },
-      { customerName: 'Rafael Costa', avatar: 'assets/images/avatar-rafael-costa.jpg', returnDate: '6.18.26', status: 'Cleared', amount: 804.00 }
-    ],
-    partsOverview: buildParts({
-      Roof: { condition: 'Fair', note: 'Soft-top folds and seals correctly; fabric shows light UV fade after two summers in service.' }
-    })
-  },
-  {
-    slug: 'obsidian-convertible',
-    name: 'Glacier Overland SUV',
-    category: 'SUV',
-    year: 2023,
-    dailyRate: 305,
-    status: 'Maintenance',
-    mileage: 21830,
-    plate: 'LUX-4470',
-    images: ['assets/images/obsidian-convertible.jpg?v=3'],
-    alt: 'White Glacier Overland SUV fording a river in a mountain valley',
-    revenue: { currentRentalRevenue: 0, duration: 0, returnDate: 'In Service', quarterLabel: '2026 Q3', quarterRevenue: 5460.00, defaultPayments: 0, maintenanceCost: 2350 },
-    priorRentals: [
-      { customerName: 'Marcus Reed', avatar: 'assets/images/avatar-marcus-reed.jpg', returnDate: '8.30.26', status: 'Cleared', amount: 2135.00 },
-      { customerName: 'Jasmine Boyd', avatar: 'assets/images/avatar-jasmine-boyd.jpg', returnDate: '8.5.26', status: 'Cleared', amount: 1220.00 },
-      { customerName: 'Daniel Cross', avatar: 'assets/images/avatar-daniel-cross.jpg', returnDate: '7.19.26', status: 'Pending', amount: 3050.00 },
-      { customerName: 'Linda Hayes', avatar: 'assets/images/avatar-linda-hayes.jpg', returnDate: '7.2.26', status: 'Cleared', amount: 1830.00 },
-      { customerName: 'Sofia Marin', avatar: 'assets/images/avatar-sofia-marin.jpg', returnDate: '6.14.26', status: 'Cleared', amount: 915.00 }
-    ],
-    partsOverview: buildParts({
-      Boot: { condition: 'Needs Attention', note: 'Rear cargo door latch is sticking — technician has the part on order.' },
-      Bumpers: { condition: 'Needs Attention', note: 'Rear bumper has a 4in scuff reported by last renter; matches open damage report DR-1084.' },
-      Mirrors: { condition: 'Fair', note: 'Passenger mirror housing has a small crack in the trim, purely cosmetic.' }
-    })
-  },
-  {
-    slug: 'atlas-overland-suv',
-    name: 'Atlas Crossover SUV',
-    category: 'SUV',
-    year: 2025,
-    dailyRate: 245,
-    status: 'Rented',
-    mileage: 11250,
-    plate: 'LUX-5518',
-    images: ['assets/images/atlas-overland-suv.jpg?v=3'],
-    alt: 'White Atlas Crossover SUV driving on a tree-lined road',
-    revenue: { currentRentalRevenue: 1715.00, duration: 7, returnDate: 'September 18, 2026', quarterLabel: '2026 Q3', quarterRevenue: 10230.00, defaultPayments: 0, maintenanceCost: 1460 },
-    priorRentals: [
-      { customerName: 'Amara Okoye', avatar: 'assets/images/avatar-amara-okoye.jpg', returnDate: '8.22.26', status: 'Cleared', amount: 1715.00 },
-      { customerName: 'Rafael Costa', avatar: 'assets/images/avatar-rafael-costa.jpg', returnDate: '8.1.26', status: 'Cleared', amount: 980.00 },
-      { customerName: 'Linda Hayes', avatar: 'assets/images/avatar-linda-hayes.jpg', returnDate: '7.14.26', status: 'Cleared', amount: 1470.00 },
-      { customerName: 'Priya Nair', avatar: 'assets/images/avatar-priya-nair.jpg', returnDate: '6.29.26', status: 'Cleared', amount: 1715.00 },
-      { customerName: 'Marcus Reed', avatar: 'assets/images/avatar-marcus-reed.jpg', returnDate: '6.9.26', status: 'Cleared', amount: 980.00 }
-    ],
-    partsOverview: buildParts({
-      Doors: { condition: 'Fair', note: 'Rear passenger door seal whistles slightly above 70mph; scheduled for a weatherstrip swap.' }
-    })
-  },
-  {
-    slug: 'highland-peak-suv',
-    name: 'Highland Peak SUV',
-    category: 'SUV',
-    year: 2024,
-    dailyRate: 232,
-    status: 'Available',
-    mileage: 16040,
-    plate: 'LUX-6623',
-    images: ['assets/images/highland-peak-suv.jpg?v=3'],
-    alt: 'White Highland Peak SUV driving down a tree-lined city street',
-    revenue: { currentRentalRevenue: 1624.00, duration: 7, returnDate: 'September 20, 2026', quarterLabel: '2026 Q3', quarterRevenue: 8870.00, defaultPayments: 0, maintenanceCost: 1310 },
-    priorRentals: [
-      { customerName: 'Priya Nair', avatar: 'assets/images/avatar-priya-nair.jpg', returnDate: '8.26.26', status: 'Cleared', amount: 1624.00 },
-      { customerName: 'Kenji Oyama', avatar: 'assets/images/avatar-kenji-oyama.jpg', returnDate: '8.3.26', status: 'Cleared', amount: 1160.00 },
-      { customerName: 'Andre Lucas', avatar: 'assets/images/avatar-andre-lucas.jpg', returnDate: '7.9.26', status: 'Cleared', amount: 1392.00 },
-      { customerName: 'Daniel Cross', avatar: 'assets/images/avatar-daniel-cross.jpg', returnDate: '6.22.26', status: 'Cleared', amount: 1624.00 },
-      { customerName: 'Jasmine Boyd', avatar: 'assets/images/avatar-jasmine-boyd.jpg', returnDate: '6.2.26', status: 'Cleared', amount: 928.00 }
-    ],
-    partsOverview: buildParts({
-      Rims: { condition: 'Fair', note: 'All four rims recently refinished; one shows a faint water spot from the detail bay.' }
-    })
-  },
-  {
-    slug: 'bellwood-grand-tourer',
-    name: 'Bellwood Trail SUV',
-    category: 'SUV',
-    year: 2023,
-    dailyRate: 398,
-    status: 'Rented',
-    mileage: 19870,
-    plate: 'LUX-7741',
-    images: ['assets/images/bellwood-grand-tourer.jpg?v=3'],
-    alt: 'Red Bellwood Trail SUV parked on a road lined with autumn trees',
-    revenue: { currentRentalRevenue: 2786.00, duration: 7, returnDate: 'September 17, 2026', quarterLabel: '2026 Q3', quarterRevenue: 15680.00, defaultPayments: 0, maintenanceCost: 3120 },
-    priorRentals: [
-      { customerName: 'Linda Hayes', avatar: 'assets/images/avatar-linda-hayes.jpg', returnDate: '8.31.26', status: 'Cleared', amount: 2786.00 },
-      { customerName: 'Daniel Cross', avatar: 'assets/images/avatar-daniel-cross.jpg', returnDate: '8.11.26', status: 'Cleared', amount: 3184.00 },
-      { customerName: 'Jasmine Boyd', avatar: 'assets/images/avatar-jasmine-boyd.jpg', returnDate: '7.25.26', status: 'Pending', amount: 1990.00 },
-      { customerName: 'Kenji Oyama', avatar: 'assets/images/avatar-kenji-oyama.jpg', returnDate: '7.4.26', status: 'Cleared', amount: 2786.00 },
-      { customerName: 'Amara Okoye', avatar: 'assets/images/avatar-amara-okoye.jpg', returnDate: '6.13.26', status: 'Cleared', amount: 1592.00 }
-    ],
-    partsOverview: buildParts({
-      'Paint Job': { condition: 'Good', note: 'Ceramic coating reapplied last quarter — finish remains excellent.' },
-      Headlights: { condition: 'Fair', note: 'Slight haze forming on the passenger-side lens; polish scheduled at next service.' }
-    })
-  },
-  {
-    slug: 'ashford-sedan',
-    name: 'Ashford Sedan',
-    category: 'Sedan',
-    year: 2022,
-    dailyRate: 165,
-    status: 'Available',
-    mileage: 28410,
-    plate: 'LUX-8802',
-    images: ['assets/images/ashford-sedan.jpg?v=3'],
-    alt: 'Black Ashford Sedan parked on a suburban street at dusk',
-    revenue: { currentRentalRevenue: 1155.00, duration: 7, returnDate: 'September 19, 2026', quarterLabel: '2026 Q3', quarterRevenue: 6420.00, defaultPayments: 0, maintenanceCost: 890 },
-    priorRentals: [
-      { customerName: 'Rafael Costa', avatar: 'assets/images/avatar-rafael-costa.jpg', returnDate: '8.19.26', status: 'Cleared', amount: 1155.00 },
-      { customerName: 'Amara Okoye', avatar: 'assets/images/avatar-amara-okoye.jpg', returnDate: '7.30.26', status: 'Cleared', amount: 990.00 },
-      { customerName: 'Marcus Reed', avatar: 'assets/images/avatar-marcus-reed.jpg', returnDate: '7.5.26', status: 'Cleared', amount: 825.00 },
-      { customerName: 'Sofia Marin', avatar: 'assets/images/avatar-sofia-marin.jpg', returnDate: '6.20.26', status: 'Cleared', amount: 1155.00 },
-      { customerName: 'Andre Lucas', avatar: 'assets/images/avatar-andre-lucas.jpg', returnDate: '5.30.26', status: 'Cleared', amount: 660.00 }
+    images: ['assets/images/cars/toyota-gr-supra.webp'],
+    thumb: 'assets/images/cars/toyota-gr-supra-sm.webp',
+    alt: 'Red Toyota GR Supra',
+    rentals: [
+      ['Andre Lucas', -4, 3], ['Kenji Oyama', -12, 7], ['Daniel Cross', -18, 3], ['Linda Hayes', -23, 4],
+      ['Nadia Khan', -26, 2], ['Natalia Brandt', -29, 2], ['Daniel Cross', -34, 4], ['Andre Lucas', -41, 5],
+      ['Renita Williams', -47, 3], ['Natalia Brandt', -51, 3], ['Priya Nair', -56, 4], ['Daniel Cross', -60, 3],
+      ['Linda Hayes', -64, 3], ['Devon Persaud', -71, 5], ['Daniel Cross', -82, 7], ['Caleb Stone', -90, 2],
+      ['Marcus Reed', -94, 3], ['Linda Hayes', -98, 3], ['Amara Okoye', -103, 3], ['Simone Fraser', -110, 5],
+      ['Jasmine Boyd', -115, 3], ['Amara Okoye', -121, 3], ['Andre Lucas', -130, 7], ['Renita Williams', -136, 3],
+      ['Andre Lucas', -141, 3], ['Ravi Narine', -148, 5], ['Andre Lucas', -154, 2], ['Ravi Narine', -159, 3],
+      ['Devon Persaud', -165, 3], ['Sofia Marin', -174, 7], ['Priya Nair', -181, 2], ['Rafael Costa', -185, 2],
+      ['Caleb Stone', -190, 3], ['Priya Nair', -195, 3], ['Nadia Khan', -201, 4], ['Natalia Brandt', -208, 5],
+      ['Andre Lucas', -215, 3], ['Rafael Costa', -219, 3], ['Omar Baksh', -222, 2], ['Rafael Costa', -226, 3],
+      ['Natalia Brandt', -232, 4], ['Victoria Lee', -238, 3], ['Renita Williams', -244, 5], ['Simone Fraser', -250, 3],
+      ['Jasmine Boyd', -255, 2], ['Ravi Narine', -260, 3], ['Priya Nair', -267, 3], ['Kenji Oyama', -274, 3],
+      ['Jasmine Boyd', -279, 2], ['Simone Fraser', -284, 3], ['Alicia Ramnarine', -291, 5], ['Nadia Khan', -297, 3],
+      ['Omar Baksh', -305, 5], ['Natalia Brandt', -316, 4], ['Devon Persaud', -327, 4], ['Trevor Gonsalves', -336, 2],
+      ['Amara Okoye', -342, 3], ['Alicia Ramnarine', -348, 4], ['Ravi Narine', -355, 3], ['Simone Fraser', -360, 2],
+      ['Rafael Costa', -366, 3], ['Daniel Cross', -375, 4], ['Natalia Brandt', -383, 3], ['Priya Nair', -392, 5],
+      ['Amara Okoye', -402, 3]
     ],
     partsOverview: buildParts()
   },
   {
-    slug: 'halcyon-sport-sedan',
-    name: 'Halcyon Sport Coupe',
-    category: 'Sports Coupe',
+    slug: 'cadillac-escalade',
+    name: 'Cadillac Escalade',
+    category: 'SUV',
+    color: 'White',
+    paint: '#f1f0ec',
+    year: 2022,
+    dailyRate: 260,
+    mileage: 31800,
+    plate: 'LUX-2287',
+    images: ['assets/images/cars/cadillac-escalade.webp'],
+    thumb: 'assets/images/cars/cadillac-escalade-sm.webp',
+    alt: 'White Cadillac Escalade',
+    rentals: [
+      ['Caleb Stone', -3, 5, 'open'], ['Alicia Ramnarine', -8, 4], ['Amara Okoye', -14, 5], ['Omar Baksh', -19, 3],
+      ['Priya Nair', -24, 4], ['Omar Baksh', -29, 3], ['Sofia Marin', -33, 3], ['Priya Nair', -39, 5],
+      ['Jasmine Boyd', -47, 4], ['Rafael Costa', -50, 2], ['Kwame Benjamin', -53, 2], ['Linda Hayes', -59, 5],
+      ['Omar Baksh', -67, 5], ['Natalia Brandt', -72, 3], ['Sofia Marin', -77, 3], ['Linda Hayes', -84, 5],
+      ['Daniel Cross', -90, 3], ['Keisha Adams', -96, 4], ['Rafael Costa', -103, 4], ['Caleb Stone', -108, 2],
+      ['Victoria Lee', -113, 4], ['Trevor Gonsalves', -120, 5], ['Kwame Benjamin', -127, 5], ['Daniel Cross', -132, 2],
+      ['Nadia Khan', -137, 4], ['Caleb Stone', -145, 5], ['Marcus Reed', -150, 2], ['Daniel Cross', -153, 2],
+      ['Keisha Adams', -156, 2], ['Nadia Khan', -163, 5], ['Renita Williams', -173, 5], ['Kwame Benjamin', -180, 5],
+      ['Trevor Gonsalves', -190, 5], ['Marcus Reed', -198, 2], ['Amara Okoye', -203, 3], ['Amara Okoye', -208, 3],
+      ['Sofia Marin', -213, 4], ['Jasmine Boyd', -218, 4], ['Victoria Lee', -225, 5], ['Simone Fraser', -231, 2],
+      ['Andre Lucas', -235, 3], ['Simone Fraser', -238, 2], ['Nadia Khan', -243, 4], ['Victoria Lee', -250, 5],
+      ['Marcus Reed', -257, 4], ['Natalia Brandt', -264, 4], ['Shania Singh', -272, 4], ['Kwame Benjamin', -281, 5],
+      ['Omar Baksh', -290, 2], ['Shania Singh', -297, 5], ['Amara Okoye', -308, 4], ['Daniel Cross', -319, 3],
+      ['Kenji Oyama', -326, 3], ['Shania Singh', -333, 2], ['Ravi Narine', -337, 2], ['Renita Williams', -342, 3],
+      ['Daniel Cross', -347, 2], ['Omar Baksh', -354, 5], ['Trevor Gonsalves', -363, 5], ['Jasmine Boyd', -375, 4],
+      ['Kwame Benjamin', -384, 2], ['Linda Hayes', -392, 5]
+    ],
+    partsOverview: buildParts({ Bumpers: { condition: 'Needs Attention', note: 'Scuffed lower front bumper from a steep driveway, booked for a touch-up (DR-1079).' } })
+  },
+  {
+    slug: 'ford-bronco',
+    name: 'Ford Bronco',
+    category: 'SUV',
+    color: 'Olive Green',
+    paint: '#3f4a33',
     year: 2021,
-    dailyRate: 189,
-    status: 'Maintenance',
-    mileage: 33120,
-    plate: 'LUX-9915',
-    images: ['assets/images/halcyon-sport-sedan.jpg?v=3'],
-    alt: 'Blue Halcyon Sport Coupe parked on a beach at sunset',
-    revenue: { currentRentalRevenue: 0, duration: 0, returnDate: 'In Service', quarterLabel: '2026 Q3', quarterRevenue: 4980.00, defaultPayments: 0, maintenanceCost: 1980 },
-    priorRentals: [
-      { customerName: 'Kenji Oyama', avatar: 'assets/images/avatar-kenji-oyama.jpg', returnDate: '8.16.26', status: 'Cleared', amount: 1134.00 },
-      { customerName: 'Sofia Marin', avatar: 'assets/images/avatar-sofia-marin.jpg', returnDate: '7.28.26', status: 'Cleared', amount: 945.00 },
-      { customerName: 'Andre Lucas', avatar: 'assets/images/avatar-andre-lucas.jpg', returnDate: '7.2.26', status: 'Pending', amount: 1287.00 },
-      { customerName: 'Marcus Reed', avatar: 'assets/images/avatar-marcus-reed.jpg', returnDate: '6.11.26', status: 'Cleared', amount: 1323.00 },
-      { customerName: 'Priya Nair', avatar: 'assets/images/avatar-priya-nair.jpg', returnDate: '5.21.26', status: 'Cleared', amount: 756.00 }
+    dailyRate: 180,
+    mileage: 38900,
+    plate: 'LUX-4470',
+    images: ['assets/images/cars/ford-bronco.webp'],
+    thumb: 'assets/images/cars/ford-bronco-sm.webp',
+    alt: 'Green Ford Bronco with a roof rack',
+    rentals: [
+      ['Victoria Lee', -5, 4, 'unpaid'], ['Ravi Narine', -16, 10], ['Renita Williams', -22, 4], ['Marcus Reed', -33, 10],
+      ['Daniel Cross', -46, 10], ['Victoria Lee', -56, 5], ['Shania Singh', -69, 10], ['Kenji Oyama', -81, 7],
+      ['Alicia Ramnarine', -88, 4], ['Omar Baksh', -96, 5], ['Shania Singh', -107, 7], ['Rafael Costa', -118, 5],
+      ['Sofia Marin', -132, 10], ['Marcus Reed', -146, 7], ['Kwame Benjamin', -156, 5], ['Natalia Brandt', -163, 4],
+      ['Victoria Lee', -169, 4], ['Linda Hayes', -177, 5], ['Omar Baksh', -185, 4], ['Simone Fraser', -192, 4],
+      ['Kwame Benjamin', -200, 5], ['Ravi Narine', -208, 4], ['Renita Williams', -215, 5], ['Andre Lucas', -223, 5],
+      ['Victoria Lee', -230, 4], ['Kwame Benjamin', -240, 7], ['Nadia Khan', -251, 5], ['Keisha Adams', -259, 4],
+      ['Victoria Lee', -269, 5], ['Rafael Costa', -275, 4], ['Linda Hayes', -284, 4], ['Marcus Reed', -292, 5],
+      ['Jasmine Boyd', -303, 7], ['Keisha Adams', -315, 7], ['Linda Hayes', -328, 7], ['Jasmine Boyd', -344, 4],
+      ['Priya Nair', -354, 4], ['Marcus Reed', -368, 7], ['Kenji Oyama', -380, 7], ['Simone Fraser', -397, 5]
     ],
-    partsOverview: buildParts({
-      Windows: { condition: 'Needs Attention', note: 'Driver-side window regulator is slow to retract — in the shop for repair now.' }
-    })
+    partsOverview: buildParts()
   },
   {
-    slug: 'solstice-coupe',
-    name: 'Solstice Hatchback',
+    slug: 'volkswagen-atlas',
+    name: 'Volkswagen Atlas',
+    category: 'SUV',
+    color: 'Gray',
+    paint: '#5d6066',
+    year: 2021,
+    dailyRate: 125,
+    mileage: 42300,
+    plate: 'LUX-5518',
+    images: ['assets/images/cars/volkswagen-atlas.webp'],
+    thumb: 'assets/images/cars/volkswagen-atlas-sm.webp',
+    alt: 'Gray Volkswagen Atlas',
+    rentals: [
+      ['Rafael Costa', -4, 3], ['Nadia Khan', -14, 10], ['Caleb Stone', -25, 7], ['Kwame Benjamin', -38, 10],
+      ['Devon Persaud', -53, 10], ['Keisha Adams', -59, 3], ['Ravi Narine', -64, 3], ['Rafael Costa', -70, 3],
+      ['Kwame Benjamin', -75, 3], ['Amara Okoye', -83, 7], ['Devon Persaud', -95, 7], ['Daniel Cross', -105, 5],
+      ['Renita Williams', -117, 7], ['Linda Hayes', -127, 5], ['Priya Nair', -132, 3], ['Kenji Oyama', -144, 10],
+      ['Shania Singh', -154, 5], ['Daniel Cross', -162, 5], ['Marcus Reed', -170, 3], ['Ravi Narine', -175, 3],
+      ['Kenji Oyama', -188, 10], ['Trevor Gonsalves', -202, 5], ['Alicia Ramnarine', -212, 5], ['Keisha Adams', -222, 7],
+      ['Omar Baksh', -228, 3], ['Amara Okoye', -240, 10], ['Andre Lucas', -253, 7], ['Amara Okoye', -267, 10],
+      ['Ravi Narine', -282, 5], ['Amara Okoye', -291, 5], ['Ravi Narine', -304, 7], ['Priya Nair', -311, 3],
+      ['Simone Fraser', -320, 5], ['Sofia Marin', -329, 5], ['Victoria Lee', -342, 10], ['Sofia Marin', -368, 10],
+      ['Simone Fraser', -381, 5], ['Amara Okoye', -389, 5], ['Andre Lucas', -404, 10]
+    ],
+    partsOverview: buildParts()
+  },
+  {
+    slug: 'honda-odyssey-silver',
+    name: 'Silver Honda Odyssey',
+    category: 'Minivan',
+    color: 'Silver',
+    paint: '#9fabbb',
+    year: 2022,
+    dailyRate: 120,
+    mileage: 29600,
+    plate: 'LUX-6623',
+    images: ['assets/images/cars/honda-odyssey-silver.webp'],
+    thumb: 'assets/images/cars/honda-odyssey-silver-sm.webp',
+    alt: 'Silver Honda Odyssey',
+    rentals: [
+      ['Linda Hayes', -8, 14, 'open'], ['Priya Nair', -14, 5], ['Trevor Gonsalves', -26, 10], ['Rafael Costa', -41, 10],
+      ['Kenji Oyama', -51, 7], ['Alicia Ramnarine', -64, 10], ['Jasmine Boyd', -76, 7], ['Rafael Costa', -86, 7],
+      ['Trevor Gonsalves', -103, 14], ['Devon Persaud', -115, 7], ['Natalia Brandt', -125, 5], ['Alicia Ramnarine', -132, 5],
+      ['Trevor Gonsalves', -141, 5], ['Rafael Costa', -159, 14], ['Jasmine Boyd', -178, 7], ['Marcus Reed', -189, 7],
+      ['Shania Singh', -204, 7], ['Victoria Lee', -214, 7], ['Devon Persaud', -221, 5], ['Devon Persaud', -230, 7],
+      ['Linda Hayes', -243, 10], ['Rafael Costa', -259, 10], ['Nadia Khan', -276, 7], ['Kenji Oyama', -289, 7],
+      ['Linda Hayes', -301, 7], ['Rafael Costa', -313, 7], ['Andre Lucas', -326, 7], ['Simone Fraser', -338, 7],
+      ['Nadia Khan', -358, 10], ['Devon Persaud', -379, 5], ['Rafael Costa', -398, 10]
+    ],
+    partsOverview: buildParts()
+  },
+  {
+    slug: 'mini-cooper',
+    name: 'Mini Cooper',
     category: 'Hatchback',
-    year: 2026,
-    dailyRate: 412,
-    status: 'Rented',
-    mileage: 1980,
-    plate: 'LUX-1120',
-    images: ['assets/images/solstice-coupe-front.jpg?v=3'],
-    alt: 'Gray Solstice Hatchback parked outside a warehouse',
-    revenue: { currentRentalRevenue: 2884.00, duration: 7, returnDate: 'September 16, 2026', quarterLabel: '2026 Q3', quarterRevenue: 13950.00, defaultPayments: 0, maintenanceCost: 2640 },
-    priorRentals: [
-      { customerName: 'Priya Nair', avatar: 'assets/images/avatar-priya-nair.jpg', returnDate: '8.27.26', status: 'Cleared', amount: 2884.00 },
-      { customerName: 'Linda Hayes', avatar: 'assets/images/avatar-linda-hayes.jpg', returnDate: '8.6.26', status: 'Cleared', amount: 2060.00 },
-      { customerName: 'Caleb Stone', avatar: 'assets/images/avatar-rafael-costa.jpg', returnDate: '7.15.26', status: 'Cleared', amount: 3296.00 },
-      { customerName: 'Rafael Costa', avatar: 'assets/images/avatar-rafael-costa.jpg', returnDate: '6.25.26', status: 'Cleared', amount: 2884.00 },
-      { customerName: 'Amara Okoye', avatar: 'assets/images/avatar-amara-okoye.jpg', returnDate: '6.4.26', status: 'Cleared', amount: 1648.00 }
+    color: 'Dark Green',
+    paint: '#0f5132',
+    year: 2019,
+    dailyRate: 90,
+    mileage: 36400,
+    plate: 'LUX-7741',
+    images: ['assets/images/cars/mini-cooper.webp'],
+    thumb: 'assets/images/cars/mini-cooper-sm.webp',
+    alt: 'Green Mini Cooper with a black roof',
+    rentals: [
+      ['Priya Nair', -3, 7, 'open'], ['Keisha Adams', -8, 4], ['Linda Hayes', -15, 5], ['Kenji Oyama', -22, 5],
+      ['Keisha Adams', -30, 7], ['Caleb Stone', -38, 4], ['Marcus Reed', -45, 5], ['Caleb Stone', -52, 5],
+      ['Rafael Costa', -61, 7], ['Keisha Adams', -70, 5], ['Caleb Stone', -83, 10], ['Linda Hayes', -91, 4],
+      ['Jasmine Boyd', -103, 10], ['Kenji Oyama', -112, 4], ['Daniel Cross', -125, 10], ['Keisha Adams', -144, 10],
+      ['Devon Persaud', -152, 4], ['Marcus Reed', -158, 4], ['Priya Nair', -167, 5], ['Simone Fraser', -180, 10],
+      ['Devon Persaud', -197, 5], ['Marcus Reed', -205, 4], ['Kenji Oyama', -216, 7], ['Simone Fraser', -224, 7],
+      ['Jasmine Boyd', -232, 4], ['Devon Persaud', -242, 7], ['Jasmine Boyd', -250, 4], ['Linda Hayes', -262, 10],
+      ['Priya Nair', -278, 7], ['Rafael Costa', -286, 4], ['Andre Lucas', -300, 10], ['Caleb Stone', -314, 7],
+      ['Nadia Khan', -335, 7], ['Andre Lucas', -353, 10], ['Caleb Stone', -371, 7], ['Andre Lucas', -381, 5],
+      ['Ravi Narine', -399, 10]
     ],
-    partsOverview: buildParts({
-      Rearlights: { condition: 'Good', note: 'LED clusters replaced at delivery — full brightness, no condensation.' },
-      Doors: { condition: 'Good', note: 'Door hinges and strikers serviced last month; smooth operation confirmed.' }
-    })
+    partsOverview: buildParts({ Headlights: { condition: 'Fair', note: 'Slight haze on the passenger side lens. Polish at the next service.' } })
+  },
+  {
+    slug: 'ram-1500',
+    name: 'Ram 1500',
+    category: 'Pickup',
+    color: 'Black',
+    paint: '#17181a',
+    year: 2025,
+    dailyRate: 150,
+    mileage: 14200,
+    plate: 'LUX-8802',
+    images: ['assets/images/cars/ram-1500.webp'],
+    thumb: 'assets/images/cars/ram-1500-sm.webp',
+    alt: 'Black Ram 1500 pickup',
+    rentals: [
+      ['Natalia Brandt', -12, 7, 'unpaid'], ['Alicia Ramnarine', -22, 7], ['Linda Hayes', -30, 5], ['Simone Fraser', -39, 7],
+      ['Amara Okoye', -46, 3], ['Daniel Cross', -51, 3], ['Sofia Marin', -62, 10], ['Priya Nair', -74, 10],
+      ['Ravi Narine', -82, 3], ['Priya Nair', -88, 3], ['Nadia Khan', -100, 10], ['Kwame Benjamin', -111, 3],
+      ['Omar Baksh', -118, 5], ['Caleb Stone', -127, 5], ['Linda Hayes', -135, 5], ['Priya Nair', -140, 3],
+      ['Jasmine Boyd', -151, 10], ['Amara Okoye', -167, 10], ['Daniel Cross', -185, 10], ['Alicia Ramnarine', -194, 3],
+      ['Andre Lucas', -200, 3], ['Jasmine Boyd', -213, 10], ['Amara Okoye', -221, 7], ['Shania Singh', -232, 7],
+      ['Omar Baksh', -241, 5], ['Rafael Costa', -248, 3], ['Simone Fraser', -258, 7], ['Renita Williams', -270, 3],
+      ['Alicia Ramnarine', -275, 3], ['Renita Williams', -285, 7], ['Priya Nair', -297, 3], ['Devon Persaud', -305, 5],
+      ['Natalia Brandt', -311, 3], ['Priya Nair', -322, 7], ['Rafael Costa', -336, 7], ['Shania Singh', -351, 5],
+      ['Linda Hayes', -358, 3], ['Victoria Lee', -366, 5], ['Renita Williams', -380, 7], ['Daniel Cross', -400, 7]
+    ],
+    partsOverview: buildParts()
+  },
+  {
+    slug: 'honda-accord-gray',
+    name: 'Gray Honda Accord',
+    category: 'Sedan',
+    color: 'Gray',
+    paint: '#6c6c70',
+    year: 2018,
+    dailyRate: 75,
+    mileage: 61500,
+    plate: 'LUX-1120',
+    images: ['assets/images/cars/honda-accord-gray.webp'],
+    thumb: 'assets/images/cars/honda-accord-gray-sm.webp',
+    alt: 'Gray Honda Accord',
+    rentals: [
+      ['Marcus Reed', -8, 7, 'open'], ['Rafael Costa', -16, 7], ['Ravi Narine', -33, 14], ['Omar Baksh', -40, 4],
+      ['Trevor Gonsalves', -52, 10], ['Kwame Benjamin', -63, 7], ['Ravi Narine', -74, 7], ['Devon Persaud', -80, 4],
+      ['Sofia Marin', -89, 7], ['Kwame Benjamin', -99, 7], ['Nadia Khan', -120, 10], ['Natalia Brandt', -133, 4],
+      ['Amara Okoye', -141, 4], ['Priya Nair', -158, 14], ['Devon Persaud', -181, 14], ['Rafael Costa', -195, 7],
+      ['Simone Fraser', -202, 4], ['Trevor Gonsalves', -211, 7], ['Shania Singh', -221, 7], ['Rafael Costa', -234, 7],
+      ['Shania Singh', -248, 10], ['Andre Lucas', -267, 10], ['Keisha Adams', -282, 10], ['Rafael Costa', -294, 4],
+      ['Rafael Costa', -303, 7], ['Marcus Reed', -322, 10], ['Caleb Stone', -345, 7], ['Marcus Reed', -354, 4],
+      ['Linda Hayes', -370, 10], ['Keisha Adams', -387, 7], ['Nadia Khan', -406, 7]
+    ],
+    partsOverview: buildParts()
+  },
+  {
+    slug: 'honda-odyssey-red',
+    name: 'Red Honda Odyssey',
+    category: 'Minivan',
+    color: 'Dark Red',
+    paint: '#6f1520',
+    year: 2021,
+    dailyRate: 115,
+    mileage: 37200,
+    plate: 'LUX-3355',
+    inWorkshop: true,
+    images: ['assets/images/cars/honda-odyssey-red.webp'],
+    thumb: 'assets/images/cars/honda-odyssey-red-sm.webp',
+    alt: 'Dark red Honda Odyssey',
+    rentals: [
+      ['Devon Persaud', -9, 7], ['Shania Singh', -16, 5], ['Simone Fraser', -24, 7], ['Andre Lucas', -30, 5],
+      ['Amara Okoye', -38, 7], ['Ravi Narine', -51, 10], ['Renita Williams', -57, 4], ['Simone Fraser', -65, 7],
+      ['Simone Fraser', -72, 5], ['Rafael Costa', -78, 4], ['Renita Williams', -90, 10], ['Andre Lucas', -100, 7],
+      ['Jasmine Boyd', -111, 5], ['Marcus Reed', -123, 10], ['Shania Singh', -135, 4], ['Shania Singh', -148, 10],
+      ['Shania Singh', -159, 4], ['Shania Singh', -172, 10], ['Victoria Lee', -180, 4], ['Andre Lucas', -188, 5],
+      ['Renita Williams', -197, 7], ['Victoria Lee', -203, 4], ['Simone Fraser', -212, 7], ['Alicia Ramnarine', -226, 10],
+      ['Priya Nair', -243, 10], ['Devon Persaud', -256, 10], ['Trevor Gonsalves', -272, 10], ['Andre Lucas', -285, 4],
+      ['Victoria Lee', -298, 10], ['Trevor Gonsalves', -312, 4], ['Renita Williams', -320, 5], ['Kwame Benjamin', -338, 10],
+      ['Devon Persaud', -359, 4], ['Shania Singh', -373, 10], ['Victoria Lee', -390, 10]
+    ],
+    partsOverview: buildParts({ Rims: { condition: 'Needs Attention', note: 'Wheel scraped and tire torn on a deep pothole. Being replaced now (DR-1084).', photo: 'assets/images/damage/wheel.webp' } })
+  },
+  {
+    slug: 'honda-accord-blue',
+    name: 'Blue Honda Accord',
+    category: 'Sedan',
+    color: 'Blue',
+    paint: '#1d4fa3',
+    year: 2019,
+    dailyRate: 80,
+    mileage: 48900,
+    plate: 'LUX-9915',
+    inWorkshop: true,
+    images: ['assets/images/cars/honda-accord-blue.webp'],
+    thumb: 'assets/images/cars/honda-accord-blue-sm.webp',
+    alt: 'Blue Honda Accord',
+    rentals: [
+      ['Renita Williams', -10, 5], ['Andre Lucas', -19, 7], ['Amara Okoye', -27, 5], ['Shania Singh', -32, 3],
+      ['Keisha Adams', -38, 5], ['Keisha Adams', -42, 3], ['Shania Singh', -46, 3], ['Victoria Lee', -50, 3],
+      ['Simone Fraser', -56, 5], ['Victoria Lee', -65, 7], ['Victoria Lee', -74, 7], ['Victoria Lee', -83, 7],
+      ['Shania Singh', -94, 7], ['Omar Baksh', -104, 7], ['Andre Lucas', -114, 7], ['Keisha Adams', -125, 7],
+      ['Rafael Costa', -132, 5], ['Victoria Lee', -141, 7], ['Simone Fraser', -151, 7], ['Simone Fraser', -162, 5],
+      ['Simone Fraser', -168, 3], ['Natalia Brandt', -174, 5], ['Natalia Brandt', -184, 7], ['Amara Okoye', -194, 5],
+      ['Rafael Costa', -201, 5], ['Nadia Khan', -210, 7], ['Nadia Khan', -215, 3], ['Linda Hayes', -224, 7],
+      ['Nadia Khan', -231, 3], ['Nadia Khan', -235, 3], ['Ravi Narine', -244, 7], ['Omar Baksh', -255, 5],
+      ['Jasmine Boyd', -267, 7], ['Omar Baksh', -278, 3], ['Devon Persaud', -289, 7], ['Simone Fraser', -301, 7],
+      ['Kwame Benjamin', -314, 7], ['Jasmine Boyd', -331, 7], ['Nadia Khan', -342, 5], ['Kenji Oyama', -353, 5],
+      ['Amara Okoye', -364, 7], ['Natalia Brandt', -374, 3], ['Rafael Costa', -386, 7], ['Devon Persaud', -402, 7]
+    ],
+    partsOverview: buildParts({ Bumpers: { condition: 'Needs Attention', note: 'Front bumper broken in a collision. Being repaired now (DR-1083).', photo: 'assets/images/damage/blue-front.webp' }, 'Paint Job': { condition: 'Needs Attention', note: 'Front fender crumpled in the same collision, to be resprayed (DR-1083).', photo: 'assets/images/damage/blue-front.webp' } })
   }
 ];
 
+// Contact details only. Rental counts, spend and history are worked out in store.js.
 const CUSTOMERS = [
-  {
-    slug: 'daniel-cross',
-    name: 'Daniel Cross',
-    avatar: 'assets/images/avatar-daniel-cross.jpg',
-    phone: '+1 305 555 0148',
-    email: 'daniel.cross@corvellcap.com',
-    totalRentals: 9,
-    totalSpent: 21840,
-    status: 'VIP',
-    rentalHistory: [
-      { vehicle: 'Ember Coupe', dates: 'Aug 26 – Sep 2, 2026', amount: 1533.00, status: 'Cleared' },
-      { vehicle: 'Bellwood Trail SUV', dates: 'Aug 4 – Aug 11, 2026', amount: 3184.00, status: 'Cleared' },
-      { vehicle: 'Glacier Overland SUV', dates: 'Jul 12 – Jul 19, 2026', amount: 3050.00, status: 'Pending' }
-    ]
-  },
-  {
-    slug: 'marcus-reed',
-    name: 'Marcus Reed',
-    avatar: 'assets/images/avatar-marcus-reed.jpg',
-    phone: '+1 212 555 0110',
-    email: 'marcus.reed@reedlogistics.com',
-    totalRentals: 6,
-    totalSpent: 9840,
-    status: 'Active',
-    rentalHistory: [
-      { vehicle: 'Blaze Sport Sedan', dates: 'Jul 22 – Jul 29, 2026', amount: 1204.50, status: 'Cleared' },
-      { vehicle: 'Glacier Overland SUV', dates: 'Aug 23 – Aug 30, 2026', amount: 2135.00, status: 'Cleared' },
-      { vehicle: 'Ashford Sedan', dates: 'Jun 28 – Jul 5, 2026', amount: 825.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'andre-lucas',
-    name: 'Andre Lucas',
-    avatar: 'assets/images/avatar-andre-lucas.jpg',
-    phone: '+1 415 555 0193',
-    email: 'andre.lucas@lucasventures.co',
-    totalRentals: 5,
-    totalSpent: 7360,
-    status: 'Active',
-    rentalHistory: [
-      { vehicle: 'Meridian Cabrio', dates: 'Aug 2 – Aug 9, 2026', amount: 804.00, status: 'Cleared' },
-      { vehicle: 'Highland Peak SUV', dates: 'Jul 2 – Jul 9, 2026', amount: 1392.00, status: 'Cleared' },
-      { vehicle: 'Halcyon Sport Coupe', dates: 'Jun 25 – Jul 2, 2026', amount: 1287.00, status: 'Pending' }
-    ]
-  },
-  {
-    slug: 'kenji-oyama',
-    name: 'Kenji Oyama',
-    avatar: 'assets/images/avatar-kenji-oyama.jpg',
-    phone: '+81 3 5555 0176',
-    email: 'kenji.oyama@oyamaholdings.jp',
-    totalRentals: 8,
-    totalSpent: 15420,
-    status: 'VIP',
-    rentalHistory: [
-      { vehicle: 'Meridian Cabrio', dates: 'Jul 15 – Jul 22, 2026', amount: 1340.00, status: 'Cleared' },
-      { vehicle: 'Highland Peak SUV', dates: 'Jul 27 – Aug 3, 2026', amount: 1160.00, status: 'Cleared' },
-      { vehicle: 'Halcyon Sport Coupe', dates: 'Aug 9 – Aug 16, 2026', amount: 1134.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'rafael-costa',
-    name: 'Rafael Costa',
-    avatar: 'assets/images/avatar-rafael-costa.jpg',
-    phone: '+55 21 5555 0184',
-    email: 'rafael.costa@costaimports.com.br',
-    totalRentals: 4,
-    totalSpent: 6280,
-    status: 'Active',
-    rentalHistory: [
-      { vehicle: 'Atlas Crossover SUV', dates: 'Jul 25 – Aug 1, 2026', amount: 980.00, status: 'Cleared' },
-      { vehicle: 'Ashford Sedan', dates: 'Aug 12 – Aug 19, 2026', amount: 1155.00, status: 'Cleared' },
-      { vehicle: 'Solstice Hatchback', dates: 'Jul 8 – Jul 15, 2026', amount: 3296.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'sofia-marin',
-    name: 'Sofia Marin',
-    avatar: 'assets/images/avatar-sofia-marin.jpg',
-    phone: '+34 91 555 0121',
-    email: 'sofia.marin@marinstudio.es',
-    totalRentals: 3,
-    totalSpent: 4780,
-    status: 'Active',
-    rentalHistory: [
-      { vehicle: 'Meridian Cabrio', dates: 'Aug 21 – Aug 28, 2026', amount: 1876.00, status: 'Cleared' },
-      { vehicle: 'Blaze Sport Sedan', dates: 'Aug 30 – Sep 6, 2026', amount: 480.00, status: 'Cleared' },
-      { vehicle: 'Halcyon Sport Coupe', dates: 'Jul 21 – Jul 28, 2026', amount: 945.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'linda-hayes',
-    name: 'Linda Hayes',
-    avatar: 'assets/images/avatar-linda-hayes.jpg',
-    phone: '+1 312 555 0157',
-    email: 'linda.hayes@haysandco.com',
-    totalRentals: 7,
-    totalSpent: 12960,
-    status: 'VIP',
-    rentalHistory: [
-      { vehicle: 'Atlas Crossover SUV', dates: 'Jul 7 – Jul 14, 2026', amount: 1470.00, status: 'Cleared' },
-      { vehicle: 'Bellwood Trail SUV', dates: 'Aug 24 – Aug 31, 2026', amount: 2786.00, status: 'Cleared' },
-      { vehicle: 'Solstice Hatchback', dates: 'Jul 30 – Aug 6, 2026', amount: 2060.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'amara-okoye',
-    name: 'Amara Okoye',
-    avatar: 'assets/images/avatar-amara-okoye.jpg',
-    phone: '+234 1 555 0139',
-    email: 'amara.okoye@okoyegroup.ng',
-    totalRentals: 5,
-    totalSpent: 8140,
-    status: 'Active',
-    rentalHistory: [
-      { vehicle: 'Blaze Sport Sedan', dates: 'Jul 28 – Aug 4, 2026', amount: 2000.00, status: 'Cleared' },
-      { vehicle: 'Atlas Crossover SUV', dates: 'Aug 15 – Aug 22, 2026', amount: 1715.00, status: 'Cleared' },
-      { vehicle: 'Ashford Sedan', dates: 'Jul 23 – Jul 30, 2026', amount: 990.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'priya-nair',
-    name: 'Priya Nair',
-    avatar: 'assets/images/avatar-priya-nair.jpg',
-    phone: '+91 22 5555 0162',
-    email: 'priya.nair@nairconsulting.in',
-    totalRentals: 6,
-    totalSpent: 11320,
-    status: 'VIP',
-    rentalHistory: [
-      { vehicle: 'Ember Coupe', dates: 'Aug 7 – Aug 14, 2026', amount: 987.00, status: 'Cleared' },
-      { vehicle: 'Highland Peak SUV', dates: 'Aug 19 – Aug 26, 2026', amount: 1624.00, status: 'Cleared' },
-      { vehicle: 'Solstice Hatchback', dates: 'Aug 20 – Aug 27, 2026', amount: 2884.00, status: 'Cleared' }
-    ]
-  },
-  {
-    slug: 'jasmine-boyd',
-    name: 'Jasmine Boyd',
-    avatar: 'assets/images/avatar-jasmine-boyd.jpg',
-    phone: '+1 702 555 0105',
-    email: 'jasmine.boyd@boydholdings.com',
-    totalRentals: 4,
-    totalSpent: 6980,
-    status: 'Active',
-    rentalHistory: [
-      { vehicle: 'Ember Coupe', dates: 'Jul 4 – Jul 11, 2026', amount: 657.00, status: 'Pending' },
-      { vehicle: 'Glacier Overland SUV', dates: 'Jul 29 – Aug 5, 2026', amount: 1220.00, status: 'Cleared' },
-      { vehicle: 'Bellwood Trail SUV', dates: 'Jul 18 – Jul 25, 2026', amount: 1990.00, status: 'Pending' }
-    ]
-  }
+  { slug: 'daniel-cross', name: 'Daniel Cross', avatar: 'assets/images/avatar-daniel-cross.jpg', phone: '+1 305 555 0148', email: 'daniel.cross@example.com' },
+  { slug: 'marcus-reed', name: 'Marcus Reed', avatar: 'assets/images/avatar-marcus-reed.jpg', phone: '+1 212 555 0110', email: 'marcus.reed@example.com' },
+  { slug: 'andre-lucas', name: 'Andre Lucas', avatar: 'assets/images/avatar-andre-lucas.jpg', phone: '+1 415 555 0193', email: 'andre.lucas@example.com' },
+  { slug: 'kenji-oyama', name: 'Kenji Oyama', avatar: 'assets/images/avatar-kenji-oyama.jpg', phone: '+1 415 555 0176', email: 'kenji.oyama@example.com' },
+  { slug: 'rafael-costa', name: 'Rafael Costa', avatar: 'assets/images/avatar-rafael-costa.jpg', phone: '+1 786 555 0184', email: 'rafael.costa@example.com' },
+  { slug: 'sofia-marin', name: 'Sofia Marin', avatar: 'assets/images/avatar-sofia-marin.jpg', phone: '+1 646 555 0121', email: 'sofia.marin@example.com' },
+  { slug: 'linda-hayes', name: 'Linda Hayes', avatar: 'assets/images/avatar-linda-hayes.jpg', phone: '+1 312 555 0157', email: 'linda.hayes@example.com' },
+  { slug: 'amara-okoye', name: 'Amara Okoye', avatar: 'assets/images/avatar-amara-okoye.jpg', phone: '+1 832 555 0139', email: 'amara.okoye@example.com' },
+  { slug: 'priya-nair', name: 'Priya Nair', avatar: 'assets/images/avatar-priya-nair.jpg', phone: '+1 510 555 0162', email: 'priya.nair@example.com' },
+  { slug: 'jasmine-boyd', name: 'Jasmine Boyd', avatar: 'assets/images/avatar-jasmine-boyd.jpg', phone: '+1 702 555 0105', email: 'jasmine.boyd@example.com' },
+  { slug: 'caleb-stone', name: 'Caleb Stone', avatar: '', phone: '+1 404 555 0126', email: 'caleb.stone@example.com' },
+  { slug: 'renita-williams', name: 'Renita Williams', avatar: '', phone: '+1 718 555 0163', email: 'renita.williams@example.com' },
+  { slug: 'victoria-lee', name: 'Victoria Lee', avatar: '', phone: '+1 206 555 0117', email: 'victoria.lee@example.com' },
+  { slug: 'natalia-brandt', name: 'Natalia Brandt', avatar: '', phone: '+1 617 555 0189', email: 'natalia.brandt@example.com' },
+  { slug: 'devon-persaud', name: 'Devon Persaud', avatar: '', phone: '+592 555 0112', email: 'devon.persaud@example.com' },
+  { slug: 'alicia-ramnarine', name: 'Alicia Ramnarine', avatar: '', phone: '+592 555 0119', email: 'alicia.ramnarine@example.com' },
+  { slug: 'kwame-benjamin', name: 'Kwame Benjamin', avatar: '', phone: '+592 555 0126', email: 'kwame.benjamin@example.com' },
+  { slug: 'shania-singh', name: 'Shania Singh', avatar: '', phone: '+592 555 0133', email: 'shania.singh@example.com' },
+  { slug: 'trevor-gonsalves', name: 'Trevor Gonsalves', avatar: '', phone: '+592 555 0140', email: 'trevor.gonsalves@example.com' },
+  { slug: 'nadia-khan', name: 'Nadia Khan', avatar: '', phone: '+592 555 0147', email: 'nadia.khan@example.com' },
+  { slug: 'keisha-adams', name: 'Keisha Adams', avatar: '', phone: '+592 555 0154', email: 'keisha.adams@example.com' },
+  { slug: 'ravi-narine', name: 'Ravi Narine', avatar: '', phone: '+592 555 0161', email: 'ravi.narine@example.com' },
+  { slug: 'simone-fraser', name: 'Simone Fraser', avatar: '', phone: '+592 555 0168', email: 'simone.fraser@example.com' },
+  { slug: 'omar-baksh', name: 'Omar Baksh', avatar: '', phone: '+592 555 0175', email: 'omar.baksh@example.com' }
 ];
 
+// day: when it was reported
 const DAMAGE_REPORTS = [
-  { id: 'DR-1084', vehicle: 'Glacier Overland SUV', slug: 'obsidian-convertible', dateReported: 'Sep 5, 2026', description: 'Rear quarter panel scuff reported at check-in, roughly 4in, with a hairline paint crack.', severity: 'Low', status: 'Open', photo: 'assets/images/damage3.jpg' },
-  { id: 'DR-1079', vehicle: 'Blaze Sport Sedan', slug: 'sterling-gt-coupe', dateReported: 'Aug 30, 2026', description: 'Front bumper corner scuff and light cracking from a low driveway approach; cosmetic only.', severity: 'Low', status: 'Open', photo: 'assets/images/damage-bumper-headlight.jpg' },
-  { id: 'DR-1071', vehicle: 'Halcyon Sport Coupe', slug: 'halcyon-sport-sedan', dateReported: 'Aug 21, 2026', description: 'Front fender scraped against a parking pillar, moderate paint transfer and a deep gouge near the headlight.', severity: 'Medium', status: 'Open', photo: 'assets/images/damage-scratch-fender.jpg' },
-  { id: 'DR-1063', vehicle: 'Atlas Crossover SUV', slug: 'atlas-overland-suv', dateReported: 'Aug 9, 2026', description: 'Headlight housing cracked on the passenger side after reported debris strike.', severity: 'High', status: 'Resolved', photo: 'assets/images/damage4.jpg' },
-  { id: 'DR-1052', vehicle: 'Ashford Sedan', slug: 'ashford-sedan', dateReported: 'Jul 30, 2026', description: 'Front-end collision with a crumpled hood and shattered headlight housing after a low-speed impact; fully repaired.', severity: 'High', status: 'Resolved', photo: 'assets/images/damage1.jpg' },
-  { id: 'DR-1041', vehicle: 'Bellwood Trail SUV', slug: 'bellwood-grand-tourer', dateReported: 'Jul 19, 2026', description: 'Rear-left wheel rim showing surface corrosion and peeling paint; scheduled for refinishing.', severity: 'Medium', status: 'Open', photo: 'assets/images/damage2.jpg' }
+  { id: 'DR-1084', vehicle: 'Red Honda Odyssey', slug: 'honda-odyssey-red', day: -2, description: 'Wheel scraped and tire torn on a deep pothole. In the workshop for a new tire and wheel.', severity: 'Medium', status: 'Open', photo: 'assets/images/damage/wheel.webp' },
+  { id: 'DR-1083', vehicle: 'Blue Honda Accord', slug: 'honda-accord-blue', day: -5, description: 'Front-end collision. Bumper broken and front fender crumpled. In the workshop for repair.', severity: 'High', status: 'Open', photo: 'assets/images/damage/blue-front.webp' },
+  { id: 'DR-1079', vehicle: 'Cadillac Escalade', slug: 'cadillac-escalade', day: -34, description: 'Lower front bumper scuffed on a steep driveway. Cosmetic only, booked for a touch-up.', severity: 'Low', status: 'Open', photo: '' },
+  { id: 'DR-1074', vehicle: 'Silver Honda Odyssey', slug: 'honda-odyssey-silver', day: -54, description: 'Driver door crushed and mirror torn off in a side impact. Both replaced and back in service.', severity: 'High', status: 'Resolved', photo: 'assets/images/damage/silver-door.webp' },
+  { id: 'DR-1071', vehicle: 'Ram 1500', slug: 'ram-1500', day: -64, description: 'Windshield shattered by a rock on the highway. Replaced and back in service.', severity: 'Medium', status: 'Resolved', photo: 'assets/images/damage/windshield.webp' },
+  { id: 'DR-1052', vehicle: 'Gray Honda Accord', slug: 'honda-accord-gray', day: -110, description: 'Hit from behind. Rear bumper cracked, tail light broken and rear quarter panel dented. Repaired and back in service.', severity: 'High', status: 'Resolved', photo: 'assets/images/damage/gray-rear.webp' }
 ];
 
+// day: when the work started. nextDueDay: null when there is no follow-up.
 const MAINTENANCE_REPORTS = [
-  { vehicle: 'Halcyon Sport Coupe', slug: 'halcyon-sport-sedan', serviceType: 'Window Regulator Repair', date: 'Sep 8, 2026', cost: 340, nextDue: 'Mar 8, 2027', status: 'In Progress' },
-  { vehicle: 'Halcyon Sport Coupe', slug: 'halcyon-sport-sedan', serviceType: 'Wheel Bearing Replacement', date: 'Sep 8, 2026', cost: 610, nextDue: 'Sep 8, 2028', status: 'In Progress' },
-  { vehicle: 'Glacier Overland SUV', slug: 'obsidian-convertible', serviceType: 'Rear Door Latch Service', date: 'Sep 4, 2026', cost: 220, nextDue: 'Sep 4, 2027', status: 'In Progress' },
-  { vehicle: 'Ember Coupe', slug: 'voss-suv-elite', serviceType: 'Tire Rotation & Balance', date: 'Aug 30, 2026', cost: 90, nextDue: 'Feb 28, 2027', status: 'Completed' },
-  { vehicle: 'Bellwood Trail SUV', slug: 'bellwood-grand-tourer', serviceType: 'Ceramic Coating Refresh', date: 'Aug 22, 2026', cost: 780, nextDue: 'Aug 22, 2027', status: 'Completed' },
-  { vehicle: 'Blaze Sport Sedan', slug: 'sterling-gt-coupe', serviceType: 'Full Detail & Paint Correction', date: 'Aug 18, 2026', cost: 450, nextDue: 'Nov 18, 2026', status: 'Completed' },
-  { vehicle: 'Atlas Crossover SUV', slug: 'atlas-overland-suv', serviceType: 'Headlight Housing Replacement', date: 'Aug 12, 2026', cost: 560, nextDue: 'Aug 12, 2028', status: 'Completed' },
-  { vehicle: 'Highland Peak SUV', slug: 'highland-peak-suv', serviceType: 'Brake Pad & Rotor Service', date: 'Aug 5, 2026', cost: 690, nextDue: 'Feb 5, 2027', status: 'Completed' },
-  { vehicle: 'Ashford Sedan', slug: 'ashford-sedan', serviceType: 'Oil Change & Multi-Point Inspection', date: 'Jul 29, 2026', cost: 130, nextDue: 'Oct 29, 2026', status: 'Completed' },
-  { vehicle: 'Solstice Hatchback', slug: 'solstice-coupe', serviceType: 'Door Hinge & Striker Service', date: 'Jul 20, 2026', cost: 510, nextDue: 'Jan 20, 2027', status: 'Completed' },
-  { vehicle: 'Meridian Cabrio', slug: 'meridian-cabrio', serviceType: 'Soft-Top Fabric Conditioning', date: 'Jul 14, 2026', cost: 200, nextDue: 'Jan 14, 2027', status: 'Completed' }
+  { vehicle: 'Red Honda Odyssey', slug: 'honda-odyssey-red', serviceType: 'Tire & Wheel Replacement', day: -1, cost: 420, nextDueDay: null, status: 'In Progress' },
+  { vehicle: 'Blue Honda Accord', slug: 'honda-accord-blue', serviceType: 'Front-End Collision Repair', day: -4, cost: 1950, nextDueDay: null, status: 'In Progress' },
+  { vehicle: 'Toyota GR Supra', slug: 'toyota-gr-supra', serviceType: 'Oil Change & Inspection', day: -24, cost: 160, nextDueDay: 64, status: 'Completed' },
+  { vehicle: 'Volkswagen Atlas', slug: 'volkswagen-atlas', serviceType: 'Tire Rotation & Balance', day: -43, cost: 90, nextDueDay: 44, status: 'Completed' },
+  { vehicle: 'Silver Honda Odyssey', slug: 'honda-odyssey-silver', serviceType: 'Door & Mirror Replacement', day: -54, cost: 1380, nextDueDay: null, status: 'Completed' },
+  { vehicle: 'Mini Cooper', slug: 'mini-cooper', serviceType: 'Oil Change & Inspection', day: -62, cost: 145, nextDueDay: 32, status: 'Completed' },
+  { vehicle: 'Cadillac Escalade', slug: 'cadillac-escalade', serviceType: 'Transmission Service', day: -62, cost: 610, nextDueDay: 116, status: 'Completed' },
+  { vehicle: 'Ram 1500', slug: 'ram-1500', serviceType: 'Windshield Replacement', day: -64, cost: 480, nextDueDay: null, status: 'Completed' },
+  { vehicle: 'Ford Bronco', slug: 'ford-bronco', serviceType: 'Suspension Bushings', day: -83, cost: 540, nextDueDay: 97, status: 'Completed' },
+  { vehicle: 'Gray Honda Accord', slug: 'honda-accord-gray', serviceType: 'Rear Collision Repair', day: -109, cost: 2240, nextDueDay: null, status: 'Completed' }
 ];

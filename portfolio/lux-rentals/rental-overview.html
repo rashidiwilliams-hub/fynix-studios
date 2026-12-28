@@ -6,11 +6,11 @@
 <title>Rental Overview — Lux Rentals</title>
 <meta name="description" content="Rental overview view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -24,19 +24,20 @@
     <main>
       <div class="cols wide-left">
         <section class="panel">
-          <div class="panel-head"><h2><span id="hParts" style="display:contents"></span>Parts Overview <span class="badge" id="partsFlagBadge"></span></h2></div>
+          <div class="panel-head"><h2><span id="hParts" style="display:contents"></span>Parts Overview <span class="badge" id="partsFlagBadge"></span></h2><button class="btn btn-ghost btn-sm" id="damageBtn">Report Damage</button></div>
           <div class="meters">
             <div class="meter"><div><b id="partsGood"></b><small>Parts in good condition</small></div><div class="bar"><i id="partsGoodBar"></i></div></div>
             <div class="meter"><div><b id="statMileage"></b><small>Odometer</small></div><span class="plate" id="statPlate"></span></div>
           </div>
-          <div class="showcase-frame"><img id="showcaseImg" src="data:," alt=""></div>
+          <div class="showcase-frame stage"><img id="showcaseImg" src="data:," alt=""></div>
           <div class="parts-list" id="partsList"></div>
           <div id="partNote" aria-live="polite"></div>
         </section>
 
         <div class="stack">
           <section class="panel">
-            <div class="panel-head"><div><h2><span id="hRental" style="display:contents"></span>Current Rental</h2><p id="statRevenueSub"></p></div><span class="plate" id="statRate"></span></div>
+            <div class="panel-head"><div><h2><span id="hRental" style="display:contents"></span><span id="rentalTitle">Current Rental</span></h2><p id="statRevenueSub"></p></div><span class="plate" id="statRate"></span></div>
+            <div id="renter"></div>
             <div class="inset">
               <div class="trip-row"><b id="tripDates"></b><span><b id="statDuration" style="color:var(--text)"></b></span></div>
               <div class="bar"><i id="shareBar" style="--bar:var(--warning)"></i></div>
@@ -71,11 +72,10 @@
         <section class="panel fill">
           <div class="panel-head"><h2><span id="hFin" style="display:contents"></span>Vehicle Financials</h2></div>
           <div class="visa-card">
-            <div class="visa-top"><div><div class="visa-label" id="visaQuarterLabel"></div><div class="visa-amount" id="visaAmount"></div></div><div class="visa-brand">VISA</div></div>
-            <div class="visa-number">•••• •••• •••• <span id="visaLast4"></span></div>
-            <div class="visa-bottom"><span>Quarterly revenue</span><span id="visaPlate"></span></div>
+            <div class="visa-top"><div><div class="visa-label" id="visaQuarterLabel"></div><div class="visa-amount" id="visaAmount"></div></div></div>
+            <div class="visa-bottom"><span>Vehicle revenue</span><span id="visaPlate"></span></div>
           </div>
-          <div class="fin-metric-row"><span class="label">Default Payments</span><span class="value" id="finDefault"></span></div>
+          <div class="fin-metric-row"><span class="label">Unpaid After Return</span><span class="value" id="finDefault"></span></div>
           <div class="fin-metric-row"><span class="label">Maintenance Cost</span><span class="value" id="finMaintenance"></span></div>
           <a class="btn btn-ghost btn-block push" href="financials.html">View Fleet Financials</a>
         </section>
@@ -84,8 +84,9 @@
   </div>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=10"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=20"></script>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -99,7 +100,7 @@ function renderVehicle(vehicle) {
   const rev = vehicle.revenue;
   document.title = `${vehicle.name} — Rental Overview — Lux Rentals`;
   $('pageTitle').innerHTML = `${vehicle.name}<span class="badge badge-${slugifyBadge(vehicle.status)}">${vehicle.status}</span>`;
-  $('topbarSubtitle').textContent = `${vehicle.category} · ${vehicle.year} · ${vehicle.plate}`;
+  $('topbarSubtitle').textContent = `${vehicle.color} · ${vehicle.category} · ${vehicle.year} · ${vehicle.plate}`;
   $('crumbCurrent').textContent = vehicle.plate;
   localStorage.setItem(LS_LAST_VEHICLE, vehicle.slug);
 
@@ -113,46 +114,57 @@ function renderVehicle(vehicle) {
   $('statPlate').textContent = vehicle.plate;
   $('showcaseImg').src = vehicle.images[0];
   $('showcaseImg').alt = vehicle.alt;
+  $('showcaseImg').insertAdjacentHTML('beforebegin', ghostHTML(vehicle));
   $('partsList').innerHTML = parts.map(p => `<button class="part-row"><span class="part-name">${p.part}</span><span class="badge badge-${slugifyBadge(p.condition)}">${p.condition}</span></button>`).join('')
     + `<div class="part-row total"><b>${flagged || 'None'}</b><span>flagged at last check</span></div>`;
   document.querySelectorAll('#partsList button').forEach((b, i) => b.addEventListener('click', () => selectPart(vehicle, i)));
   selectPart(vehicle, Math.max(0, ['Needs Attention', 'Fair'].map(c => parts.findIndex(p => p.condition === c)).find(i => i >= 0) ?? 0));
 
-  // Current rental
-  const end = new Date(rev.returnDate), inService = isNaN(end);
-  const start = inService ? null : new Date(end.getFullYear(), end.getMonth(), end.getDate() - rev.duration);
-  $('statRevenueSub').textContent = vehicle.status === 'Rented' ? 'Active rental in progress' : (vehicle.status === 'Maintenance' ? 'Vehicle in service' : 'Most recent completed rental');
+  // Current rental: the open one, else the next booking, else the last one returned
+  const rental = vehicle.activeRental || (vehicle.status === 'Maintenance' ? null : vehicle.nextRental || vehicle.history[0] || null);
+  const state = rental ? rentalState(rental) : '';
+  $('statRevenueSub').textContent = !rental ? (vehicle.status === 'Maintenance' ? 'It cannot be rented until the repair is finished' : 'No rentals yet') : { Rented: 'Active rental in progress', Overdue: 'Not returned yet', Booked: 'Next booking' }[state] || 'Back in the depot';
+  $('rentalTitle').textContent = !rental ? (vehicle.status === 'Maintenance' ? 'In the Workshop' : 'Rentals') : state === 'Booked' ? 'Next Rental' : rental.open ? 'Current Rental' : 'Last Rental';
   $('statRate').textContent = `${money(vehicle.dailyRate)}/day`;
-  $('tripDates').textContent = inService ? 'In service, no return date' : `${fmtDate(start)} → ${fmtDate(end, true)}`;
-  $('statDuration').textContent = `${rev.duration} day${rev.duration === 1 ? '' : 's'}`;
-  $('statRevenue').textContent = money(rev.currentRentalRevenue);
-  const share = rev.currentRentalRevenue / rev.quarterRevenue * 100;
+  const customer = rental && customerByName(rental.customerName);
+  $('renter').innerHTML = rental ? `
+    <div class="history-row">${avatarHTML(customer ? customer.avatar : '', rental.customerName)}
+      <div class="history-mid"><div class="history-name">${rental.customerName}</div><div class="history-date">${rental.open ? (state === 'Booked' ? 'Collects ' + fmtDate(rental.start) : whoHasIt(vehicle).split(', ').pop().replace(/^due/, 'Due')) : 'Returned ' + fmtDate(rental.end)}</div></div>
+      <span class="badge badge-${slugifyBadge(state)}">${state}</span>
+      <a class="round" href="customer-profiles.html?q=${encodeURIComponent(rental.customerName)}" aria-label="View ${rental.customerName}">${ICONS.eye}</a>
+    </div>` : '';
+  $('tripDates').textContent = rental ? `${fmtDate(rental.start)} → ${fmtDate(rental.end, true)}` : 'No rental right now';
+  $('statDuration').textContent = rental ? plural(rental.days, 'day') : '';
+  $('statRevenue').textContent = money(rental ? rental.amount : 0);
+  const share = rental && rev.period ? Math.min(100, rental.amount / rev.period * 100) : 0;
   $('shareBar').style.width = share + '%';
-  $('shareText').textContent = `${share.toFixed(1)}% of quarter`;
+  $('shareText').textContent = `${share.toFixed(1)}% of last ${REVENUE_DAYS} days`;
+  $('returnBtn').hidden = !vehicle.activeRental;
+  $('repairBtn').hidden = vehicle.status !== 'Maintenance';
   $('condDial').innerHTML = dialSVG(good, parts.length, 'parts good');
   $('condBadge').className = 'badge plain ' + (flagged > 1 ? 'badge-fair' : 'badge-good');
   $('condBadge').textContent = Math.round(good / parts.length * 100) + '%';
-  const cost = rev.maintenanceCost / rev.quarterRevenue * 100;
+  const cost = rev.period ? rev.maintenanceCost / rev.period * 100 : 0;
   $('costDial').innerHTML = liquidSVG(cost, cost.toFixed(1) + '%', 'of revenue');
   $('costBadge').className = 'badge plain badge-' + (cost > 30 ? 'high' : 'medium');
-  $('costBadge').textContent = moneyShort(rev.maintenanceCost).replace('GYD ', '');
-  $('mapLabel').textContent = 'Georgetown Depot, Bay ' + (1 + Number(vehicle.plate.match(/\d+/)[0]) % 12);
+  $('costBadge').textContent = moneyShort(rev.maintenanceCost);
+  const bay = 'Bay ' + (1 + Number(vehicle.plate.match(/\d+/)[0]) % 12);
+  $('mapLabel').textContent = vehicle.activeRental ? `Out on rental, returns to ${bay}` : vehicle.status === 'Maintenance' ? 'In the workshop, Georgetown' : `Georgetown Depot, ${bay}`;
 
   // History
-  $('historyList').innerHTML = vehicle.priorRentals.length ? vehicle.priorRentals.map(r => `
+  $('historyList').innerHTML = vehicle.history.length ? foldRows(vehicle.history.map(r => `
     <div class="history-row">
-      ${avatarHTML(r.avatar, r.customerName)}
-      <div class="history-mid"><div class="history-name">${r.customerName}</div><div class="history-date">Returned ${r.returnDate}</div></div>
-      <span class="badge badge-${slugifyBadge(r.status)}">${r.status}</span>
-      <div class="history-amount">${money(r.amount)}</div>
-    </div>`).join('') : '<div class="empty-state">No prior rentals on record.</div>';
+      ${avatarHTML((customerByName(r.customerName) || {}).avatar, r.customerName)}
+      <div class="history-mid"><div class="history-name">${r.customerName}</div><div class="history-date">Returned ${fmtDate(r.end, true)}</div></div>
+      <span class="badge badge-${slugifyBadge(rentalState(r))}">${rentalState(r)}</span>
+      <div class="history-amount">${money(r.amount)}</div>${payButton(r)}
+    </div>`), 6) : '<div class="empty-state">No prior rentals on record.</div>';
 
   // Financials
-  $('visaQuarterLabel').textContent = rev.quarterLabel + ' Revenue';
-  $('visaAmount').textContent = money(rev.quarterRevenue);
-  $('visaLast4').textContent = vehicle.plate.slice(-4);
+  $('visaQuarterLabel').textContent = `Revenue, Last ${REVENUE_DAYS} Days`;
+  $('visaAmount').textContent = money(rev.period);
   $('visaPlate').textContent = vehicle.plate;
-  $('finDefault').textContent = money(rev.defaultPayments);
+  $('finDefault').textContent = money(rev.unpaid);
   $('finMaintenance').textContent = money(rev.maintenanceCost);
 }
 
@@ -164,6 +176,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('pageActions').innerHTML = `
     <select id="vehiclePicker" class="pill-select" aria-label="Choose a vehicle">${FLEET.map(v => `<option value="${v.slug}" ${v.slug === vehicle.slug ? 'selected' : ''}>${v.name} (${v.plate})</option>`).join('')}</select>
     <a class="btn btn-ghost" href="maintenance-reports.html">${ICONS.wrench}Maintenance</a>
+    <button class="btn btn-ghost" id="returnBtn" hidden>${ICONS.check}Mark Returned</button>
+    <button class="btn btn-ghost" id="repairBtn" hidden>${ICONS.check}Finish Repair</button>
     <button class="btn btn-primary" id="newRentalBtn">${ICONS.plus}New Rental</button>`;
   const picker = $('vehiclePicker');
   picker.addEventListener('change', () => {
@@ -171,10 +185,13 @@ document.addEventListener('DOMContentLoaded', () => {
     renderVehicle(getVehicle(picker.value));
   });
   renderVehicle(vehicle);
+  $('damageBtn').addEventListener('click', () => openDamageModal(picker.value));
+  $('returnBtn').addEventListener('click', () => returnCar(picker.value));
+  $('repairBtn').addEventListener('click', () => openRepairModal(picker.value));
   $('newRentalBtn').addEventListener('click', () => openNewRentalModal(picker.value));
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=6" defer></script>
+<script src="../../assets/js/demo-bar.js?v=8" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

@@ -6,11 +6,11 @@
 <title>Customer Profiles — Lux Rentals</title>
 <meta name="description" content="Customer profiles view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -32,63 +32,68 @@
   </div>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=10"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=20"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  renderChrome('customer-profiles', 'Renter directory aggregated from rental history across the fleet.');
+  renderChrome('customer-profiles', 'Everyone who has rented, what they spent and who still owes.');
+  const owing = new Set(unpaidRentals().map(r => r.customerName));
+  const inGroup = (c, s) => s === 'All' || (s === 'Unpaid' ? owing.has(c.name) : c.status === s);
   document.getElementById('cpSearchBox').innerHTML = `${ICONS.search}<input id="cpSearch" type="text" aria-label="Search customers" placeholder="Search customers by name or email…">`;
   document.getElementById('cpSearch').value = getParam('q') || '';
-  document.getElementById('cpStatusChips').innerHTML = chipsHTML(['All', 'VIP', 'Active'], s => CUSTOMERS.filter(c => s === 'All' || c.status === s).length);
+  document.getElementById('cpStatusChips').innerHTML = chipsHTML(['All', 'VIP', 'Active', 'Unpaid'], s => CUSTOMERS.filter(c => inGroup(c, s)).length);
 
   const vipCount = CUSTOMERS.filter(c => c.status === 'VIP').length;
   const totalSpent = CUSTOMERS.reduce((s, c) => s + c.totalSpent, 0);
   const totalRentals = CUSTOMERS.reduce((s, c) => s + c.totalRentals, 0);
   document.getElementById('cpStats').innerHTML =
     statCard(ICONS.users, 'Total Customers', CUSTOMERS.length, `${vipCount} VIP renters`) +
-    statCard(ICONS.financials, 'Lifetime Spend', moneyShort(totalSpent), 'across all customers') +
-    statCard(ICONS.car, 'Total Rentals', totalRentals, 'completed &amp; pending') +
+    statCard(ICONS.financials, 'Total Spend', moneyShort(totalSpent), 'last 13 months, open rentals included') +
+    statCard(ICONS.car, 'Total Rentals', totalRentals, 'past, current and booked') +
     statCard(ICONS.card, 'Avg. Spend', moneyShort(totalSpent / CUSTOMERS.length), 'per customer');
 
-  const LANES = [['VIP', 'VIP', 'Highest-value renters'], ['Active', 'Active', 'Renting this season']];
-  const cardHTML = c => `
+  const LANES = [['VIP', 'VIP', `${moneyShort(VIP_SPEND)} or more in rentals`], ['Active', 'Active', 'All other renters']];
+  const cardHTML = (c, onlyOwing) => `
     <article class="customer" data-slug="${c.slug}">
       <div class="customer-main">
         ${avatarHTML(c.avatar, c.name)}
         <div class="customer-info">
           <h3>${c.name}</h3>
-          <div class="customer-mail" title="${c.email}">${c.email}</div>
-          <div class="chiplets"><span class="chiplet">${ICONS.car}${c.totalRentals} rentals</span><span class="chiplet">${ICONS.card}${money(c.totalSpent)}</span></div>
+          <div class="customer-mail" title="${c.email}">${c.email || 'New customer'}</div>
+          <div class="chiplets"><span class="chiplet">${ICONS.car}${c.totalRentals === 1 ? '1 rental' : c.totalRentals + ' rentals'}</span><span class="chiplet">${ICONS.card}${money(c.totalSpent)}</span></div>
         </div>
         <div class="customer-actions">
-          <a class="round" href="tel:${c.phone.replace(/\s/g, '')}" aria-label="Call ${c.name}, ${c.phone}" title="${c.phone}">${ICONS.phone}</a>
-          <a class="round" href="mailto:${c.email}" aria-label="Email ${c.name}" title="${c.email}">${ICONS.mail}</a>
+          ${c.phone ? `<a class="round" href="tel:${c.phone.replace(/\s/g, '')}" aria-label="Call ${c.name}, ${c.phone}" title="${c.phone}">${ICONS.phone}</a>` : ''}
+          ${c.email ? `<a class="round" href="mailto:${c.email}" aria-label="Email ${c.name}" title="${c.email}">${ICONS.mail}</a>` : ''}
         </div>
       </div>
       <button class="customer-toggle" aria-expanded="false" aria-controls="h-${c.slug}">Rental history${ICONS.chevron}</button>
       <div class="customer-panel" id="h-${c.slug}">
-        <div class="chiplets" style="margin:0 .35rem .7rem"><span class="chiplet">${ICONS.phone}${c.phone}</span></div>
-        ${c.rentalHistory.map(h => `
+        ${c.phone ? `<div class="chiplets" style="margin:0 .35rem .7rem"><span class="chiplet">${ICONS.phone}${c.phone}</span></div>` : ''}
+        ${foldRows((onlyOwing ? [...c.rentals].sort((a, b) => (rentalState(b) === 'Unpaid') - (rentalState(a) === 'Unpaid')) : c.rentals).map(h => `
           <div class="history-row">
-            <div class="history-mid"><div class="history-name">${h.vehicle}</div><div class="history-date">${h.dates}</div></div>
-            <span class="badge badge-${slugifyBadge(h.status)}">${h.status}</span>
-            <div class="history-amount">${money(h.amount)}</div>
-          </div>`).join('')}
+            <div class="history-mid"><div class="history-name">${h.vehicle.name}</div><div class="history-date">${fmtDate(h.start)} – ${fmtDate(h.end, true)}</div></div>
+            <span class="badge badge-${slugifyBadge(rentalState(h))}">${rentalState(h)}</span>
+            <div class="history-amount">${money(h.amount)}</div>${payButton(h)}
+          </div>`), 5)}
       </div>
     </article>`;
 
   function render() {
     const q = document.getElementById('cpSearch').value.trim().toLowerCase();
     const status = activeChip('cpStatusChips');
-    const rows = CUSTOMERS.filter(c => (!q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)) && (status === 'All' || c.status === status));
+    const rows = CUSTOMERS.filter(c => (!q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)) && inGroup(c, status));
     const lanes = LANES.map(l => [l, rows.filter(c => c.status === l[0])]).filter(l => l[1].length);
     const list = document.getElementById('customerList');
     list.classList.toggle('single', lanes.length < 2);
     list.innerHTML = lanes.length ? lanes.map(([l, cs]) => `
       <section class="lane ${l[0].toLowerCase()}" aria-label="${l[1]} customers">
         <div class="panel-head"><div><h2><span class="leaf"></span>${l[1]} <span class="badge plain">${cs.length}</span></h2><p>${l[2]}</p></div></div>
-        <div class="lane-cards">${cs.map(cardHTML).join('')}</div>
+        <div class="lane-cards">${cs.map(c => cardHTML(c, status === 'Unpaid')).join('')}</div>
       </section>`).join('') : `<div class="empty-state">${ICONS.users}<p>No customers match your search.</p></div>`;
+    // Looking for unpaid rentals: open the histories, unpaid rows first
+    if (status === 'Unpaid') list.querySelectorAll('.customer').forEach(c => { c.classList.add('open'); c.querySelector('.customer-toggle').setAttribute('aria-expanded', 'true'); });
     list.querySelectorAll('.customer-toggle').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.parentElement.classList.toggle('open')))));
   }
   document.getElementById('cpSearch').addEventListener('input', render);
@@ -96,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=6" defer></script>
+<script src="../../assets/js/demo-bar.js?v=8" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

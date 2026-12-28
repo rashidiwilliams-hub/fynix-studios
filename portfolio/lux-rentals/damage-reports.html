@@ -6,11 +6,11 @@
 <title>Damage Reports — Lux Rentals</title>
 <meta name="description" content="Damage reports view of Lux Rentals, a car rental management dashboard. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="shortcut icon" href="assets/images/favicon.png">
-<script>(function(){try{var d=document.documentElement;d.setAttribute('data-theme', localStorage.getItem('luxrentals_theme') || 'dark');d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;d.setAttribute('data-rail', localStorage.getItem('luxrentals_rail') || 'closed');}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=43">
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
@@ -33,11 +33,14 @@
   </div>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=10"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=20"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  renderChrome('damage-reports', 'Open and resolved damage tickets, plus every part flagged below "Good" condition.');
+  renderChrome('damage-reports', 'Every report, its photo and what still needs fixing.');
+  document.getElementById('pageActions').innerHTML = `<button class="btn btn-primary" id="reportBtn">${ICONS.plus}Report Damage</button>`;
+  document.getElementById('reportBtn').addEventListener('click', () => openDamageModal());
   document.getElementById('hFlag').insertAdjacentHTML('afterbegin', ICONS.wrench);
 
   const flaggedByVehicle = FLEET
@@ -45,14 +48,14 @@ document.addEventListener('DOMContentLoaded', () => {
     .filter(g => g.parts.length > 0);
   document.getElementById('drStats').innerHTML =
     statCard(ICONS.damage, 'Open Reports', DAMAGE_REPORTS.filter(d => d.status === 'Open').length, `of ${DAMAGE_REPORTS.length} total`) +
-    statCard(ICONS.info, 'High Severity', DAMAGE_REPORTS.filter(d => d.severity === 'High').length, 'needs priority review') +
+    statCard(ICONS.info, 'Needs Priority', DAMAGE_REPORTS.filter(d => d.status === 'Open' && d.severity !== 'Low').length, 'open, medium or high severity') +
     statCard(ICONS.wrench, 'Flagged Parts', flaggedByVehicle.reduce((s, g) => s + g.parts.length, 0), 'across the fleet') +
-    statCard(ICONS.fleet, 'Vehicles Affected', flaggedByVehicle.length, `of ${FLEET.length} vehicles`);
+    statCard(ICONS.fleet, 'Flagged Cars', flaggedByVehicle.length, `of ${FLEET.length} cars`);
 
   document.getElementById('drStatusChips').innerHTML = chipsHTML(['All', 'Open', 'Resolved'], s => DAMAGE_REPORTS.filter(d => s === 'All' || d.status === s).length);
   const damageCardHTML = d => `
       <article class="damage-card">
-        <div class="damage-photo"><img src="${d.photo}" alt="Damage on ${d.vehicle}"><span class="badge on-photo badge-${slugifyBadge(d.status)}">${d.status}</span></div>
+        <div class="damage-photo">${d.photo ? `<img src="${d.photo}" alt="Damage on ${d.vehicle}">` : `<div class="no-photo"><img src="${getVehicle(d.slug).images[0]}" alt="${d.vehicle}"><small>No close-up added</small></div>`}<span class="badge on-photo badge-${slugifyBadge(d.status)}">${d.status}</span></div>
         <div class="damage-body">
           <div class="damage-id">${d.id} &middot; ${d.dateReported}</div>
           <h3>${d.vehicle}</h3>
@@ -68,20 +71,19 @@ document.addEventListener('DOMContentLoaded', () => {
   setupChips('drStatusChips', render);
   render();
 
-  const damagePhotos = ['assets/images/damage-bumper-headlight.jpg', 'assets/images/damage-scratch-fender.jpg', 'assets/images/damage1.jpg', 'assets/images/damage2.jpg', 'assets/images/damage3.jpg', 'assets/images/damage4.jpg'];
   document.getElementById('flaggedParts').innerHTML = flaggedByVehicle.length ? flaggedByVehicle.map((g, gi) => `
     <div class="inset">
-      <div class="flag-head"><img loading="lazy" decoding="async" src="${g.vehicle.images[0]}" alt="">${g.vehicle.name}<span class="plate">${g.vehicle.plate}</span></div>
+      <div class="flag-head"><img loading="lazy" decoding="async" src="${g.vehicle.thumb}" alt="">${g.vehicle.name}<span class="plate">${g.vehicle.plate}</span></div>
       ${g.parts.map((p, pi) => `
         <div class="flag-part">
-          <img loading="lazy" decoding="async" src="${damagePhotos[(gi + pi) % damagePhotos.length]}" alt="">
+          ${p.photo ? `<img loading="lazy" decoding="async" src="${p.photo}" alt="">` : ''}
           <div><b>${p.part}</b><p>${p.note}</p></div>
           <span class="badge badge-${slugifyBadge(p.condition)}">${p.condition}</span>
         </div>`).join('')}
     </div>`).join('') : `<div class="empty-state">${ICONS.wrench}<p>No flagged parts. The fleet is in good condition.</p></div>`;
 });
 </script>
-<script src="../../assets/js/demo-bar.js?v=6" defer></script>
+<script src="../../assets/js/demo-bar.js?v=8" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

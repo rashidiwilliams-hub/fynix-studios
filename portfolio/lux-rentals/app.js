@@ -1,39 +1,19 @@
 // ===========================================================
-// Lux Rentals — shared app shell, theme, and utility helpers.
+// Lux Rentals — shared app shell and utility helpers.
 // Loaded on every page after data.js. Pure vanilla JS, no build step.
 // ===========================================================
 
-const LS_THEME = 'luxrentals_theme';
 const LS_LAST_VEHICLE = 'luxrentals_last_vehicle';
 const LS_SETTINGS = 'luxrentals_settings';
 
-const STUDIO_CONTACT = { phone: '+592 713 5786', email: 'hello@luxrentals.com' };
-
-/* ---------- Theme ---------- */
-function applyTheme(mode) {
-  document.documentElement.setAttribute('data-theme', mode);
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.innerHTML = mode === 'dark' ? ICONS.moon : ICONS.sun;
-}
-function initTheme() {
-  const saved = localStorage.getItem(LS_THEME) || 'dark';
-  applyTheme(saved);
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) {
-    btn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(LS_THEME, next);
-      applyTheme(next);
-    });
-  }
-}
+const STUDIO_CONTACT = { phone: '+592 555 0100', email: 'hello@example.com' };
 
 /* ---------- Formatting helpers ---------- */
 function money(n) {
-  return 'GYD ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return 'US$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function moneyShort(n) {
-  return 'GYD ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return 'US$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
 }
 function numFmt(n) { return Number(n || 0).toLocaleString('en-US'); }
 function slugifyBadge(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
@@ -81,11 +61,8 @@ const ICONS = {
   info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.1"/></svg>'
 };
 
-/* ---------- Wordmark (drawn, so it follows the theme) ---------- */
-const WORDMARK = `<svg viewBox="0 0 218 14" width="218" height="14" fill="none" stroke="currentColor" stroke-linejoin="round" role="img" aria-label="Lux Rentals">
-  <g stroke-width="3.2"><path d="M1.6 0V12.4H14"/><path d="M20.6 0V7Q20.6 12.4 26 12.4H29Q34.4 12.4 34.4 7V0"/><path d="M41.5.4 57 13.6"/><path d="M57 .4 41.5 13.6" stroke="var(--accent)"/></g>
-  <g stroke-width="1.7"><path d="M71 14V.9H79.6a3.75 3.75 0 0 1 0 7.5H71M78.4 8.4 83.6 14"/><path d="M91 .9H103M91 7H103M91 13.1H103"/><path d="M111 14V1.2L122.6 12.8V0"/><path d="M130 .9H144M137 .9V14"/><path d="M149.6 14 156.8.9 164 14"/><path d="M172 0V13.1H183"/><path d="M202 .9H193.4a3 3 0 0 0 0 6.1H199a3 3 0 0 1 0 6.1H190"/></g>
-</svg>`;
+/* ---------- Logo: black lettering on light, white lettering on the dark menu ---------- */
+const logo = tone => `<img src="assets/images/logo-${tone}-text.webp" width="1040" height="119" alt="Lux Rentals">`;
 
 /* ---------- Navigation ---------- */
 const LS_RAIL = 'luxrentals_rail';
@@ -103,8 +80,14 @@ const NAV_ITEMS = [
 const INFO_PANELS = {
   about: {
     title: 'About Lux Rentals',
-    body: `<p>Lux Rentals is the internal fleet-operations console used by Lux Rentals staff to track vehicles, renters, financials, and maintenance across the whole fleet.</p>
-    <p>Built and maintained as part of the Fynix Studios portfolio, a design &amp; engineering studio crafting bespoke digital products.</p>`
+    body: `<p>One place for bookings, cars, customers, damage and money. You enter something once and every page updates.</p>
+    <table class="swap-table"><thead><tr><th>Before</th><th>Now</th></tr></thead><tbody>
+      <tr><td>Bookings buried in WhatsApp</td><td>A message becomes a rental</td></tr>
+      <tr><td>A spreadsheet of who has which car</td><td>Live status, no double bookings</td></tr>
+      <tr><td>Chasing payments from memory</td><td>A list of who still owes</td></tr>
+      <tr><td>Damage photos lost in a chat</td><td>Reports kept with the car</td></tr>
+    </tbody></table>
+    <p>Lux Rentals is a sample business. Fynix Studios built this demo to show what we can make for yours.</p>`
   },
   policy: {
     title: 'Rental Policy',
@@ -117,21 +100,18 @@ const INFO_PANELS = {
   },
   legal: {
     title: 'Legal Information',
-    body: `<p>Lux Rentals is a fictional operations demo built by Fynix Studios to showcase dashboard-grade product design. No real rental transactions occur here.</p>
-    <p>Studio contact: ${STUDIO_CONTACT.phone} &middot; ${STUDIO_CONTACT.email}</p>`
+    body: `<p>Lux Rentals is a sample business in a demo built by Fynix Studios. No real rentals take place here.</p>
+    <p>All data is sample data. Car names are used only to describe the cars pictured. Lux Rentals is not affiliated with, or endorsed by, any carmaker.</p>`
   }
 };
-
-const NOTIFICATIONS = [
-  ['Blaze Sport Sedan return is due in 2 days.', '2h ago'],
-  ['New damage report filed on Glacier Overland SUV.', '1d ago'],
-  ['Halcyon Sport Coupe maintenance is in progress.', '2d ago'],
-  ['Priya Nair cleared an Ember Coupe rental.', '3d ago']
-];
 
 function escapeHTML(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// 'Ops Console' was the old default, so a saved copy of it does not count as a name
+const accountName = name => name && name !== 'Ops Console' ? name : USER.name;
+const faceHTML = name => name === USER.name && USER.avatar ? `<img src="${USER.avatar}" alt="">` : escapeHTML(initials(name));
 
 /* opts: { title, crumbs: [[label, href], ...] } */
 function renderChrome(activeKey, subtitle, opts) {
@@ -142,12 +122,13 @@ function renderChrome(activeKey, subtitle, opts) {
   const current = NAV_ITEMS.find(n => n.key === activeKey);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}'); } catch (e) {}
-  const userName = saved.name || 'Ops Console';
-  const userRole = saved.role || 'Fleet Manager';
+  const userName = accountName(saved.name);
+  const userRole = saved.role || USER.role;
+  const notes = notifications();
 
   const link = item => `<a class="side-link${item.key === activeKey ? ' active' : ''}" href="${item.hrefFn ? item.hrefFn() : item.href}" data-tip="${item.label}" aria-label="${item.label}"${item.key === activeKey ? ' aria-current="page"' : ''}>${item.icon}<span>${item.label}</span></a>`;
   sidebarMount.innerHTML = `
-    <a class="rail-brand wordmark" href="index.html" aria-label="Lux Rentals dashboard">${WORDMARK}</a>
+    <a class="rail-brand wordmark" href="index.html" aria-label="Lux Rentals dashboard">${logo('white')}</a>
     <nav class="side-nav" aria-label="Operations">${NAV_ITEMS.filter(n => n.key !== 'settings').map(link).join('')}</nav>
     <div class="rail-foot">
       <button class="side-link" data-info="policy" data-tip="Rental Policy" aria-label="Rental Policy">${ICONS.help}<span>Rental Policy</span></button>
@@ -166,31 +147,30 @@ function renderChrome(activeKey, subtitle, opts) {
   const fact = (icon, label, value, opt) => `<span class="fact${opt ? ' opt' : ''}">${icon}${label}: <b>${value}</b></span>`;
   topbarMount.innerHTML = `
     <button class="icon-btn hamburger-btn" id="hamburgerBtn" aria-label="Open menu">${ICONS.menu}</button>
-    <a class="wordmark" href="index.html" aria-label="Lux Rentals dashboard">${WORDMARK}</a>
-    <div class="fact-pills">
+    <a class="wordmark" href="index.html" aria-label="Lux Rentals dashboard">${logo('dark')}</a>
+    ${opts.noFacts ? '' : `<div class="fact-pills">
       ${fact(ICONS.car, 'Available', count('Available') + '/' + FLEET.length)}
       ${fact(ICONS.fleet, 'On rental', count('Rented') + '/' + FLEET.length)}
       ${fact(ICONS.wrench, 'Workshop', count('Maintenance'))}
-      ${fact(ICONS.financials, 'Utilisation', Math.round(count('Rented') / FLEET.length * 100) + '%', true)}
-    </div>
+    </div>`}
     <div class="topbar-actions">
       <button class="search-open" id="searchOpen" aria-label="Search vehicles, customers and pages">${ICONS.search}<span>Search vehicles, customers…</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
-      <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle theme"></button>
       <div class="topbar-anchor">
-        <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false">${ICONS.bell}<span class="count">${NOTIFICATIONS.length}</span></button>
+        <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false">${ICONS.bell}${notes.length ? `<span class="count">${notes.length}</span>` : ''}</button>
         <div class="popover" id="notifPopover" hidden>
           <div class="popover-head">Notifications</div>
-          ${NOTIFICATIONS.map(n => `<div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><p>${n[0]}</p><span>${n[1]}</span></div></div>`).join('')}
+          ${notes.map(n => `<a class="notif-item" href="rental-overview.html?id=${n[2]}"><div class="notif-dot"></div><div class="notif-body"><p>${n[0]}</p><span>${n[1]}</span></div></a>`).join('')}
         </div>
       </div>
       <div class="topbar-anchor">
-        <button class="user-btn" id="userBtn" aria-label="Account menu" aria-expanded="false"><span class="face">${escapeHTML(initials(userName))}</span><span><b>${escapeHTML(userName)}</b><small>${escapeHTML(userRole)}</small></span>${ICONS.chevron}</button>
+        <button class="user-btn" id="userBtn" aria-label="Account menu" aria-expanded="false"><span class="face">${faceHTML(userName)}</span><span><b>${escapeHTML(userName)}</b><small>${escapeHTML(userRole)}</small></span>${ICONS.chevron}</button>
         <div class="popover" id="userPopover" hidden>
           <div class="popover-head">${escapeHTML(userName)}</div>
           <div class="popover-meta"><span>${ICONS.phone}${STUDIO_CONTACT.phone}</span><span>${ICONS.mail}${STUDIO_CONTACT.email}</span></div>
           <button class="menu-item" data-info="about">${ICONS.info}About</button>
           <button class="menu-item" data-info="policy">${ICONS.help}Rental Policy</button>
           <button class="menu-item" data-info="legal">${ICONS.legal}Legal Information</button>
+          <button class="menu-item" id="resetDemo">${ICONS.calendar}Reset demo data</button>
           <button class="menu-item out" data-logout>${ICONS.logout}Log Out</button>
         </div>
       </div>
@@ -202,6 +182,8 @@ function renderChrome(activeKey, subtitle, opts) {
       <div>${crumbs}<h1 id="pageTitle">${opts.title || (current && (current.title || current.label)) || 'Lux Rentals'}</h1><p id="topbarSubtitle">${subtitle || ''}</p></div>
       <div class="page-actions" id="pageActions"></div>
     </div>`);
+
+  document.querySelector('main').insertAdjacentHTML('beforeend', '<p class="sample-note">Sample data. Car names only describe the cars pictured. Not affiliated with any carmaker.</p>');
 
   // Mobile menu
   const sidebar = document.querySelector('.sidebar');
@@ -251,12 +233,15 @@ function renderChrome(activeKey, subtitle, opts) {
   });
 
   document.querySelectorAll('[data-info]').forEach(btn => btn.addEventListener('click', () => { closeSidebar(); openInfoModal(btn.getAttribute('data-info')); }));
-  document.querySelectorAll('#logoutBtn, [data-logout]').forEach(b => b.addEventListener('click', () => showToast('Signed out (demo). Session unchanged.')));
+  document.querySelectorAll('#logoutBtn, [data-logout]').forEach(b => b.addEventListener('click', () => showToast('Log out is switched off in this demo.')));
+
+  document.getElementById('resetDemo').addEventListener('click', () => { resetDemo(); reloadWith({ toast: 'Demo data is back to the start.' }); });
 
   document.getElementById('searchOpen').addEventListener('click', openSearch);
   document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); } });
 
-  initTheme();
+  // Runs after the page has drawn its own content
+  setTimeout(showFlash, 0);
 }
 
 /* ---------- Generic modal system ---------- */
@@ -278,7 +263,7 @@ function mountOverlay(html, onOpen) {
     if (!overlay.isConnected) return document.removeEventListener('keydown', keys);
     if (e.key === 'Escape') close();
     if (e.key === 'Tab') {
-      const f = [...overlay.querySelectorAll('button, input, select, a[href]')];
+      const f = [...overlay.querySelectorAll('button, input:not(:disabled), select, textarea, a[href]')];
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -314,8 +299,8 @@ function openInfoModal(key) {
 /* ---------- Search across the console (button or Cmd/Ctrl + K) ---------- */
 function openSearch() {
   const index = [
-    ...FLEET.map(v => ({ t: v.name, s: `${v.plate} · ${v.category} · ${v.status}`, img: v.images[0], href: `rental-overview.html?id=${v.slug}` })),
-    ...CUSTOMERS.map(c => ({ t: c.name, s: c.email, img: c.avatar, href: `customer-profiles.html?q=${encodeURIComponent(c.name)}` })),
+    ...FLEET.map(v => ({ t: v.name, s: `${v.plate} · ${v.color} ${v.category} · ${v.status}`, img: v.thumb, href: `rental-overview.html?id=${v.slug}` })),
+    ...CUSTOMERS.map(c => ({ t: c.name, s: c.email || 'New customer', img: c.avatar, icon: ICONS.user, href: `customer-profiles.html?q=${encodeURIComponent(c.name)}` })),
     ...NAV_ITEMS.map(n => ({ t: n.label, s: 'Page', icon: n.icon, href: n.hrefFn ? n.hrefFn() : n.href }))
   ];
   mountOverlay(`
@@ -363,17 +348,32 @@ function setupChips(id, onChange) {
     });
   });
 }
+/* A link can open a page already filtered: ?show=available */
 function chipsHTML(options, countFn) {
-  return options.map((o, i) => `<button class="chip${i ? '' : ' active'}" data-status="${o}">${o} <i>${countFn(o)}</i></button>`).join('');
+  const asked = options.findIndex(o => o.toLowerCase() === (getParam('show') || '').toLowerCase()), on = Math.max(0, asked);
+  return options.map((o, i) => `<button class="chip${i === on ? ' active' : ''}" data-status="${o}">${o} <i>${countFn(o)}</i></button>`).join('');
 }
 function activeChip(id) { return document.querySelector(`#${id} .chip.active`).getAttribute('data-status'); }
 
 function statCard(icon, label, value, sub) {
-  const v = String(value).replace(/^GYD\s*/, '<small>GYD</small>');
+  const v = String(value).replace(/^US\$/, '<small>US$</small>');
   return `<div class="stat-card"><div class="stat-label">${icon}${label}</div><div class="stat-value">${v}</div><div class="stat-sub">${sub}</div></div>`;
 }
+// The paint color, as a dot and a word
+const paintHTML = v => `<span class="paint"><i style="background:${v.paint}"></i>${v.color}</span>`;
+
+// The large lettering behind a car, such as "Bronco" for the Ford Bronco. Longer names are set smaller so they fit.
+const ghostHTML = v => { const word = v.name.split(' ').pop(); return `<span class="ghost" style="--fit:${Math.min(1, 5.5 / word.length).toFixed(2)}" aria-hidden="true">${word}</span>`; };
+
 function avatarHTML(src, name) {
-  return `<img class="avatar-img" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:initials('${name}')}))">`;
+  if (!src) return `<div class="avatar-fallback">${initials(name)}</div>`;
+  return `<img class="avatar-img" src="${src}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar-fallback',textContent:initials('${name}')}))">`;
+}
+
+// Long lists show the newest rows and fold the rest away
+function foldRows(rows, keep) {
+  const rest = rows.slice(keep);
+  return rows.slice(0, keep).join('') + (rest.length ? `<details class="older"><summary>Show ${rest.length} older</summary>${rest.join('')}</details>` : '');
 }
 
 /* ---------- Charts ---------- */
@@ -381,72 +381,39 @@ function niceMax(n) {
   const p = Math.pow(10, Math.floor(Math.log10(n)));
   return [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].map(m => m * p).find(m => m >= n);
 }
-function axisHTML(max) {
-  return `<div class="cyl-axis" aria-hidden="true">${[4, 3, 2, 1, 0].map(i => `<span>${max * i / 4 >= 1000 ? +(max * i / 4000).toFixed(1) + 'k' : max * i / 4}</span>`).join('')}</div>`;
-}
-/* Quarter revenue per vehicle. Every cylinder links to its vehicle. */
-function cylinderChart(el, vehicles) {
-  const max = niceMax(Math.max(...vehicles.map(v => v.revenue.quarterRevenue)));
-  el.className = 'cyl-chart';
-  el.innerHTML = axisHTML(max) + `<div class="cyl-bars">${vehicles.map((v, i) => `
-    <a class="cyl" data-i="${i}" href="rental-overview.html?id=${v.slug}" aria-label="${v.name}, ${moneyShort(v.revenue.quarterRevenue)} this quarter">
-      <span class="cyl-tube"><span class="cyl-fill" style="display:block;height:${(v.revenue.quarterRevenue / max * 100).toFixed(1)}%"></span></span>
-      <span class="lg">${v.name.split(' ')[0]}</span><span class="sm">${v.plate.slice(-4)}</span>
-    </a>`).join('')}</div><div class="chart-tip" hidden></div>`;
-  const tip = el.querySelector('.chart-tip');
-  const bars = [...el.querySelectorAll('.cyl')];
-  const show = bar => {
-    const v = vehicles[bar.dataset.i];
-    bars.forEach(b => b.classList.toggle('on', b === bar));
-    tip.innerHTML = `<b>${v.name}</b><br>Revenue: <b>${moneyShort(v.revenue.quarterRevenue)}</b><br>Service cost: <b>${moneyShort(v.revenue.maintenanceCost)}</b>`;
-    tip.hidden = false;
-    const box = el.getBoundingClientRect(), f = bar.querySelector('.cyl-fill').getBoundingClientRect(), half = tip.offsetWidth / 2;
-    tip.style.left = Math.min(Math.max(f.left + f.width / 2 - box.left, half), box.width - half) + 'px';
-    tip.style.top = Math.max(f.top - box.top - 8, tip.offsetHeight) + 'px';
-  };
-  const hide = () => { tip.hidden = true; bars.forEach(b => b.classList.remove('on')); };
-  bars.forEach(b => { b.addEventListener('mouseenter', () => show(b)); b.addEventListener('focus', () => show(b)); b.addEventListener('blur', hide); });
-  el.querySelector('.cyl-bars').addEventListener('mouseleave', hide);
+/* Revenue ranking, highest first. Every row links to its vehicle and shows its value. */
+function rankChart(el, vehicles) {
+  const max = Math.max(...vehicles.map(v => v.revenue.period), 1);
+  el.className = 'rank';
+  el.innerHTML = vehicles.map(v => `
+    <a href="rental-overview.html?id=${v.slug}"><span>${v.name}</span><i><i style="width:${(v.revenue.period / max * 100).toFixed(1)}%"></i></i><b>${moneyShort(v.revenue.period)}</b></a>`).join('');
 }
 
-/* All rentals on record, newest first. Dates in data.js are M.D.YY. */
-function allRentals() {
-  return FLEET.flatMap(v => v.priorRentals.map(r => {
-    const [m, d, y] = r.returnDate.split('.').map(Number);
-    return { ...r, vehicle: v, date: new Date(2000 + y, m - 1, d) };
-  })).sort((a, b) => b.date - a.date);
-}
 const fmtDate = (d, year) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}) });
 
-/* Rental income by week of return */
-function incomeChart(el) {
-  const rentals = allRentals(), week = 6048e5;
-  const start = rentals[rentals.length - 1].date.getTime();
-  const pts = Array.from({ length: Math.floor((rentals[0].date - start) / week + 1e-6) + 1 }, (_, i) => ({ from: new Date(start + i * week), sum: 0, n: 0 }));
-  rentals.forEach(r => { const p = pts[Math.floor((r.date - start) / week + 1e-6)]; p.sum += r.amount; p.n++; });
-  const max = niceMax(Math.max(...pts.map(p => p.sum)));
-  const x = i => i / (pts.length - 1) * 100, y = v => 100 - v / max * 100;
-  const line = pts.map((p, i) => `${x(i).toFixed(2)},${y(p.sum).toFixed(2)}`).join(' L');
-  const months = [];
-  pts.forEach((p, i) => { const m = p.from.toLocaleDateString('en-US', { month: 'short' }); if (p.from.getDate() <= 7 && i < pts.length - 1) months.push([m, x(i)]); });
-  el.className = 'area-chart';
-  el.innerHTML = axisHTML(max) + `<div class="area-plot" role="img" aria-label="Rental income by week, highest week ${moneyShort(Math.max(...pts.map(p => p.sum)))}">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-deep)" stop-opacity=".85"/><stop offset="1" stop-color="var(--accent-deep)" stop-opacity=".12"/></linearGradient></defs>
-      <path d="M0,100 L${line} L100,100Z" fill="url(#areaFill)"/><path d="M${line}" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
-      <div class="cursor" hidden></div><div class="chart-tip" hidden></div></div>
-    <div class="area-x" aria-hidden="true">${months.map(m => `<span style="left:${m[1].toFixed(1)}%">${m[0]}</span>`).join('')}</div>`;
-  const plot = el.querySelector('.area-plot'), tip = el.querySelector('.chart-tip'), cur = el.querySelector('.cursor');
+/* Revenue for the last twelve calendar months. Hover or tap a month for its value. */
+function monthChart(el) {
+  const months = monthlyRevenue(), last = months.length - 1, max = Math.max(...months.map(m => m.sum), 1);
+  const short = n => 'US$' + (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : Math.round(n));
+  const name = m => m.from.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + (m.partial ? ' so far' : '');
+  // The scale runs to a round number, with a line at the half and at the top
+  const step = [5000, 10000, 20000, 25000, 50000, 100000].find(s => s * 2 >= max) || Math.ceil(max / 2), scale = step * 2;
+  el.className = 'months';
+  el.innerHTML = `<div class="months-axis" aria-hidden="true"><span>US$${scale / 1000}k</span><span>${step / 1000}k</span><span>0</span></div>
+    <div class="months-plot" aria-hidden="true">${months.map((m, i) => `
+      <div class="month${i === last ? ' now' : ''}">${i === last ? `<b>${short(m.sum)}</b>` : ''}<div class="month-col"><i style="--h:${(m.sum / scale).toFixed(3)}"></i></div><span>${m.from.toLocaleDateString('en-US', { month: 'short' })}</span></div>`).join('')}<div class="chart-tip" hidden></div></div>
+    <table class="sr-only"><caption>Revenue by month</caption><tbody>${months.map(m => `<tr><th scope="row">${name(m)}</th><td>${moneyShort(m.sum)}, ${plural(m.n, 'rental')}</td></tr>`).join('')}</tbody></table>`;
+  const plot = el.querySelector('.months-plot'), tip = el.querySelector('.chart-tip'), cols = [...el.querySelectorAll('.month')];
   plot.addEventListener('pointermove', e => {
-    const r = plot.getBoundingClientRect();
-    const i = Math.min(pts.length - 1, Math.max(0, Math.round((e.clientX - r.left) / r.width * (pts.length - 1)))), p = pts[i];
-    tip.innerHTML = `Week of <b>${fmtDate(p.from)}</b><br>Income: <b>${moneyShort(p.sum)}</b><br>Returns: <b>${p.n}</b>`;
-    tip.hidden = cur.hidden = false;
-    const px = x(i) / 100 * r.width, half = tip.offsetWidth / 2;
-    cur.style.left = px + 'px';
-    tip.style.left = Math.min(Math.max(px, half), r.width - half) + 'px';
-    tip.style.top = Math.max(y(p.sum) / 100 * r.height - 8, tip.offsetHeight) + 'px';
+    const box = plot.getBoundingClientRect(), i = Math.min(last, Math.max(0, Math.floor((e.clientX - box.left) / box.width * cols.length))), m = months[i];
+    cols.forEach((c, n) => c.classList.toggle('on', n === i));
+    tip.innerHTML = `<b>${name(m)}</b><br>${moneyShort(m.sum)} from ${plural(m.n, 'rental')}`;
+    tip.hidden = false;
+    const half = tip.offsetWidth / 2, bar = cols[i].querySelector('i').getBoundingClientRect();
+    tip.style.left = Math.min(Math.max((i + .5) / cols.length * box.width, half), box.width - half) + 'px';
+    tip.style.top = bar.top - box.top + bar.height / 2 + tip.offsetHeight / 2 + 'px';
   });
-  plot.addEventListener('pointerleave', () => { tip.hidden = cur.hidden = true; });
+  plot.addEventListener('pointerleave', () => { tip.hidden = true; cols.forEach(c => c.classList.remove('on')); });
 }
 
 /* Dial: value out of total */
@@ -491,11 +458,16 @@ function showToast(message) {
   }, 3200);
 }
 
-/* ---------- New Rental modal (shared across pages) ---------- */
-function openNewRentalModal(prefillSlug) {
-  const options = FLEET.map(v => `<option value="${v.slug}" ${v.slug === prefillSlug ? 'selected' : ''}>${v.name}, ${money(v.dailyRate)}/day</option>`).join('');
+/* ---------- New Rental (shared across pages) ---------- */
+/* prefill: { slug, customer, days, fromRequest } */
+function openNewRentalModal(prefill) {
+  const pre = typeof prefill === 'string' ? { slug: prefill } : (prefill || {});
+  const first = pre.slug || (FLEET.find(v => v.status === 'Available') || FLEET[0]).slug;
+  const options = FLEET.map(v => `<option value="${v.slug}" ${v.slug === first ? 'selected' : ''}>${v.name}, ${v.status === 'Maintenance' ? 'in the workshop' : v.activeRental ? 'out with ' + v.activeRental.customerName : 'available'}</option>`).join('');
+  const today = isoDay(TODAY);
   const body = `
-    <p class="hint">Create a new rental agreement. This is a demo form, so no data leaves your browser.</p>
+    ${pre.fromRequest ? `<div class="wa-bubble in-form">${REQUEST.text}</div>` : ''}
+    <p class="hint">Enter it once. The car, the customer and the money all update. This is a demo, so nothing leaves your browser.</p>
     <form id="newRentalForm">
       <div class="field">
         <label for="nrVehicle">Vehicle</label>
@@ -503,41 +475,249 @@ function openNewRentalModal(prefillSlug) {
       </div>
       <div class="field">
         <label for="nrCustomer">Customer name</label>
-        <input id="nrCustomer" type="text" placeholder="e.g. Daniel Cross" required>
+        <input id="nrCustomer" type="text" list="nrCustomers" maxlength="80" autocomplete="off" placeholder="e.g. Daniel Cross" value="${pre.customer || ''}" required>
+        <datalist id="nrCustomers">${CUSTOMERS.map(c => `<option value="${c.name}"></option>`).join('')}</datalist>
+        <small class="field-note" id="nrKnown" aria-live="polite"></small>
       </div>
       <div class="field-row">
         <div class="field">
           <label for="nrPhone">Phone</label>
-          <input id="nrPhone" type="tel" placeholder="${STUDIO_CONTACT.phone}">
+          <input id="nrPhone" type="tel" maxlength="40" autocomplete="off" placeholder="Optional">
         </div>
         <div class="field">
           <label for="nrEmail">Email</label>
-          <input id="nrEmail" type="email" placeholder="name@email.com">
+          <input id="nrEmail" type="email" maxlength="80" autocomplete="off" placeholder="Optional">
         </div>
       </div>
       <div class="field-row">
         <div class="field">
           <label for="nrStart">Start date</label>
-          <input id="nrStart" type="date" required>
+          <input id="nrStart" type="date" min="${today}" value="${today}" required>
         </div>
         <div class="field">
           <label for="nrDuration">Duration (days)</label>
-          <input id="nrDuration" type="number" min="1" value="7" required>
+          <input id="nrDuration" type="number" min="1" max="90" step="1" value="${pre.days || 7}" required>
         </div>
       </div>
+      <div class="booking-sum" id="nrSummary" aria-live="polite"></div>
       <button type="submit" class="btn btn-primary btn-block">Confirm Rental</button>
     </form>
   `;
   openModal('New Rental', body, (overlay, close) => {
-    const form = document.getElementById('newRentalForm');
-    form.addEventListener('submit', (e) => {
+    const el = id => document.getElementById(id);
+    let filled = null;
+    const read = () => ({ v: getVehicle(el('nrVehicle').value), start: el('nrStart').value ? fromISO(el('nrStart').value) : null, days: Math.floor(Number(el('nrDuration').value)) });
+    function refresh() {
+      const { v, start, days } = read();
+      const box = el('nrSummary');
+      const conflict = start && days > 0 ? bookingConflict(v, start, days) : '';
+      box.classList.toggle('conflict', !!conflict);
+      box.innerHTML = conflict ? `${ICONS.damage}<span>${conflict} Choose another car or date.</span>`
+        : start && days > 0 ? `<span>${plural(days, 'day')} at ${money(v.dailyRate)}, back ${fmtDate(addDays(start, days))}</span><b>${money(v.dailyRate * days)}</b>` : '';
+      return conflict;
+    }
+    function lookUp() {
+      const c = customerByName(el('nrCustomer').value);
+      el('nrKnown').textContent = c ? `Existing customer, ${plural(c.totalRentals, 'rental')} so far.` : '';
+      if (c) { el('nrPhone').value = c.phone; el('nrEmail').value = c.email; } else if (filled) { el('nrPhone').value = ''; el('nrEmail').value = ''; }
+      filled = c;
+      ['nrPhone', 'nrEmail'].forEach(id => { el(id).readOnly = !!c; });
+    }
+    el('nrCustomer').addEventListener('input', lookUp);
+    ['nrVehicle', 'nrStart', 'nrDuration'].forEach(id => el(id).addEventListener('input', refresh));
+    lookUp(); refresh();
+    el('newRentalForm').addEventListener('submit', e => {
       e.preventDefault();
-      const vehicle = getVehicle(document.getElementById('nrVehicle').value);
-      const customer = document.getElementById('nrCustomer').value || 'New Customer';
+      const name = el('nrCustomer');
+      name.setCustomValidity(cleanText(name.value) ? '' : 'Enter the customer name.');
+      if (!name.reportValidity()) { name.addEventListener('input', () => name.setCustomValidity(''), { once: true }); return; }
+      if (refresh()) { el('nrVehicle').focus(); return; }
+      const { v, start, days } = read();
+      const result = createRental({ slug: v.slug, customer: name.value, phone: el('nrPhone').value, email: el('nrEmail').value, start, days, fromRequest: !!pre.fromRequest });
       close();
-      showToast(`Rental created for ${customer}: ${vehicle ? vehicle.name : 'vehicle'} (demo).`);
+      reloadWith({ receipt: result });
     });
   });
 }
 
+/* ---------- After a change, redraw the page and say what happened ---------- */
+const SS_FLASH = 'luxrentals_flash';
+function reloadWith(flash) {
+  try { sessionStorage.setItem(SS_FLASH, JSON.stringify(flash)); } catch (e) {}
+  location.reload();
+}
+function showFlash() {
+  let flash = null;
+  try { flash = JSON.parse(sessionStorage.getItem(SS_FLASH)); sessionStorage.removeItem(SS_FLASH); } catch (e) {}
+  if (!flash) return;
+  if (flash.toast) showToast(flash.toast);
+  if (flash.receipt) openReceipt(flash.receipt);
+  if (flash.damage) openDamageReceipt(flash.damage);
+  if (flash.updates) openUpdates(flash.updates.hint, flash.updates.rows.map(([icon, ...r]) => receiptRow(ICONS[icon], ...r)));
+}
+const receiptRow = (icon, title, text, href) => `<a class="receipt-row" href="${href}">${icon}<span><b>${title}</b><small>${text}</small></span>${ICONS.next}</a>`;
+function openUpdates(hint, rows, reply) {
+  openModal('Entered once, updated everywhere', `
+    <p class="hint">${hint}</p>
+    <div class="receipt">${rows.join('')}</div>
+    ${reply ? `<div class="reply"><b>Reply ready to send</b><div class="wa-bubble" id="replyText">${reply}</div><button class="btn btn-ghost btn-sm" id="copyReply">Copy Reply</button></div>` : ''}
+    <button class="btn btn-ghost btn-block" id="receiptClose">Keep Exploring</button>`, (overlay, close) => {
+    document.getElementById('receiptClose').addEventListener('click', close);
+    if (reply) document.getElementById('copyReply').addEventListener('click', async e => {
+      const button = e.currentTarget;
+      try { await navigator.clipboard.writeText(document.getElementById('replyText').textContent); button.textContent = 'Copied'; }
+      catch (err) { getSelection().selectAllChildren(document.getElementById('replyText')); button.textContent = 'Selected, now copy it'; }
+    });
+    // A link to a section of the page already open would leave the receipt covering it
+    overlay.querySelectorAll('.receipt-row').forEach(a => a.addEventListener('click', close));
+  });
+}
+const availableText = (before, after) => before.available === after.available ? `${after.available} cars available today` : `Available cars: ${before.available} → ${after.available}`;
+function openReceipt({ id, before, after }) {
+  const r = RENTALS.find(x => x.id === id);
+  if (!r) return;
+  const v = r.vehicle, later = r.start > TODAY;
+  openUpdates(`${r.customerName} has the ${v.name} for ${plural(r.days, 'day')}${later ? `, from ${fmtDate(r.start)}` : ''}. These records updated themselves:`, [
+    receiptRow(ICONS.car, v.name, later ? `Booked from ${fmtDate(r.start)}, so nobody can double-book it` : `${before.status} → ${after.status}, due back ${fmtDate(r.end)}`, `rental-overview.html?id=${v.slug}`),
+    receiptRow(ICONS.fleet, 'Fleet', availableText(before, after), 'fleet-management.html'),
+    receiptRow(ICONS.users, r.customerName, before.isNew ? 'New customer profile created' : `Rentals: ${before.rentals} → ${after.rentals}`, `customer-profiles.html?q=${encodeURIComponent(r.customerName)}`),
+    receiptRow(ICONS.financials, 'Financials', `Revenue: ${moneyShort(before.revenue)} → ${moneyShort(after.revenue)}`, 'financials.html')
+  ], `Hi ${r.customerName.split(' ')[0]}, the ${v.name} is yours for ${plural(r.days, 'day')}, ${fmtDate(r.start)} to ${fmtDate(r.end)}. The total is ${moneyShort(r.amount)}. See you at pickup!`);
+}
+function openDamageReceipt({ id, slug, part, workshop, photoLost, before, after }) {
+  const v = getVehicle(slug);
+  if (!v) return;
+  openUpdates(`${id} is filed against the ${v.name}.${photoLost ? ' The photo was too large to keep in this browser.' : ''} These records updated themselves:`, [
+    receiptRow(ICONS.car, v.name, `${part} flagged${before.status !== after.status ? `, ${before.status} → In the workshop` : ''}`, `rental-overview.html?id=${slug}`),
+    receiptRow(ICONS.damage, 'Damage reports', `${id} is open`, 'damage-reports.html'),
+    ...(workshop ? [receiptRow(ICONS.wrench, 'Maintenance', 'Repair ticket opened', 'maintenance-reports.html'), receiptRow(ICONS.fleet, 'Fleet', availableText(before, after), 'fleet-management.html')] : []),
+    receiptRow(ICONS.bell, 'Dashboard', 'Added to Needs Attention', 'index.html#alerts')
+  ]);
+}
 
+/* ---------- Returned, paid, repaired (shared across pages) ---------- */
+const payButton = r => rentalState(r) === 'Unpaid' ? `<button class="btn btn-ghost btn-sm pay" data-pay="${r.id}" aria-label="Mark ${money(r.amount)} from ${r.customerName} as paid">Mark Paid</button>` : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay]'), r = b && RENTALS.find(x => x.id === b.dataset.pay);
+  if (!r) return;
+  const owed = unpaidTotal();
+  markPaid(r);
+  reloadWith({ updates: { hint: `${r.customerName} paid ${money(r.amount)} for the ${r.vehicle.name}. These records updated themselves:`, rows: [
+    ['users', r.customerName, 'Rental marked as paid', `customer-profiles.html?q=${encodeURIComponent(r.customerName)}`],
+    ['financials', 'Financials', `Unpaid: ${moneyShort(owed)} → ${moneyShort(unpaidTotal())}`, 'financials.html'],
+    ['dashboard', 'Dashboard', unpaidRentals().length ? `${plural(unpaidRentals().length, 'returned rental')} still unpaid` : 'Everyone has paid', 'index.html']
+  ] } });
+});
+function returnCar(slug) {
+  const v = getVehicle(slug), before = FLEET.filter(x => x.status === 'Available').length, r = returnRental(v.activeRental);
+  reloadWith({ updates: { hint: `${r.customerName} returned the ${v.name}.${r.lateFee ? ` A late fee of ${money(r.lateFee)} was added.` : ''} These records updated themselves:`, rows: [
+    ['car', v.name, `Rented → ${v.status}`, `rental-overview.html?id=${slug}`],
+    ['fleet', 'Fleet', availableText({ available: before }, { available: FLEET.filter(x => x.status === 'Available').length }), 'fleet-management.html'],
+    ['card', 'Payment', `${money(r.amount)} now shows as unpaid`, 'customer-profiles.html?show=unpaid']
+  ] } });
+}
+function openRepairModal(slug) {
+  const v = getVehicle(slug), ticket = MAINTENANCE_REPORTS.find(m => m.slug === slug && m.status === 'In Progress');
+  openModal('Finish Repair', `
+    <p class="hint">${v.name}${ticket ? `, ${ticket.serviceType}` : ''}. This closes the ticket and its damage reports, and the car can be rented again.</p>
+    <form id="repairForm">
+      <div class="field"><label for="rpCost">Final cost (US$)</label><input id="rpCost" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="${ticket && ticket.cost !== null ? ticket.cost : ''}" required></div>
+      <button type="submit" class="btn btn-primary btn-block">Put Back in Service</button>
+    </form>`, (overlay, close) => {
+    document.getElementById('repairForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const count = () => FLEET.filter(x => x.status === 'Available').length, spend = () => FLEET.reduce((s, x) => s + x.revenue.maintenanceCost, 0);
+      const before = count(), spent = spend();
+      finishRepair(slug, Number(document.getElementById('rpCost').value));
+      close();
+      reloadWith({ updates: { hint: `The ${v.name} is back in service. These records updated themselves:`, rows: [
+        ['car', v.name, `Maintenance → ${v.status}`, `rental-overview.html?id=${slug}`],
+        ['damage', 'Damage reports', 'Open reports for this car resolved', 'damage-reports.html'],
+        ['fleet', 'Fleet', availableText({ available: before }, { available: count() }), 'fleet-management.html'],
+        ['financials', 'Financials', spent === spend() ? `Maintenance: ${moneyShort(spent)}, no change` : `Maintenance: ${moneyShort(spent)} → ${moneyShort(spend())}`, 'financials.html']
+      ] } });
+    });
+  });
+}
+
+/* ---------- Report Damage (shared across pages) ---------- */
+// Shrinks a photo so it fits in browser storage. Nothing is uploaded.
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // JPEG has no transparency
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', .75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+function openDamageModal(slug) {
+  openModal('Report Damage', `
+    <p class="hint">Report it once. The car, the alerts and the workshop all see it. This is a demo, so nothing leaves your browser.</p>
+    <form id="damageForm">
+      <div class="field">
+        <label for="dmVehicle">Vehicle</label>
+        <select id="dmVehicle">${FLEET.map(v => `<option value="${v.slug}" ${v.slug === slug ? 'selected' : ''}>${v.name} (${v.plate})</option>`).join('')}</select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="dmPart">Part</label><select id="dmPart">${PART_NAMES.map(p => `<option${p === 'Bumpers' ? ' selected' : ''}>${p}</option>`).join('')}</select></div>
+        <div class="field"><label for="dmSeverity">Severity</label><select id="dmSeverity"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+      </div>
+      <div class="field">
+        <label for="dmText">What happened</label>
+        <textarea id="dmText" rows="3" maxlength="240" placeholder="e.g. Scrape on the rear bumper, found at check-in" required></textarea>
+      </div>
+      <div class="field">
+        <label for="dmPhoto">Photo (optional)</label>
+        <input id="dmPhoto" type="file" accept="image/*">
+        <small class="field-note" id="dmPhotoNote" aria-live="polite"></small>
+      </div>
+      <label class="check-row"><input type="checkbox" id="dmWorkshop"><span>Send to the workshop<small id="dmWorkshopNote"></small></span></label>
+      <button type="submit" class="btn btn-primary btn-block">File Report</button>
+    </form>`, (overlay, close) => {
+    const el = id => document.getElementById(id);
+    let photo = Promise.resolve('');
+    function workshopState() {
+      const v = getVehicle(el('dmVehicle').value), box = el('dmWorkshop');
+      box.disabled = !!v.activeRental || v.inWorkshop;
+      if (box.disabled) box.checked = false;
+      el('dmWorkshopNote').textContent = v.activeRental ? `Not yet. It is out with ${v.activeRental.customerName}.`
+        : v.inWorkshop ? 'It is already there.'
+        : v.nextRental ? `Careful, ${v.nextRental.customerName} has it booked from ${fmtDate(v.nextRental.start)}.`
+        : 'It cannot be rented while it is there.';
+    }
+    el('dmVehicle').addEventListener('input', workshopState);
+    workshopState();
+    el('dmPhoto').addEventListener('change', () => {
+      const file = el('dmPhoto').files[0], note = el('dmPhotoNote');
+      note.classList.remove('bad');
+      note.textContent = file ? 'Preparing photo…' : '';
+      photo = file ? shrinkPhoto(file).then(p => { note.textContent = 'Photo ready.'; return p; }, () => {
+        note.classList.add('bad');
+        note.textContent = 'That photo could not be read. Try a JPG or PNG.';
+        el('dmPhoto').value = '';
+        return '';
+      }) : Promise.resolve('');
+    });
+    let sending = false;
+    el('damageForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = el('dmText');
+      text.setCustomValidity(cleanText(text.value, 240) ? '' : 'Say what happened.');
+      if (!text.reportValidity()) { text.addEventListener('input', () => text.setCustomValidity(''), { once: true }); return; }
+      if (sending) return;
+      sending = true;
+      const result = createDamage({ slug: el('dmVehicle').value, part: el('dmPart').value, severity: el('dmSeverity').value, description: text.value, workshop: el('dmWorkshop').checked, photo: await photo });
+      close();
+      reloadWith({ damage: result });
+    });
+  });
+}
