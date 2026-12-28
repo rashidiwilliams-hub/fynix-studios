@@ -34,7 +34,9 @@ ul { list-style: none; }
 
 /* ---------- Header ---------- */
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; padding: 1rem 0; }
-.logo { display: inline-block; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.55rem; letter-spacing: 0.06em; line-height: 1; }
+.logo { display: inline-flex; align-items: center; gap: 0.5rem; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.55rem; letter-spacing: 0.01em; line-height: 1; }
+.logo svg { width: 2.1rem; flex: none; }
+.logo-text { display: block; }
 .logo small { display: flex; justify-content: space-between; font-family: 'Poppins', sans-serif; font-size: 0.56rem; font-weight: 600; letter-spacing: 0; text-transform: uppercase; color: var(--ink-soft); margin-top: 0.3rem; margin-right: 0.093rem; } /* SKINCARE is spread to match the width of NOMAD at any size */
 .main-nav { display: flex; align-items: center; gap: 1.6rem; }
 .main-nav a { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft); }
@@ -67,8 +69,7 @@ ul { list-style: none; }
 .hero-photo img { position: absolute; top: calc(-1 * var(--off)); left: calc(50% - var(--cx) * var(--u)); width: calc(608 * var(--u)); max-width: none; height: auto; }
 .hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(62,34,16,0.46), rgba(62,34,16,0.3) 28%, transparent 58%); pointer-events: none; } /* keeps white text readable on the pale wall */
 .hero-header { position: absolute; z-index: 5; inset: 0 var(--side) auto; height: 4.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.16); }
-.hero-logo { display: flex; align-items: center; gap: 0.4375rem; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.55rem; letter-spacing: 0.01em; line-height: 1; }
-.hero-logo svg { width: 1.875rem; }
+.hero-header .logo small { color: rgba(255,255,255,0.9); }
 .hero-nav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; font-size: 0.78rem; font-weight: 500; white-space: nowrap; }
 .hero-nav > a, .hero-nav-group > a { display: flex; align-items: center; gap: 0.4375rem; height: 2.375rem; padding: 0 1rem; border-radius: 6.1875rem; background: linear-gradient(rgba(255,255,255,0.13), rgba(255,255,255,0.04)); transition: background 0.2s ease; }
 .hero-nav > a:hover, .hero-nav-group:hover > a, .hero-nav-group:focus-within > a { background: rgba(255,255,255,0.26); }
