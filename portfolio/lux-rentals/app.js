@@ -62,7 +62,7 @@ const ICONS = {
 };
 
 /* ---------- Logo: black lettering on light, white lettering on the dark menu ---------- */
-const logo = tone => `<img src="assets/images/logo-${tone}-text.webp" width="1040" height="119" alt="Lux Rentals">`;
+const logo = tone => `<img src="assets/images/logo-${tone}-text.webp?v=2" width="1040" height="119" alt="Lux Rentals">`;
 
 /* ---------- Navigation ---------- */
 const LS_RAIL = 'luxrentals_rail';
