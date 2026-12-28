@@ -37,12 +37,15 @@
     nav.classList.toggle('is-open', open); mega.inert = !open;
     tops.forEach((b) => b.setAttribute('aria-expanded', b.dataset.menu === name));
   };
+  const later = (name, ms) => { clearTimeout(timer); timer = setTimeout(() => show(name), ms); };
   tops.forEach((b) => {
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(b.dataset.menu); });
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') nav.classList.contains('is-open') ? later(b.dataset.menu, 240) : show(b.dataset.menu); });
     b.addEventListener('click', (e) => show((e.detail === 0 || e.pointerType === 'touch') && b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.menu));
   });
-  $$('.nav-links a').forEach((a) => a.addEventListener('pointerenter', () => show(null)));
-  nav.addEventListener('pointerleave', () => { timer = setTimeout(() => show(null), 160); });
+  // The mouse often crosses other menu items on its way down to the panel, so wait before closing or switching
+  $$('.nav-links a').forEach((a) => a.addEventListener('pointerenter', () => later(null, 320)));
+  mega.addEventListener('pointerenter', () => clearTimeout(timer));
+  nav.addEventListener('pointerleave', () => later(null, 320));
   nav.addEventListener('pointerenter', () => clearTimeout(timer));
   nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) show(null); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { const b = tops.find((t) => t.getAttribute('aria-expanded') === 'true'); show(null); b?.focus(); } });

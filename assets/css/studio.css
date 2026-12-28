@@ -73,9 +73,12 @@ h1, h2, h3 { font-weight: 400; }
 .icon-btn:hover { background: var(--orange); color: #0c0c0c; }
 .icon-btn svg { width: 20px; }
 .nav-right .btn { height: 44px; font-size: 16px; padding: 0 20px; }
-.mega { position: absolute; left: 0; right: 0; top: 65px; background: var(--bg); border-bottom: 1px solid var(--line); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .55s var(--out), visibility 0s .5s; }
-.nav.is-open .mega { clip-path: inset(0); visibility: visible; transition: clip-path .55s var(--out); }
-.mega > .wrap { display: grid; grid-template-columns: 1fr 320px; gap: 64px; padding-top: 36px; padding-bottom: 36px; }
+.mega { position: absolute; left: 0; right: 0; top: 65px; overflow-x: clip; visibility: hidden; pointer-events: none; transition: visibility 0s .5s; }
+.nav.is-open .mega { visibility: visible; pointer-events: auto; transition: none; }
+/* The reveal clips the content, not .mega itself: a box with a moving clip can't be hovered until it stops */
+.mega > .wrap { position: relative; display: grid; grid-template-columns: 1fr 320px; gap: 64px; padding-top: 36px; padding-bottom: 36px; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax 100%); transition: clip-path .55s var(--out); }
+.nav.is-open .mega > .wrap { clip-path: inset(0 -100vmax); }
+.mega > .wrap::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: 0; height: 1px; background: var(--line); }
 .mega-pane { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
 .mega-pane[hidden] { display: none; }
 .mega-pane a { padding: 21px 0 21px 18px; border-bottom: 1px solid var(--line); font-size: 19px; line-height: 1.3; color: var(--mute); transition: color .25s, padding .4s var(--out); }
