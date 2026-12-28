@@ -14,7 +14,7 @@
 
   /* Videos only play while on screen */
   const vio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !still) e.target.play().catch(() => {}); else e.target.pause(); }));
-  $$('video').forEach((v) => vio.observe(v));
+  $$('video:not(.film)').forEach((v) => vio.observe(v));
 
   const stuck = () => root.classList.toggle('is-stuck', scrollY > 40);
   addEventListener('scroll', stuck, { passive: true }); stuck();

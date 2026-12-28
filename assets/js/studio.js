@@ -9,6 +9,21 @@
   statement.innerHTML = statement.textContent.trim().split(/\s+/).map((w) => `<span>${w}</span>`).join(' ');
   const words = $$('span', statement);
 
+  /* The film: starts once a third of it is showing, stops off screen, and stays paused if the visitor paused it */
+  const film = $('.film'), playBtn = $('.film-play'), soundBtn = $('.film-sound');
+  if (matchMedia('(max-width: 767px)').matches) film.poster = film.dataset.posterTall;
+  let wanted = !still, seen = false;
+  const syncFilm = () => { if (wanted && seen) film.play().catch(() => {}); else film.pause(); };
+  const label = () => {
+    playBtn.classList.toggle('is-on', !film.paused); playBtn.setAttribute('aria-label', film.paused ? 'Play film' : 'Pause film');
+    soundBtn.classList.toggle('is-on', !film.muted); soundBtn.setAttribute('aria-label', film.muted ? 'Turn sound on' : 'Turn sound off');
+  };
+  ['play', 'pause', 'volumechange'].forEach((n) => film.addEventListener(n, label));
+  playBtn.addEventListener('click', () => { wanted = film.paused; seen = true; syncFilm(); });
+  soundBtn.addEventListener('click', () => { film.muted = !film.muted; if (!film.muted) { film.currentTime = 0; wanted = seen = true; syncFilm(); } });
+  new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= .33; syncFilm(); }, { threshold: [0, .33] }).observe(film);
+  label();
+
   /* Scroll scenes */
   const zone = $('.work-zone'), overlay = $('.sv'), art = $('.sv-art'), rows = $$('.sv-list li');
   const sites = $$('.wk-site'), items = $$('.wk-item'), cards = $$('.wk-card'), deck = $('.wk-deck'), nextUp = $('.wk-next'), sitesBox = $('.wk-sites');
