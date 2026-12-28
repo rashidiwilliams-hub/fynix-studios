@@ -1,10 +1,9 @@
-// Feastly: icons, cart, delivery address and pop-ups shared by both pages.
+// Nyam: icons, cart, delivery address and pop-ups shared by both pages.
 // The cart holds one kitchen at a time, like real delivery apps: adding a dish
 // from another kitchen asks before starting over.
 
 const CART_KEY = 'feastly_cart';
 const ADDRESS_KEY = 'feastly_address';
-const DELIVERY_FEE = 500;
 
 const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -22,6 +21,8 @@ const ICONS = {
   table: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/>',
   chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/>',
   tag: '<path d="M4 4h8l8 8-8 8-8-8V4Z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
+  orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9.5 8h5M9.5 12h5"/>',
+  reset: '<path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5"/>',
   star: '<path fill="currentColor" stroke="none" d="M12 2l2.9 6.3 6.9 1-5 4.9 1.2 6.8-6-3.2L6 21l1.2-6.8-5-4.9 6.9-1L12 2z"/>'
 };
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -44,7 +45,7 @@ const cartCount = cart => Object.values(cart.items).reduce((a, b) => a + b, 0);
 function cartSubtotal(cart) {
   return Object.entries(cart.items).reduce((sum, [id, qty]) => {
     const dish = getDish(cart.restaurant, id);
-    return sum + (dish ? dish.price * qty : 0);
+    return sum + (dish && !dish.out ? dish.price * qty : 0);
   }, 0);
 }
 
@@ -55,13 +56,19 @@ function updateCartBadges() {
   const link = document.getElementById('cartLink');
   if (link) {
     const r = n ? getRestaurant(cart.restaurant) : null;
-    link.href = r ? `order.html?restaurant=${r.slug}` : '#restaurants';
-    link.setAttribute('aria-label', r ? `Your order from ${r.name}, ${n} item${n === 1 ? '' : 's'}` : 'Your order is empty. Browse kitchens');
+    const o = r ? null : myOrder();
+    const href = r ? `order.html?restaurant=${r.slug}&order=open` : o ? `order.html?restaurant=${o.slug}&order=open` : '#restaurants';
+    link.href = href;
+    link.setAttribute('aria-label', r ? `Your order from ${r.name}, ${n} item${n === 1 ? '' : 's'}` : o ? `Track your order from ${getRestaurant(o.slug).name}` : 'Your order is empty. Browse kitchens');
+    const cta = document.querySelector('.header-cta');
+    cta.href = href;
+    cta.textContent = r ? `View order · ${money(cartSubtotal(cart))}` : o ? 'Track order' : 'Order now';
   }
 }
 
 // Resolves to true if the dish was added, false if the person kept their other order.
 async function addToCart(slug, itemId) {
+  if (getDish(slug, itemId).out) { showToast('That dish just sold out'); return false; }
   let cart = loadCart();
   if (cart.restaurant && cart.restaurant !== slug && cartCount(cart) > 0) {
     const other = getRestaurant(cart.restaurant);
@@ -86,6 +93,9 @@ function setQty(itemId, qty) {
 
 function updateCart(changes) { saveCart({ ...loadCart(), ...changes }); }
 function clearCart() { saveCart({ restaurant: null, items: {}, fulfillment: 'Delivery' }); }
+
+const priceLabel = d => d.out ? 'Sold out' : money(d.price);
+const addButton = (slug, d) => `<button type="button" class="add" data-slug="${slug}" data-add="${d.id}" ${d.out ? `disabled aria-label="${d.name} is sold out"` : `aria-label="Add ${d.name} to your order"`}>${icon('plus')}</button>`;
 
 function starsHTML(rating) {
   const full = Math.round(rating);

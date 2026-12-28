@@ -1,22 +1,22 @@
-// Feastly: homepage (index.html).
+// Nyam: homepage (index.html).
 
-// The plates that take turns in the hero. "tone" picks light or dark text.
+// The plates that take turns in the hero, each on its own colour. "light" panels take dark text.
 const HERO_PLATES = [
-  { slug: 'golden-spoon', dish: 'curry-chicken-roti', cut: 'curry', label: 'Guyanese', bg: '#f5a623', tone: 'light' },
-  { slug: 'saffron-house', dish: 'butter-chicken', cut: 'butter-chicken', label: 'Indian', bg: '#bf3417', tone: 'dark' },
-  { slug: 'green-bowl', dish: 'buddha-bowl', cut: 'bowl', label: 'Healthy', bg: '#1d4b33', tone: 'dark' },
-  { slug: 'bella-vita', dish: 'fettuccine-alfredo', cut: 'pasta', label: 'Italian', bg: '#c3cc74', tone: 'light' },
-  { slug: 'smoke-char', dish: 'bbq-wings', cut: 'wings', label: 'BBQ', bg: '#5d1a12', tone: 'dark' }
+  { slug: 'golden-spoon', dish: 'curry-chicken-roti', cut: 'curry', bg: '#d6310f' },
+  { slug: 'green-bowl', dish: 'buddha-bowl', cut: 'bowl', bg: '#f7b500', light: true },
+  { slug: 'smoke-char', dish: 'bbq-wings', cut: 'wings', bg: '#17693f' },
+  { slug: 'saffron-house', dish: 'butter-chicken', cut: 'butter-chicken', bg: '#151517' },
+  { slug: 'bella-vita', dish: 'fettuccine-alfredo', cut: 'pasta', bg: '#d6310f' }
 ];
 
 const POPULAR = [
-  { slug: 'tide-and-net', dish: 'grilled-salmon', cut: 'salmon', bg: '#ffd77f' },
-  { slug: 'golden-spoon', dish: 'curry-chicken-roti', cut: 'curry', bg: '#bf3417', dark: true },
-  { slug: 'golden-spoon', dish: 'mauby-punch', cut: 'mauby', bg: '#c3cc74', tall: true },
-  { slug: 'green-bowl', dish: 'buddha-bowl', cut: 'bowl', bg: '#f5a623' },
-  { slug: 'saffron-house', dish: 'butter-chicken', cut: 'butter-chicken', bg: '#1d4b33', dark: true },
-  { slug: 'smoke-char', dish: 'bbq-wings', cut: 'wings', bg: '#f3cdb6' },
-  { slug: 'bella-vita', dish: 'fettuccine-alfredo', cut: 'pasta', bg: '#5d1a12', dark: true }
+  { slug: 'golden-spoon', dish: 'curry-chicken-roti', cut: 'curry', bg: '#d6310f', dark: true },
+  { slug: 'tide-and-net', dish: 'grilled-salmon', cut: 'salmon' },
+  { slug: 'green-bowl', dish: 'buddha-bowl', cut: 'bowl', bg: '#f7b500' },
+  { slug: 'golden-spoon', dish: 'mauby-punch', cut: 'mauby', tall: true },
+  { slug: 'smoke-char', dish: 'bbq-wings', cut: 'wings', bg: '#17693f', dark: true },
+  { slug: 'bella-vita', dish: 'fettuccine-alfredo', cut: 'pasta' },
+  { slug: 'saffron-house', dish: 'butter-chicken', cut: 'butter-chicken', bg: '#151517', dark: true }
 ];
 
 const CUISINE_PHOTOS = {
@@ -37,7 +37,7 @@ function initHero() {
   stage.innerHTML = HERO_PLATES.map((p, i) =>
     `<img src="assets/images/cut/${p.cut}.webp" alt="${i === 0 ? getDish(p.slug, p.dish).name : ''}" class="plate${i === 0 ? ' on' : ''}"${i ? '' : ' fetchpriority="high"'}>`).join('');
   picker.innerHTML = HERO_PLATES.map((p, i) =>
-    `<button type="button" aria-pressed="${i === 0}" data-plate="${i}"><img src="assets/images/cut/${p.cut}.webp" alt=""><span>${p.label}</span></button>`).join('');
+    `<button type="button" aria-pressed="${i === 0}" data-plate="${i}" aria-label="${getDish(p.slug, p.dish).name}"><img src="assets/images/cut/${p.cut}.webp" alt=""></button>`).join('');
   const plates = [...stage.children];
 
   function show(i) {
@@ -51,7 +51,7 @@ function initHero() {
     plates[i].classList.remove('out');
     plates[i].alt = dish.name;
     hero.style.setProperty('--hb', p.bg);
-    document.body.dataset.tone = p.tone;
+    hero.classList.toggle('light', !!p.light);
     picker.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     document.getElementById('heroKitchen').textContent = r.name;
     document.getElementById('heroRating').innerHTML = `${icon('star')} ${dish.rating.toFixed(1)}`;
@@ -60,6 +60,8 @@ function initHero() {
     document.getElementById('heroTime').textContent = r.deliveryTime;
     const add = document.getElementById('heroAdd');
     add.dataset.slug = p.slug; add.dataset.add = p.dish;
+    add.disabled = dish.out;
+    if (!add.dataset.busy) add.innerHTML = dish.out ? 'Sold out' : `${icon('plus')} Add to order`;
     current = i;
   }
   const stop = () => { clearInterval(timer); timer = null; };
@@ -116,8 +118,8 @@ function dishMini(r, d) {
     <article class="kitchen mini">
       <span class="kitchen-photo"><img src="${d.image}" alt="" loading="lazy"></span>
       <span class="kitchen-row"><strong>${d.name}</strong></span>
-      <span class="kitchen-info">${money(d.price)}</span>
-      <button type="button" class="add" data-slug="${r.slug}" data-add="${d.id}" aria-label="Add ${d.name} to your order">${icon('plus')}</button>
+      <span class="kitchen-info">${priceLabel(d)}</span>
+      ${addButton(r.slug, d)}
     </article>`;
 }
 
@@ -154,13 +156,13 @@ function initPopular() {
   rail.innerHTML = POPULAR.map(p => {
     const d = getDish(p.slug, p.dish), r = getRestaurant(p.slug);
     return `
-    <article class="pop${p.dark ? ' dark' : ''}${p.tall ? ' tall' : ''}" style="--pb:${p.bg}">
+    <article class="pop${p.dark ? ' dark' : ''}${p.tall ? ' tall' : ''}"${p.bg ? ` style="--pb:${p.bg}"` : ''}>
       <img src="assets/images/cut/${p.cut}.webp" alt="" loading="lazy">
       <div class="pop-body">
         <h3><a href="order.html?restaurant=${r.slug}">${d.name}</a></h3>
         <p>${r.name}</p>
-        <strong>${money(d.price)}</strong>
-        <button type="button" class="add" data-slug="${r.slug}" data-add="${d.id}" aria-label="Add ${d.name} to your order">${icon('plus')}</button>
+        <strong>${priceLabel(d)}</strong>
+        ${addButton(r.slug, d)}
       </div>
     </article>`;
   }).join('');
@@ -170,7 +172,7 @@ function initPopular() {
   const jade = getRestaurant('jade-wok');
   document.getElementById('weekMenu').innerHTML = ['chow-mein', 'pork-dumplings', 'kung-pao-chicken'].map(id => {
     const d = getDish('jade-wok', id);
-    return `<li><img src="${d.image}" alt="" loading="lazy"><span><strong>${d.name}</strong>${money(d.price)}</span><button type="button" class="add" data-slug="${jade.slug}" data-add="${id}" aria-label="Add ${d.name} to your order">${icon('plus')}</button></li>`;
+    return `<li><img src="${d.image}" alt="" loading="lazy"><span><strong>${d.name}</strong>${priceLabel(d)}</span>${addButton(jade.slug, d)}</li>`;
   }).join('');
 }
 
@@ -179,6 +181,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initAddress();
   initCuisines();
   initPopular();
+  const menuNow = () => JSON.stringify(readStore().menu);
+  const menu = menuNow();
+  watchStore(() => { if (menuNow() !== menu) location.reload(); else updateCartBadges(); });
   document.addEventListener('click', async e => {
     const btn = e.target.closest('[data-add]');
     if (!btn) return;

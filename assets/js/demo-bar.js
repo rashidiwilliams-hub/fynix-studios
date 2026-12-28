@@ -5,7 +5,7 @@
   var INFO = {
     'nomad': { name: 'Nomad', kind: 'Fashion e-commerce concept', text: 'Products, prices, checkout and customer accounts are simulated. This is not a real store.' },
     'nomad-skincare': { name: 'Nomad Skincare', kind: 'Skincare store concept', text: 'Product claims, offers and press mentions are sample content.' },
-    'feastly': { name: 'Feastly', kind: 'Food ordering concept', text: 'This is a demonstration. Restaurants, menus, orders and payments are simulated, and no real orders are placed.' },
+    'feastly': { name: 'Nyam', kind: 'Food ordering concept', text: 'Place an order as a customer, cook it as the restaurant, then see the delivery on the platform. Restaurants, orders and payments are simulated, and no real orders are placed.', modal: true, task: { label: 'Try It', href: 'index.html#hero' } },
     'flowspace': { name: 'Flowspace', kind: 'Team productivity dashboard concept', text: 'Projects, tasks and team activity in one workspace. Businesses could adapt this for project tracking, internal task management or team reporting. All data shown is sample data.', modal: true },
     'relentless-fitness': { name: 'Relentless Fitness', kind: 'Fitness studio website concept', text: 'Testimonials, membership statistics and business details are sample content.' },
     'guyana-bites': { name: 'Guyana Bites', kind: 'Editorial website concept', text: 'A food, tourism and lifestyle publication. Articles and details are sample content.' },

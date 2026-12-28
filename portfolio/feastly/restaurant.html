@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="assets/images/favicon.png?v=3">
+<title>Restaurant workspace — Nyam</title>
+<meta name="description" content="The restaurant side of Nyam: orders, bookings and the menu in one place. A demo project designed and built by Fynix Studios in Guyana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="work.css?v=8">
+<meta name="robots" content="noindex, follow">
+</head>
+<body class="work">
+<a class="skip-link" href="#view">Skip to content</a>
+<nav class="sides" aria-label="See the demo as"><span>See it as</span><a href="index.html" id="sideCustomer">Customer</a><a href="restaurant.html" aria-current="page">Restaurant</a><a href="platform.html">Platform</a></nav>
+
+<div class="shell">
+  <nav class="rail" aria-label="Workspace">
+    <svg class="mark" viewBox="4 4 92 92" aria-hidden="true"><g class="ink"><circle cx="44" cy="50" r="34"/><path d="M80 16V84"/></g><circle class="food" cx="44" cy="50" r="17"/></svg>
+    <a href="#orders" data-view="orders"><span data-i="orders"></span>Orders<b class="count" id="newCount" hidden></b></a>
+    <a href="#bookings" data-view="bookings"><span data-i="table"></span>Bookings<b class="count" id="askCount" hidden></b></a>
+    <a href="#menu" data-view="menu"><span data-i="plate"></span>Menu</a>
+    <button type="button" id="resetDemo"><span data-i="reset"></span>Reset</button>
+  </nav>
+
+  <main id="view" tabindex="-1">
+    <header class="top">
+      <div>
+        <label class="pick"><span class="sr-only">Restaurant</span><select id="restaurantPick"></select></label>
+        <h1 id="viewTitle">Orders</h1>
+      </div>
+      <dl id="stats"></dl>
+    </header>
+    <section id="ordersView">
+      <div class="lanes-tabs" id="laneTabs" role="group" aria-label="Show orders that are"></div>
+      <div class="lanes" id="lanes"></div>
+      <details class="finished" id="finished"><summary></summary><div id="finishedList"></div></details>
+    </section>
+    <section id="bookingsView" hidden></section>
+    <section id="menuView" hidden></section>
+  </main>
+</div>
+
+<script src="data.js?v=9"></script>
+<script src="store.js?v=3"></script>
+<script src="cart.js?v=7"></script>
+<script src="restaurant.js?v=4"></script>
+<script src="../../assets/js/demo-bar.js?v=9" defer></script>
+<script src="../../assets/js/analytics.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="assets/images/favicon.png?v=3">
+<title>Platform — Nyam</title>
+<meta name="description" content="The platform side of Nyam: every restaurant, delivery and rider on one page. A demo project designed and built by Fynix Studios in Guyana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="work.css?v=8">
+<meta name="robots" content="noindex, follow">
+</head>
+<body class="work platform">
+<a class="skip-link" href="#view">Skip to content</a>
+<nav class="sides" aria-label="See the demo as"><span>See it as</span><a href="index.html">Customer</a><a href="restaurant.html">Restaurant</a><a href="platform.html" aria-current="page">Platform</a></nav>
+
+<main id="view" tabindex="-1">
+  <header class="top">
+    <h1>Today</h1>
+    <dl id="stats"></dl>
+  </header>
+  <div class="split">
+    <section aria-labelledby="liveTitle">
+      <h2 id="liveTitle">Out for delivery <span id="liveCount"></span></h2>
+      <div class="sheet" id="live"></div>
+    </section>
+    <section aria-labelledby="ridersTitle">
+      <h2 id="ridersTitle">Riders <span id="riderCount"></span></h2>
+      <ul class="sheet riders" id="riders"></ul>
+    </section>
+  </div>
+  <section aria-labelledby="restTitle">
+    <h2 id="restTitle">Restaurants <span id="restCount"></span></h2>
+    <div class="sheet"><table id="restaurants"></table></div>
+  </section>
+</main>
+
+<script src="data.js?v=9"></script>
+<script src="store.js?v=3"></script>
+<script src="cart.js?v=7"></script>
+<script src="platform.js?v=2"></script>
+<script src="../../assets/js/demo-bar.js?v=9" defer></script>
+<script src="../../assets/js/analytics.js?v=1" defer></script>
+</body>
+</html>

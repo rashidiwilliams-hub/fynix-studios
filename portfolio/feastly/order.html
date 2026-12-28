@@ -3,20 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="shortcut icon" href="assets/images/favicon.png">
-<title id="pageTitle">Order — Feastly</title>
-<meta name="description" content="Ordering page of Feastly, a food ordering site for Georgetown's kitchens. A demo project designed and built by Fynix Studios in Guyana.">
+<link rel="shortcut icon" href="assets/images/favicon.png?v=3">
+<title id="pageTitle">Order — Nyam</title>
+<meta name="description" content="Ordering page of Nyam, a food ordering site for Georgetown's kitchens. A demo project designed and built by Fynix Studios in Guyana.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=30">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=45">
 <meta name="robots" content="noindex, follow">
 </head>
 <body class="order">
 <a class="skip-link" href="#menu">Skip to menu</a>
 
+<nav class="sides" aria-label="See the demo as"><span>See it as</span><a href="index.html" aria-current="page">Customer</a><a href="restaurant.html" id="sideRestaurant">Restaurant</a><a href="platform.html">Platform</a></nav>
+
 <header class="site-header" id="siteHeader">
-  <a class="brand" href="index.html" aria-label="Feastly home"><span class="brand-mark"></span>Feastly</a>
+  <a class="brand" href="index.html" aria-label="Nyam home"><svg viewBox="0 2 308 102" aria-hidden="true"><g class="ink"><path d="M8 70V10M8 32a22 22 0 0 1 44 0V70M74 10V48a22 22 0 0 0 44 0M118 10V74a22 22 0 0 1-41 11"/><circle cx="170" cy="40" r="30"/><path d="M200 10V70M224 70V10M224 29a19 19 0 0 1 38 0V70M262 29a19 19 0 0 1 38 0V70"/></g><circle class="food" cx="170" cy="40" r="15"/></svg></a>
   <nav class="tabs" aria-label="This kitchen">
     <a href="#menu" class="on"><span data-i="plate"></span>Menu</a>
     <a href="#reviews"><span data-i="chat"></span>Reviews</a>
@@ -62,6 +64,7 @@
       <button type="button" id="addressChange">Change</button>
       <form id="addressForm" hidden><label class="sr-only" for="addressInput">Delivery address</label><input id="addressInput" type="text" autocomplete="street-address" placeholder="Your delivery address"><button type="submit" class="btn btn-ink">Save</button></form>
     </div>
+    <p class="sr-only" id="trackLive" role="status"></p>
     <div class="cart-list" id="cartList"></div>
     <dl class="sums" id="sums"></dl>
     <button type="button" class="btn btn-red place" id="placeOrder">Place order</button>
@@ -80,7 +83,7 @@
     <ul>
       <li>Tables are held for 15 minutes past your time.</li>
       <li>Parties of 8 or more need 24 hours notice.</li>
-      <li>Cancel or reschedule any time before you arrive.</li>
+      <li>Cancel any time before you arrive.</li>
     </ul>
     <div id="myBookings"></div>
   </div>
@@ -108,7 +111,7 @@
 </section>
 </main>
 
-<footer class="order-foot"><p>© 2026 Feastly. Concept build by Fynix Studios — a portfolio demo, not a live ordering service.</p></footer>
+<footer class="order-foot"><p>© 2026 Nyam. Concept build by Fynix Studios — a portfolio demo, not a live ordering service.</p></footer>
 <div class="veil" id="veil"></div>
 
 <div class="overlay" id="doneOverlay" hidden>
@@ -116,7 +119,7 @@
     <span class="tick" data-i="check"></span>
     <h3 id="doneTitle">Order placed!</h3>
     <p id="doneText"></p>
-    <div class="popup-actions"><a class="btn btn-line" href="index.html#restaurants">Browse kitchens</a><button type="button" class="btn btn-red" id="doneClose">Done</button></div>
+    <div class="popup-actions"><a class="btn btn-line" href="index.html#restaurants">Browse kitchens</a><button type="button" class="btn btn-red" id="doneClose">Track order</button></div>
   </div>
 </div>
 
@@ -128,10 +131,11 @@
   </div>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="cart.js?v=4"></script>
-<script src="order.js?v=7"></script>
-<script src="../../assets/js/demo-bar.js?v=6" defer></script>
+<script src="data.js?v=9"></script>
+<script src="store.js?v=3"></script>
+<script src="cart.js?v=7"></script>
+<script src="order.js?v=15"></script>
+<script src="../../assets/js/demo-bar.js?v=9" defer></script>
 <script src="../../assets/js/analytics.js?v=1" defer></script>
 </body>
 </html>

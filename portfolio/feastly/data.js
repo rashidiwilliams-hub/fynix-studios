@@ -1,4 +1,4 @@
-// Feastly — shared restaurant + menu data.
+// Nyam — shared restaurant + menu data.
 // Prices are in Guyana dollars. order.html is one template: it reads
 // ?restaurant=<slug> and shows the matching kitchen from RESTAURANTS below.
 
@@ -8,8 +8,6 @@ const RESTAURANTS = [
     name: 'Golden Spoon',
     cuisine: 'Guyanese & Caribbean',
     tagline: 'Home-style Caribbean comfort food',
-    rating: 4.8,
-    reviews: 612,
     deliveryTime: '35–45 min',
     priceLevel: '$$',
     address: '12 Camp Street, Georgetown',
@@ -17,12 +15,12 @@ const RESTAURANTS = [
     menu: [
       { id: 'pepperpot', name: 'Pepperpot with Bread', category: 'Mains', price: 2600, rating: 4.9, reviews: 184, image: 'assets/images/golden-spoon/pepperpot.jpg', desc: "Guyana's national dish — cassareep-braised beef stewed low and slow with warm spice, served with fresh bread." },
       { id: 'cookup-rice', name: 'Cook-up Rice', category: 'Mains', price: 2100, rating: 4.7, reviews: 201, image: 'assets/images/golden-spoon/cookup-rice.jpg', desc: 'Rice and pigeon peas simmered in coconut milk with tender beef, served with fried plantain.' },
-      { id: 'curry-chicken-roti', name: 'Curry Chicken & Roti', category: 'Mains', price: 2400, rating: 4.8, reviews: 233, image: 'assets/images/golden-spoon/curry-chicken-roti.jpg', desc: 'Bone-in chicken curry with warm spice, scooped up with soft, flaky roti.' },
+      { id: 'curry-chicken-roti', name: 'Chicken Curry & Roti', category: 'Mains', price: 2400, rating: 4.8, reviews: 233, image: 'assets/images/cut/curry.webp', desc: 'Bone-in chicken and potato in a warm curry sauce, with soft, flaky roti on the side.' },
       { id: 'bake-saltfish', name: 'Bake and Saltfish', category: 'Breakfast', price: 1900, rating: 4.6, reviews: 129, image: 'assets/images/golden-spoon/bake-saltfish.jpg', desc: 'Crispy fried bake alongside sautéed saltfish with peppers and onions — a Guyanese breakfast classic.' },
       { id: 'metemgee', name: 'Metemgee', category: 'Mains', price: 2200, rating: 4.6, reviews: 97, image: 'assets/images/golden-spoon/metemgee.jpg', desc: 'Ground provisions and dumplings simmered in a light coconut broth.' },
       { id: 'garlic-pork', name: 'Garlic Pork', category: 'Mains', price: 2700, rating: 4.7, reviews: 142, image: 'assets/images/golden-spoon/garlic-pork.jpg', desc: 'Marinated pork slow-cooked in vinegar and garlic until deeply savory and tender.' },
       { id: 'black-cake', name: 'Black Cake', category: 'Dessert', price: 1400, rating: 4.9, reviews: 88, image: 'assets/images/golden-spoon/black-cake.jpg', desc: 'Rich rum-soaked fruit cake, a Caribbean celebration favorite.' },
-      { id: 'mauby-punch', name: 'Mauby Punch', category: 'Drinks', price: 700, rating: 4.4, reviews: 65, image: 'assets/images/golden-spoon/mauby-punch.jpg', desc: 'A chilled tropical fruit punch with a refreshing bittersweet edge.' },
+      { id: 'mauby-punch', name: 'Sorrel Drink', category: 'Drinks', price: 700, rating: 4.4, reviews: 65, image: 'assets/images/golden-spoon/mauby-punch.jpg', desc: 'Chilled sorrel steeped with ginger, clove and orange peel.' },
       { id: 'channa-aloo', name: 'Channa and Aloo', category: 'Mains', price: 2000, rating: 4.6, reviews: 88, image: 'assets/images/golden-spoon/channa-aloo.jpg', desc: 'Curried chickpeas and potatoes simmered in warm spice, served with roti.' },
       { id: 'coconut-bake', name: 'Coconut Bake', category: 'Breakfast', price: 900, rating: 4.7, reviews: 61, image: 'assets/images/golden-spoon/coconut-bake.jpg', desc: 'A soft, slightly sweet fried bread made with coconut, a Guyanese breakfast staple.' }
     ]
@@ -32,8 +30,6 @@ const RESTAURANTS = [
     name: 'Jade Wok',
     cuisine: 'Chinese',
     tagline: 'Wok-fired classics, fast',
-    rating: 4.6,
-    reviews: 498,
     deliveryTime: '25–35 min',
     priceLevel: '$$',
     address: '48 Regent Street, Georgetown',
@@ -56,8 +52,6 @@ const RESTAURANTS = [
     name: 'Saffron House',
     cuisine: 'Indian',
     tagline: 'Spice-forward home cooking',
-    rating: 4.7,
-    reviews: 545,
     deliveryTime: '30–40 min',
     priceLevel: '$$',
     address: '22 Church Street, Georgetown',
@@ -80,8 +74,6 @@ const RESTAURANTS = [
     name: 'Bella Vita',
     cuisine: 'Italian',
     tagline: 'Rustic Italian, made fresh',
-    rating: 4.8,
-    reviews: 590,
     deliveryTime: '30–40 min',
     priceLevel: '$$$',
     address: '5 Main Street, Georgetown',
@@ -104,8 +96,6 @@ const RESTAURANTS = [
     name: 'Smoke & Char',
     cuisine: 'BBQ & Grill',
     tagline: 'Low, slow, and smoky',
-    rating: 4.7,
-    reviews: 421,
     deliveryTime: '35–50 min',
     priceLevel: '$$$',
     address: '77 Sheriff Street, Georgetown',
@@ -128,8 +118,6 @@ const RESTAURANTS = [
     name: 'Green Bowl',
     cuisine: 'Vegan & Healthy',
     tagline: 'Clean eating, big flavor',
-    rating: 4.6,
-    reviews: 358,
     deliveryTime: '20–30 min',
     priceLevel: '$$',
     address: '9 Duke Street, Georgetown',
@@ -152,8 +140,6 @@ const RESTAURANTS = [
     name: 'Sweet Crumb Bakery',
     cuisine: 'Bakery & Desserts',
     tagline: 'Baked fresh, every morning',
-    rating: 4.9,
-    reviews: 467,
     deliveryTime: '20–30 min',
     priceLevel: '$$',
     address: '3 Water Street, Georgetown',
@@ -176,8 +162,6 @@ const RESTAURANTS = [
     name: 'Patty Stack',
     cuisine: 'Guyanese & Caribbean',
     tagline: 'Caribbean grill, stacked high',
-    rating: 4.5,
-    reviews: 512,
     deliveryTime: '20–30 min',
     priceLevel: '$$',
     address: '61 Robb Street, Georgetown',
@@ -200,8 +184,6 @@ const RESTAURANTS = [
     name: 'Casa Salsa',
     cuisine: 'Mexican',
     tagline: 'Bold flavors, fresh off the grill',
-    rating: 4.6,
-    reviews: 389,
     deliveryTime: '25–35 min',
     priceLevel: '$$',
     address: '31 Cummings Street, Georgetown',
@@ -224,8 +206,6 @@ const RESTAURANTS = [
     name: 'Tide & Net',
     cuisine: 'Seafood',
     tagline: 'Fresh off the boat, straight to your plate',
-    rating: 4.7,
-    reviews: 356,
     deliveryTime: '30–45 min',
     priceLevel: '$$$',
     address: '58 Croal Street, Georgetown',
@@ -244,6 +224,12 @@ const RESTAURANTS = [
     ]
   }
 ];
+
+// A kitchen's score and review count always add up from its dishes
+RESTAURANTS.forEach(r => {
+  r.reviews = r.menu.reduce((n, d) => n + d.reviews, 0);
+  r.rating = r.menu.reduce((n, d) => n + d.rating * d.reviews, 0) / r.reviews;
+});
 
 function getRestaurant(slug) {
   return RESTAURANTS.find(r => r.slug === slug);
