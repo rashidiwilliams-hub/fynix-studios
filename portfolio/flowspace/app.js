@@ -1,332 +1,245 @@
-// ==========================================================================
-// Flowspace — shared app shell behavior (theme, mobile nav, toast, avatars)
-// Loaded on every page, after data.js.
-// ==========================================================================
+// The frame around every page: header, search, pop-ups, messages and shared pieces.
 
-const THEME_KEY = 'flowspace_theme';
-const PROFILE_KEY = 'flowspace_profile';
-const CUSTOM_TASKS_KEY = 'flowspace_custom_tasks';
-const CUSTOM_DOCS_KEY = 'flowspace_custom_docs';
-const NOTIFICATIONS_KEY = 'flowspace_notifications';
-
-// ---------- Profile (shared across sidebar, topbar, greeting, settings.html) ----------
-function getProfile() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(PROFILE_KEY));
-    if (stored && stored.name) return stored;
-  } catch (e) { /* ignore malformed storage */ }
-  return { name: CURRENT_USER.name, role: CURRENT_USER.role, email: CURRENT_USER.email, bio: '', avatar: CURRENT_USER.avatar };
-}
-
-function saveProfile(profile) {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-}
-
-function initialsFromName(name) {
-  return (name || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('') || '?';
-}
-
-// Fills in every element carrying a .js-profile-* class, on every page, so a
-// change saved on settings.html is reflected everywhere without a full reload.
-function applyProfileToShell() {
-  const profile = getProfile();
-  const initials = initialsFromName(profile.name);
-  const firstName = (profile.name || '').split(' ')[0] || profile.name;
-  document.querySelectorAll('.js-profile-name').forEach((el) => { el.textContent = profile.name; });
-  document.querySelectorAll('.js-profile-firstname').forEach((el) => { el.textContent = firstName; });
-  document.querySelectorAll('.js-profile-role').forEach((el) => { el.textContent = profile.role; });
-  document.querySelectorAll('.js-profile-email').forEach((el) => { el.textContent = profile.email; });
-  document.querySelectorAll('.js-profile-initials').forEach((el) => {
-    if (profile.avatar) {
-      el.innerHTML = `<img src="${profile.avatar}" alt="${profile.name}">`;
-    } else {
-      el.textContent = initials;
-    }
-  });
-}
-
-// ---------- Tasks (shared: dashboard tabs + teams.html member task lookups) ----------
-function loadCustomTasks() {
-  try { return JSON.parse(localStorage.getItem(CUSTOM_TASKS_KEY) || '[]'); }
-  catch (e) { return []; }
-}
-function saveCustomTasks(list) {
-  localStorage.setItem(CUSTOM_TASKS_KEY, JSON.stringify(list));
-}
-// Each project gets its own colour so tasks, tags and chips are easy to tell apart.
-const PROJECT_COLORS = ['#e8573a', '#5b5fcf', '#e9a920', '#8b4f9b', '#d6567f', '#14a98f'];
-function pcStyle(projectName) {
-  const i = Math.max(0, allProjectNames().indexOf(projectName));
-  return '--pc:' + PROJECT_COLORS[i % PROJECT_COLORS.length];
-}
-
-function allTasks() {
-  return TASKS.concat(loadCustomTasks());
-}
-
-// ---------- Documents (shared: dashboard upload widget + documents.html) ----------
-function loadCustomDocs() {
-  try { return JSON.parse(localStorage.getItem(CUSTOM_DOCS_KEY) || '[]'); }
-  catch (e) { return []; }
-}
-function saveCustomDocs(list) {
-  localStorage.setItem(CUSTOM_DOCS_KEY, JSON.stringify(list));
-}
-function allDocuments() {
-  return DOCUMENTS.concat(loadCustomDocs());
-}
-function pushCustomDoc(doc) {
-  const custom = loadCustomDocs();
-  custom.push(doc);
-  saveCustomDocs(custom);
-}
-function guessDocType(name) {
-  const n = name.toLowerCase();
-  if (n.includes('invoice')) return 'invoice';
-  if (n.includes('receipt')) return 'receipt';
-  if (n.includes('contract') || n.includes('bill') || n.includes('agreement')) return 'bill';
-  if (/\.(fig|sketch|psd|ai|png|jpg|jpeg)$/.test(n)) return 'design';
-  return 'report';
-}
-function humanFileSize(bytes) {
-  if (!bytes) return `${(Math.random() * 4 + 0.2).toFixed(1)} MB`;
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let i = 0; let val = bytes;
-  while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
-  return `${val.toFixed(val < 10 && i > 0 ? 1 : 0)} ${units[i]}`;
-}
-function addFakeUpload(fileList) {
-  const names = [];
-  Array.from(fileList).slice(0, 5).forEach((file) => {
-    names.push(file.name);
-    pushCustomDoc({
-      id: 'custom-doc-' + Date.now() + Math.random().toString(16).slice(2),
-      name: file.name,
-      type: guessDocType(file.name),
-      project: 'Studio Ops',
-      uploadedBy: getProfile().name,
-      date: new Date().toISOString().slice(0, 10),
-      size: humanFileSize(file.size)
-    });
-  });
-  showToast(names.length > 1 ? `${names.length} files added to Documents` : `“${names[0]}” added to Documents`);
-}
-
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  document.querySelectorAll('.theme-opt').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.theme === theme);
-  });
-  const toggle = document.getElementById('quickThemeToggle');
-  if (toggle) toggle.checked = theme === 'dark';
-}
-
-function getStoredTheme() {
-  return localStorage.getItem(THEME_KEY) || 'light';
-}
-
-function setTheme(theme) {
-  localStorage.setItem(THEME_KEY, theme);
-  applyTheme(theme);
-}
-
-function initTheme() {
-  applyTheme(getStoredTheme());
-  document.querySelectorAll('.theme-opt').forEach((btn) => {
-    btn.addEventListener('click', () => setTheme(btn.dataset.theme));
-  });
-  const quickToggle = document.getElementById('quickThemeToggle');
-  if (quickToggle) {
-    quickToggle.addEventListener('change', () => setTheme(quickToggle.checked ? 'dark' : 'light'));
-  }
-}
-
-// Apply theme immediately (before DOMContentLoaded) to avoid a flash of the wrong theme
-applyThemeEarly();
-function applyThemeEarly() {
-  document.documentElement.setAttribute('data-theme', getStoredTheme());
-}
-
-// ---------- Mobile sidebar ----------
-function initMobileSidebar() {
-  const sidebar = document.getElementById('sidebar');
-  const toggle = document.getElementById('sidebarToggle');
-  const backdrop = document.getElementById('sidebarBackdrop');
-  if (!sidebar || !toggle || !backdrop) return;
-  const open = () => { sidebar.classList.add('is-open'); backdrop.classList.add('is-open'); toggle.classList.add('is-hidden'); };
-  const close = () => { sidebar.classList.remove('is-open'); backdrop.classList.remove('is-open'); toggle.classList.remove('is-hidden'); };
-  toggle.addEventListener('click', open);
-  backdrop.addEventListener('click', close);
-  sidebar.querySelectorAll('.nav-item').forEach((a) => a.addEventListener('click', close));
-}
-
-// ---------- Toast ----------
-function showToast(message) {
-  let toast = document.getElementById('demoToast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'demoToast';
-    document.body.appendChild(toast);
-  }
-  toast.textContent = message;
-  toast.style.opacity = '1';
-  toast.style.transform = 'translateX(-50%) translateY(0)';
-  clearTimeout(toast._hideTimer);
-  toast._hideTimer = setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateX(-50%) translateY(10px)';
-  }, 2400);
-}
-
-// ---------- Avatar helpers ----------
-function avatarHTML(memberId, size) {
-  const m = teamMemberById(memberId);
-  if (!m) return `<span class="avatar" style="width:${size || 30}px;height:${size || 30}px;">?</span>`;
-  return `<span class="avatar" title="${m.name}" style="${size ? `width:${size}px;height:${size}px;` : ''}"><img src="${m.avatar}" alt="${m.name}" loading="lazy"></span>`;
-}
-
-function avatarStackHTML(memberIds, size) {
-  return `<div class="avatar-stack">${memberIds.map((id) => avatarHTML(id, size)).join('')}</div>`;
-}
-
-// ---------- Icons (inline SVG, stroke-based, 1.8 weight) ----------
-const ICONS = {
-  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
-  mail: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
-  search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
-  dots: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
-  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
-  pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-  stop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
-  plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-  upload: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
-  file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
-  invoice: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
-  receipt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2.5-1.5L13 21l-2.5-1.5L8 21l-2-1.5Z"/><path d="M9 8h6M9 12h6"/></svg>',
-  bill: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
-  design: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
-  report: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>',
-  more: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+const ICON = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  search: ICON('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.500-4.500"/>'),
+  close: ICON('<path d="M18 6 6 18M6 6l12 12"/>'),
+  check: ICON('<path d="M20 6 9 17l-5-5"/>', 16),
+  clock: ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 18),
+  edit: ICON('<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>', 18),
+  plus: ICON('<path d="M12 5v14M5 12h14"/>'),
+  arrow: ICON('<path d="M5 12h14M13 6l6 6-6 6"/>', 18),
+  home: ICON('<rect x="4" y="4" width="7" height="9" rx="1.500"/><rect x="13" y="4" width="7" height="5" rx="1.500"/><rect x="13" y="11" width="7" height="9" rx="1.500"/><rect x="4" y="15" width="7" height="5" rx="1.500"/>'),
+  jobs: ICON('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'),
+  team: ICON('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.500a6.500 6.500 0 0 1 3 5.500"/>'),
+  money: ICON('<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/><path d="M6.500 12.500h.01M17.500 12.500h.01"/>'),
+  gear: ICON('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+  down: ICON('<path d="m3 7 6 6 4-4 8 8M21 11v6h-6"/>', 18),
+  chat: ICON('<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>', 18),
+  bill: ICON('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6"/>', 18),
+  next: ICON('<path d="m9 6 6 6-6 6"/>', 16),
+  back: ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>', 18),
+  file: ICON('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>')
 };
+const PAGE = document.body.dataset.page;
+const app = document.getElementById('app');
+const firstName = (id) => person(id).name.split(' ')[0];
+const face = (id, size = 32) => `<img class="face" src="assets/images/team/${person(id).photo}.jpg" width="${size}" height="${size}" alt="" loading="lazy">`;
+const jobLink = (j) => `job.html?id=${encodeURIComponent(j.id)}`;
+const peopleOptions = (pick) => crew().map((p) => `<option value="${p.id}"${p.id === pick ? ' selected' : ''}>${p.name}, ${p.role}</option>`).join('');
+const isoOf = (off) => { const d = dateOf(off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const offsetOf = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - dateOf(0)) / 864e5); };
 
-// ---------- Shared KPI/stat card markup (dashboard stats + analytics KPIs) ----------
-function kpiCardHTML({ icon, iconColor, label, value, deltaLabel, deltaDir, sub }) {
-  const footHTML = deltaLabel
-    ? `<span class="kpi-delta ${deltaDir}">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${deltaDir === 'up' ? '<path d="M12 19V5M5 12l7-7 7 7"/>' : '<path d="M12 5v14M5 12l7 7 7-7"/>'}</svg>
-        ${deltaLabel}
-      </span>`
-    : (sub ? `<span class="kpi-sub">${sub}</span>` : '');
-  return `
-    <div class="card kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-icon" style="color:${iconColor};">${icon}</span>
-        <span class="kpi-label">${label}</span>
-      </div>
-      <span class="kpi-value">${value}</span>
-      ${footHTML}
-    </div>`;
+// The bar that explains a job: money spent, work still to do, and what is left as profit
+function moneyBar(j, scale, key) {
+  const m = money(j), spent = m.work + m.other, inSpent = Math.min(spent, m.price), inLeft = Math.min(m.left, m.price - inSpent);
+  const w = (n) => (n / scale * 100).toFixed(2) + '%';
+  const seg = (cls, n) => n > 0 ? `<i class="${cls}" data-w="${key}-${cls}" style="width:${w(n)}"></i>` : '';
+  return `<span class="mbar" role="img" aria-label="${usd(spent)} spent, ${usd(m.left)} still to do, ${m.profit < 0 ? usd(-m.profit) + ' over the price' : usd(m.profit) + ' profit'}">${seg('spent', inSpent)}${seg('left', inLeft)}${m.profit >= 0 ? seg('gain', m.profit) : seg('over', -m.profit)}</span>`;
+}
+const barKey = (loss) => `<ul class="key"><li><i class="spent"></i>Spent or ordered</li><li><i class="left"></i>Work still to do</li><li><i class="gain"></i>Profit</li>${loss ? '<li><i class="over"></i>Over the price</li>' : ''}</ul>`;
+
+// ---- Header ----
+function header() {
+  const tabs = [['index.html', 'Overview', 'overview', I.home], ['jobs.html', 'Jobs', 'jobs', I.jobs], ['teams.html', 'Team', 'team', I.team], ['analytics.html', 'Money', 'money', I.money]];
+  const on = PAGE === 'job' ? 'jobs' : PAGE;
+  document.getElementById('rail').innerHTML = `<div class="rail-in">${tabs.map(([h, n, k, i]) => `<a href="${h}"${k === on ? ' aria-current="page"' : ''}>${i}<span>${n}</span></a>`).join('')}<button type="button" data-act="settings">${I.gear}<span>Settings</span></button></div>`;
+  document.getElementById('top').innerHTML = `
+    <a class="brand" href="index.html" aria-label="Flowspace, overview"><img src="assets/images/logo-mark.png?v=1" width="50" height="30" alt=""><b>Flowspace</b></a>
+    <div class="top-end"><button class="search-btn" type="button" data-act="search" aria-label="Search">${I.search}<span>Search jobs, people, tasks</span></button>
+    <button class="me" type="button" data-act="settings" aria-label="Settings for ${esc(db.company)}">${face('victoria', 40)}<span><b>${esc(db.company)}</b><small>Victoria Bryant</small></span></button></div>`;
 }
 
-// ---------- Header popovers (topbar messages + notifications) ----------
-function notificationItemHTML(n) {
-  return `
-    <div class="popover-item ${n.read ? '' : 'is-unread'}" data-demo-toast="Opened notification — demo only">
-      <span class="popover-dot" aria-hidden="true"></span>
-      <div>
-        <div class="popover-item-text">${n.title}</div>
-        <div class="popover-item-time">${n.time}</div>
-      </div>
-    </div>`;
+// ---- Pop-ups ----
+function dialog(id, title, body, onSubmit) {
+  document.getElementById(id)?.remove();
+  const opener = document.activeElement, key = opener?.dataset?.k;
+  const d = document.createElement('dialog');
+  d.id = id; d.className = 'dlg'; d.setAttribute('aria-labelledby', id + '-t');
+  d.innerHTML = `<form method="dialog" novalidate><div class="dlg-head"><h2 id="${id}-t">${title}</h2><button type="button" class="icon" data-close aria-label="Close">${I.close}</button></div>${body}</form>`;
+  document.body.appendChild(d);
+  d.addEventListener('close', () => { d.remove(); const back = document.contains(opener) ? opener : key && document.querySelector(`[data-k="${key}"]`); if (document.querySelector('dialog[open]')) return; back?.focus(); if (document.activeElement === document.body) (document.querySelector('[data-k="add"]') || app).focus({ preventScroll: true }); });
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = [...d.querySelectorAll('input,select,textarea')].filter((f) => { const no = !f.checkValidity() || (f.required && !f.value.trim()); mark(f, no); return no; });
+    if (bad.length) return bad[0].focus();
+    const go = onSubmit ? onSubmit(Object.fromEntries(new FormData(e.target)), e.submitter) : true;
+    if (go !== false) d.close();
+  });
+  d.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) mark(e.target, false); });
+  d.showModal();
+  (d.querySelector('input:not([type=hidden]),select,textarea') || d.querySelector('.btn:not(.quiet)') || d.querySelector('[data-close]')).focus();
+  return d;
+}
+function mark(f, bad) {
+  f.parentNode.querySelector('.err')?.remove();
+  if (!bad) { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return; }
+  const p = document.createElement('p'); p.className = 'err'; p.id = f.name + '-err'; p.textContent = f.dataset.err || 'Please fill this in.';
+  f.after(p); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', p.id);
+}
+const field = (label, html, cls = '') => `<label class="field ${cls}"><span>${label}</span>${html}</label>`;
+const foot = (yes, extra = '') => `<div class="dlg-foot">${extra}<button type="button" class="btn quiet" data-close>Cancel</button><button class="btn">${yes}</button></div>`;
+
+let toastTimer;
+function toast(text) {
+  let t = document.getElementById('demoToast');
+  if (!t) { t = document.createElement('div'); t.id = 'demoToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4200);
 }
 
-function messageItemHTML(m) {
-  const member = teamMemberById(m.member);
-  const name = member ? member.name : 'Unknown';
-  return `
-    <div class="popover-item ${m.unread ? 'is-unread' : ''}" data-demo-toast="Opening conversation with ${name} — demo only">
-      <span class="popover-avatar">${member ? `<img src="${member.avatar}" alt="${name}">` : '?'}</span>
-      <div>
-        <div class="popover-item-text"><strong>${name}</strong> — ${m.preview}</div>
-        <div class="popover-item-time">${m.time}</div>
-      </div>
-    </div>`;
-}
-
-function initHeaderMenus() {
-  const menus = document.querySelectorAll('.header-menu');
-  if (!menus.length) return;
-
-  const closeAll = () => {
-    document.querySelectorAll('.header-popover.is-open').forEach((p) => p.classList.remove('is-open'));
-    document.querySelectorAll('.header-menu .icon-btn[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+// ---- Forms used on more than one page ----
+function taskDialog(jobId) {
+  if (location.hash === '#try') history.replaceState(null, '', location.pathname + location.search); // so a reload doesn't open this again
+  const jobs = liveJobs().filter((j) => stageIndex(j.stage) < 2);
+  const pick = jobId || 'office';
+  dialog('addTaskModal', 'Add a task', `
+    ${field('Task', '<input name="title" id="taskTitle" maxlength="80" placeholder="Order the light switches" required data-err="Give the task a name.">')}
+    ${jobId ? `<input type="hidden" name="job" value="${esc(jobId)}">` : field('Job', `<select name="job">${jobs.map((j) => `<option value="${j.id}"${j.id === pick ? ' selected' : ''}>${esc(j.name)}, ${esc(j.client)}</option>`).join('')}</select>`)}
+    <div class="two">${field('Who', `<select name="who">${peopleOptions()}</select>`)}${field('Planned hours', '<input name="plan" type="number" inputmode="decimal" min="0.5" max="400" step="0.5" value="6" required data-err="Use a number from 0.5 to 400.">')}</div>
+    ${field('Due', `<input name="due" type="date" value="${isoOf(0)}" required data-err="Pick a day.">`)}
+    <p class="effect" id="effect"></p>${foot('Add task')}`, (v) => {
+    const due = offsetOf(v.due), title = v.title.trim();
+    addTask(v.job, { title, who: v.who, plan: Number(v.plan), due });
+    const m = money(jobById(v.job));
+    refresh();
+    toast(`“${title}” added to ${due === 0 ? 'Today' : dateText(due)}. ${jobById(v.job).name}: ${m.profit < 0 ? usd(-m.profit) + ' loss' : usd(m.profit) + ' profit'}`);
+  });
+  const d = document.getElementById('addTaskModal'), f = d.querySelector('form');
+  const show = () => {
+    const j = jobById(f.job.value), m = money(j), cost = (Number(f.plan.value) || 0) * rate(f.who.value), after = m.profit - cost;
+    d.querySelector('#effect').innerHTML = `This costs ${usd(cost)}. ${esc(j.name)} goes from <b>${usd(m.profit)}</b> to <b class="${after < 0 ? 'bad' : 'ok'}">${usd(after)}</b> profit.`;
   };
+  f.addEventListener('input', show); show();
+}
 
-  menus.forEach((menu) => {
-    const btn = menu.querySelector('.icon-btn');
-    const panel = menu.querySelector('.header-popover');
-    if (!btn || !panel) return;
+function hoursDialog(j, t) {
+  dialog('hoursModal', 'Log hours', `<p class="lead">${esc(t.title)}<br><span>${hrs(taskHours(t))} worked of ${hrs(t.plan)} planned</span></p>
+    <div class="two">${field('Hours', '<input name="h" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" value="2" required data-err="Use a number from 0.25 to 24.">')}
+    ${field('Day', '<select name="day"><option value="0">Today</option><option value="-1">Yesterday</option></select>')}</div>
+    ${field('Who', `<select name="who">${peopleOptions(t.who)}</select>`)}${foot('Log hours')}`, (v) => {
+    t.hours.push({ h: Number(v.h), day: Number(v.day), who: v.who }); note(j, `${person(v.who).name} logged ${hrs(Number(v.h))} on ${t.title}`); save(); refresh();
+    const m = money(j), over = taskHours(t) - t.plan;
+    toast(over > 0 ? `${hrs(over)} over plan. ${j.name} profit is now ${usd(m.profit)}` : `Hours logged. ${j.name} profit is ${usd(m.profit)}`);
+  });
+}
+function editDialog(j, t) {
+  dialog('editModal', 'Edit task', `
+    ${field('Task', `<input name="title" maxlength="80" value="${esc(t.title)}" required data-err="Give the task a name.">`)}
+    <div class="two">${field('Who', `<select name="who">${peopleOptions(t.who)}</select>`)}${field('Planned hours', `<input name="plan" type="number" inputmode="decimal" min="0.5" max="400" step="0.5" value="${t.plan}" required data-err="Use a number from 0.5 to 400.">`)}</div>
+    ${field('Due', `<input name="due" type="date" value="${isoOf(t.due)}" required data-err="Pick a day.">`)}
+    ${foot('Save', '<button class="btn danger" name="remove" value="1" formnovalidate>Delete task</button>')}`, (v, by) => {
+    if (by?.name === 'remove') { j.tasks = j.tasks.filter((x) => x !== t); note(j, `Task deleted: ${t.title}`); toast(`“${t.title}” deleted`); }
+    else { Object.assign(t, { title: v.title.trim(), who: v.who, plan: Number(v.plan), due: offsetOf(v.due) }); toast('Task saved'); }
+    save(); refresh();
+  });
+}
+function jobDialog(r) {
+  const price = r ? r.budget : 12000, isReq = !!r?.id;
+  const d = dialog('jobModal', isReq ? 'Turn this into a job' : 'New job', `
+    ${isReq ? `<blockquote>${esc(r.message)}<cite>${esc(r.client)}</cite></blockquote>` : field('Client', '<input name="client" maxlength="60" placeholder="Who is it for?" required data-err="Add the client\'s name.">')}
+    ${field('Job name', `<input name="name" maxlength="60" value="${esc(r?.name || '')}" ${isReq ? '' : 'placeholder="Meeting Room Refit"'} required data-err="Give the job a name.">`)}
+    <div class="two">${field('Price', `<input name="price" type="number" inputmode="numeric" min="100" max="9999999" step="1" value="${price}" required data-err="Use a price of $100 or more.">`)}${field('Finish by', `<input name="due" type="date" min="${isoOf(0)}" value="${isoOf(28)}" required data-err="Pick today or later.">`)}</div>
+    ${field('Who leads it', `<select name="lead">${peopleOptions('camila')}</select>`)}<p class="effect" id="jobEffect"></p>${foot('Make the job')}`, (v) => {
+    const j = acceptRequest(r || { client: v.client.trim(), message: '', tasks: [], costs: [] }, { name: v.name.trim(), price: Number(v.price), due: offsetOf(v.due), lead: v.lead });
+    location.href = jobLink(j) + '&new=1';
+  });
+  if (isReq) {
+    const cost = sum(r.costs, (c) => c[1]) + sum(r.tasks, (t) => t[2] * rate(t[1])), f = d.querySelector('form');
+    const show = () => { const p = Number(f.price.value) || 0, g = p - cost, pct = p ? Math.round(g / p * 100) : 0; d.querySelector('#jobEffect').innerHTML = `Planned work and materials cost ${usd(cost)}. At this price you make <b class="${pct < db.target ? 'bad' : 'ok'}">${usd(g)} (${pct}%)</b>.`; };
+    f.addEventListener('input', show); show();
+  } else d.querySelector('#jobEffect').remove();
+}
 
-    if (panel.id === 'notifsPanel') {
-      panel.innerHTML = `<div class="popover-head">Notifications</div>${NOTIFICATIONS.map(notificationItemHTML).join('')}`;
-    } else if (panel.id === 'messagesPanel') {
-      panel.innerHTML = `<div class="popover-head">Messages</div>${MESSAGES.map(messageItemHTML).join('')}`;
-    }
+function settingsDialog() {
+  dialog('settingsModal', 'Settings', `
+    ${field('Company name', `<input name="company" maxlength="40" value="${esc(db.company)}" required data-err="Add a company name.">`)}
+    <p class="hint">Try your own. It shows in the header, on quotes and on invoices.</p>
+    ${field('Profit target, %', `<input name="target" type="number" inputmode="numeric" min="1" max="90" value="${db.target}" required data-err="Use a number from 1 to 90.">`)}
+    <p class="hint">Jobs that drop below this are flagged on the overview.</p>
+    ${foot('Save', '<button class="btn danger" name="reset" value="1" formnovalidate>Reset sample data</button>')}`, (v, by) => {
+    if (by?.name === 'reset') { resetDemo(); toast('Sample data is back to the start'); }
+    else { db.company = v.company.trim(); db.target = Number(v.target); save(); toast('Settings saved'); }
+    header(); refresh();
+  });
+}
 
-    panel.querySelectorAll('[data-demo-toast]').forEach((item) => {
-      item.addEventListener('click', () => showToast(item.dataset.demoToast));
-    });
+function searchDialog() {
+  const d = dialog('searchModal', 'Search', `${field('Jobs, clients, tasks and people', '<input name="q" type="search" autocomplete="off">')}<div class="results" aria-live="polite"></div>`, () => { d.querySelector('.results a')?.click(); return false; });
+  const box = d.querySelector('.results'), q = d.querySelector('input');
+  const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const show = () => {
+    const s = plain(q.value.trim()), has = (...a) => plain(a.join(' ')).includes(s);
+    const jobs = db.jobs.filter((j) => s ? has(j.name, j.client) : isLive(j)).map((j) => [jobLink(j), j.name, `${j.client}, ${stageName(j.stage).toLowerCase()}`]);
+    const tasks = s ? allTasks().filter(({ t }) => has(t.title)).map(({ job, t }) => [jobLink(job), t.title, `Task in ${job.name}`]) : [];
+    const people = s ? crew().filter((p) => has(p.name, p.role)).map((p) => [`teams.html?who=${p.id}`, p.name, p.role]) : [];
+    const all = [...jobs, ...people, ...tasks].slice(0, 7);
+    box.innerHTML = all.length ? all.map(([h, a, b]) => `<a href="${h}"><b>${esc(a)}</b><span>${esc(b)}</span></a>`).join('') : `<p class="empty">Nothing matches “${esc(q.value)}”. Try a client or a person's name.</p>`;
+  };
+  q.addEventListener('input', show); show(); q.focus();
+}
 
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = !panel.classList.contains('is-open');
-      closeAll();
-      if (willOpen) {
-        panel.classList.add('is-open');
-        btn.setAttribute('aria-expanded', 'true');
-        btn.querySelector('.dot')?.remove();
-      }
+// ---- Drawing, with movement only where a number changed ----
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, widths = {}, numbers = {};
+function refresh() {
+  const key = document.activeElement?.dataset?.k;
+  app.innerHTML = PAGES[PAGE]();
+  const animate = !still && !document.hidden;
+  app.querySelectorAll('[data-w]').forEach((el) => {
+    const to = el.style.width, from = widths[el.dataset.w] ?? '0%'; widths[el.dataset.w] = to;
+    if (animate && from !== to) el.animate([{ width: from }, { width: to }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+  app.querySelectorAll('[data-n]').forEach((el) => {
+    const to = Number(el.dataset.v), from = numbers[el.dataset.n] ?? (animate ? 0 : undefined); numbers[el.dataset.n] = to;
+    if (!animate || from === undefined || from === to) return;
+    const t0 = performance.now();
+    (function step(now) { const p = Math.min(1, Math.max(0, (now - t0) / 700)); el.textContent = usd(from + (to - from) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); })(t0);
+  });
+  if (key) document.querySelector(`[data-k="${key}"]`)?.focus();
+}
+
+// ---- Arrival: cards rise in turn and the job on show builds itself. Runs once per page, never on an update ----
+const EASE = 'cubic-bezier(.2,.8,.2,1)', moves = () => !still && !document.hidden;
+function arrive() {
+  if (!moves()) return;
+  const parts = app.querySelectorAll('.page-head,.switch,.stage,.panel,.mate'); let turn = 0, timer;
+  const seen = new IntersectionObserver((list) => {
+    clearTimeout(timer); timer = setTimeout(() => { turn = 0; }, 120);
+    list.filter((x) => x.isIntersecting).forEach(({ target }) => {
+      seen.unobserve(target);
+      target.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: turn++ * 55, easing: EASE, fill: 'backwards' });
     });
   });
-
-  document.addEventListener('click', closeAll);
+  parts.forEach((el) => seen.observe(el));
+  buildUp(app.querySelector('.stage'));
 }
-
-function docTypeMeta(type) {
-  const map = {
-    invoice: { icon: ICONS.invoice, color: 'var(--accent-2)', bg: 'var(--accent-soft)', label: 'Invoice' },
-    receipt: { icon: ICONS.receipt, color: 'var(--info)', bg: 'var(--info-soft)', label: 'Receipt' },
-    bill: { icon: ICONS.bill, color: 'var(--danger)', bg: 'var(--danger-soft)', label: 'Bill' },
-    design: { icon: ICONS.design, color: 'var(--success)', bg: 'var(--success-soft)', label: 'Design' },
-    report: { icon: ICONS.report, color: 'var(--ink-dim)', bg: 'var(--surface-2)', label: 'Report' }
-  };
-  return map[type] || map.report;
+// The model goes up piece by piece, ground first, in the order it is drawn
+function buildUp(stage, swap) {
+  if (!stage || !moves()) return;
+  const bits = [...stage.querySelectorAll(':scope>.art>:is(path,g,circle)')], step = Math.min(14, 800 / bits.length);
+  bits.forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(-26px)' }, {}], { duration: 420, delay: (swap ? 0 : 240) + i * step, easing: EASE, fill: 'backwards' }));
+  if (swap) stage.querySelectorAll('h2,.stage-top,.stage-sub,.facts div').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateX(-18px)' }, {}], { duration: 380, delay: i * 35, easing: EASE, fill: 'backwards' }));
 }
-
-function formatDate(iso) {
-  const d = new Date(iso + 'T00:00:00');
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-// ---------- Boot ----------
-document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
-  initMobileSidebar();
-  applyProfileToShell();
-  initHeaderMenus();
-
-  // Generic "demo only" wiring for icon buttons that have no real backend
-  document.querySelectorAll('[data-demo-toast]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      showToast(el.dataset.demoToast || 'Demo only — not wired up');
-    });
+// The model leans a little toward the pointer
+if (!still && matchMedia('(hover:hover) and (min-width:601px)').matches) {
+  app.addEventListener('pointermove', (e) => {
+    const s = e.target.closest('.stage'), a = s?.querySelector(':scope>.art'); if (!a) return;
+    const r = s.getBoundingClientRect(); a.style.translate = `${((e.clientX - r.left) / r.width - .5) * 22}px ${((e.clientY - r.top) / r.height - .5) * 14}px`;
   });
+  app.addEventListener('pointerout', (e) => { const s = e.target.closest('.stage'); if (s && !s.contains(e.relatedTarget)) s.querySelector(':scope>.art').style.translate = ''; });
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const [act, a, c] = b.dataset.act.split(':'), j = a && jobById(a), t = j && c && j.tasks.find((x) => x.id === c);
+  if (act === 'search') searchDialog();
+  else if (act === 'settings') settingsDialog();
+  else if (act === 'add') taskDialog(a);
+  else if (act === 'hours') hoursDialog(j, t);
+  else if (act === 'edit') editDialog(j, t);
+  else if (act === 'newjob') jobDialog();
+  else if (act === 'accept') jobDialog(db.requests.find((r) => r.id === a));
+  else if (act === 'tick') { t.done = !t.done; note(j, `${t.title} ${t.done ? 'finished' : 'reopened'}`); save(); refresh(); if (moves()) document.querySelector(`[data-k="tick-${c}"]`)?.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }); const under = t.plan - taskHours(t); toast(t.done ? `Done${under > 0 ? `, ${hrs(under)} under plan` : ''}. ${j.name}: ${money(j).profit < 0 ? usd(-money(j).profit) + ' loss' : usd(money(j).profit) + ' profit'}` : 'Task reopened'); }
+  else if (ACTIONS[act]) ACTIONS[act](a, c);
 });
-
