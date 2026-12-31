@@ -225,6 +225,19 @@
   status = 301
   force = true
 
+# Regent is hidden for now. Temporary (302), so it can come back: delete these two rules, remove
+# "unlisted" from Regent in assets/js/demo-bar.js, and put it back in the project lists.
+[[redirects]]
+  from = "/portfolio/regent"
+  to = "/#work"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/portfolio/regent/*"
+  to = "/#work"
+  status = 302
+  force = true
+
 # Christmas package is archived (archive/christmas-package). Send its old address to the packages page.
 # Temporary (302) and not forced, so the page takes over again if it is restored.
 [[redirects]]

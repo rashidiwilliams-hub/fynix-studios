@@ -1,6 +1,6 @@
 /* Homepage hero: the Fynix logo in fine orange particles, with depth. After a pause the particles
-   flow into five pictures of the work, one after another, and back to the logo.
-   Logo points: studio-logo-points.js. Picture points: assets/studio/hero-1.bin to hero-5.bin
+   flow into four pictures of the work, one after another, and back to the logo.
+   Logo points: studio-logo-points.js. Picture points: assets/studio/hero-1.bin to hero-4.bin
    (u16 width, u16 height, then each point as the gap from the one before, 7 bits a byte), each fetched just before it is needed. */
 (() => {
   const canvas = document.getElementById('hero-logo'), hero = canvas?.closest('.hero'); if (!hero) return;
@@ -47,7 +47,7 @@
   const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
   const use = (name, buf, size) => { const loc = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); };
   // Each shape: its points, half its width, and how much bigger or smaller than the logo's scale it is drawn
-  const LOGO = { buf: buffer(pos), half: 432, depth: DEPTH, ratio: 1 }, shapes = [LOGO], PICTURES = 5;
+  const LOGO = { buf: buffer(pos), half: 432, depth: DEPTH, ratio: 1 }, shapes = [LOGO], PICTURES = 4;
   use('rnd', buffer(rnd), 4);
   let from = LOGO, to = LOGO, at = 0, morph = 0, hold = 0, loading = false;
   const pair = () => { use('a', from.buf, 3); use('b', to.buf, 3); };
@@ -58,7 +58,7 @@
   async function load() {
     if (loading || shapes.length > PICTURES) return; loading = true;
     try {
-      const res = await fetch(`assets/studio/hero-${shapes.length}.bin?v=1`); if (!res.ok) throw 0;
+      const res = await fetch(`assets/studio/hero-${shapes.length}.bin?v=3`); if (!res.ok) throw 0;
       const d = new Uint8Array(await res.arrayBuffer()), w = d[0] | d[1] << 8, h = d[2] | d[3] << 8, list = [], pts = new Array(N), out = new Float32Array(N * 3);
       for (let i = 4, v = 0, gap = 0, bit = 0; i < d.length; i++) { gap |= (d[i] & 127) << bit; bit += 7; if (d[i] < 128) { list.push(v += gap); gap = bit = 0; } }
       for (let i = 0; i < N; i++) { const v = list[i * 7919 % list.length]; pts[i] = [v % w - w / 2 + R() - .5, h / 2 - (v / w | 0) + R() - .5]; }
