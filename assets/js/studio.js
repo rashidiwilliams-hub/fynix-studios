@@ -11,7 +11,6 @@
 
   /* The film: starts once a third of it is showing, stops off screen, and stays paused if the visitor paused it */
   const film = $('.film'), playBtn = $('.film-play'), soundBtn = $('.film-sound');
-  if (matchMedia('(max-width: 767px)').matches) film.poster = film.dataset.posterTall;
   let wanted = !still, seen = false;
   const syncFilm = () => { if (wanted && seen) film.play().catch(() => {}); else film.pause(); };
   const label = () => {
@@ -22,6 +21,15 @@
   playBtn.addEventListener('click', () => { wanted = film.paused; seen = true; syncFilm(); });
   soundBtn.addEventListener('click', () => { film.muted = !film.muted; if (!film.muted) { film.currentTime = 0; wanted = seen = true; syncFilm(); } });
   new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= .33; syncFilm(); }, { threshold: [0, .33] }).observe(film);
+  // Portrait film in the tall phone frame, landscape film in the wide one. Swaps if the screen turns or resizes, and carries on from the same moment
+  const phone = matchMedia('(max-width: 767px)');
+  const pickFilm = () => {
+    const shape = phone.matches ? 'tall' : 'wide', at = film.currentTime;
+    film.poster = film.dataset[shape + 'Poster']; film.src = film.dataset[shape];
+    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
+    syncFilm();
+  };
+  phone.addEventListener('change', pickFilm); pickFilm();
   label();
 
   /* Scroll scenes */
