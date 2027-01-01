@@ -11,3 +11,13 @@ archive/assets/images/carousel-originals/
 
 # Unused files staged for deletion (never deployed)
 _delete/
+
+# Private or source files archived on this Mac only (this repo is public)
+archive/local-only/
+invoices.csv
+
+# Working files and original artwork, kept on this Mac only
+drafts/
+archive/site-unused/
+/Gemini_Generated_Image_*.png
+/gemini-svg.svg
